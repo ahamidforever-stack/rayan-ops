@@ -293,3 +293,53 @@ def test_spreadsheet_formula_guard():
     from app.routers.timeclock import _safe
 
     assert _safe("=cmd()") == "'=cmd()" and _safe("Maria Lopez") == "Maria Lopez"
+
+
+def test_director_sets_a_day_total_when_someone_forgot_to_punch(demo, as_user, clock):
+    clock["now"] = T0 + dt.timedelta(days=3)  # Thursday Dec 10, 8:00
+    me = uid(demo, "lead2@demo.example")
+    demo.add(TimeEntry(user_id=me, clock_in=T0))  # forgot to clock out on Monday
+    demo.commit()
+    director = as_user("director@demo.example")
+    body = {
+        "user_id": me,
+        "date": str(MON),
+        "hours": 7.5,
+        "reason": "forgot to clock out, confirmed with her",
+    }
+    r = director.post("/api/timeclock/day-hours", json=body)
+    assert r.status_code == 200 and r.json()["hours_after"] == 7.5
+    entries = director.get(f"/api/timeclock/entries?start={MON}&end={MON}&user_id={me}").json()
+    assert (
+        len(entries) == 1
+        and entries[0]["minutes"] == 450
+        and entries[0]["edit_reason"].startswith("forgot")
+    )
+    assert (
+        demo.query(TimeEntry).filter_by(user_id=me, voided=True).count() == 1
+    )  # old one kept, marked removed
+    assert (
+        director.post(
+            "/api/timeclock/day-hours", json={**body, "hours": 0, "reason": "was absent"}
+        ).status_code
+        == 200
+    )
+    assert director.get(f"/api/timeclock/entries?start={MON}&end={MON}&user_id={me}").json() == []
+    assert director.post("/api/timeclock/day-hours", json={**body, "hours": 20}).status_code == 422
+    assert (
+        director.post("/api/timeclock/day-hours", json={**body, "date": "2026-12-20"}).status_code
+        == 422
+    )  # future
+    assert (
+        director.post("/api/timeclock/day-hours", json={**body, "reason": "x"}).status_code == 422
+    )
+    assert (
+        as_user("teacher@demo.example").post("/api/timeclock/day-hours", json=body).status_code
+        == 403
+    )
+    assert (
+        as_user("admin@demo.example").post("/api/timeclock/day-hours", json=body).status_code == 403
+    )
+    assert [a.action for a in demo.query(AuditEntry).filter_by(action="set_day_hours")] == [
+        "set_day_hours"
+    ] * 2

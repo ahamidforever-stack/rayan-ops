@@ -265,3 +265,38 @@ def board(db: Session, day: dt.date, now: dt.datetime) -> list[dict]:
             "has_pin": bool(p.pin_hash), "has_badge": bool(p.badge_hash),
         })  # fmt: skip
     return rows
+
+
+def set_day_hours(
+    db: Session, user_id: int, day: dt.date, hours_worked: float, now: dt.datetime
+) -> tuple[list[TimeEntry], TimeEntry | None]:  # noqa: E501
+    """Replace a person's punches for one local day with a single entry of the given length.
+
+    The old entries are marked removed (never deleted). The new entry starts at the person's
+    scheduled start that day, else at opening time. Returns (removed entries, new entry or None).
+    """
+    zone = tz(db)
+    if day > local_date(db, now):
+        raise PunchError("choose today or an earlier day", 422)
+    if not 0 <= hours_worked <= 16:
+        raise PunchError("hours must be between 0 and 16", 422)
+    shift = (
+        db.query(Shift).join(Schedule)
+        .filter(Schedule.status == "published", Shift.user_id == user_id, Shift.date == day, Shift.status == "scheduled")
+        .order_by(Shift.start_time).first()
+    )  # fmt: skip
+    start_t = (
+        shift.start_time if shift else dt.time.fromisoformat(str(get_setting(db, "open_time")))
+    )
+    start = dt.datetime.combine(day, start_t, tzinfo=zone).astimezone(dt.UTC)
+    end = start + dt.timedelta(hours=hours_worked)
+    if end > now + dt.timedelta(minutes=5):
+        raise PunchError("that would end in the future; use Correct on the entry instead", 422)
+    removed = entries_between(db, day, day, user_id)
+    for e in removed:
+        e.voided = True
+    new = None
+    if hours_worked > 0:
+        new = TimeEntry(user_id=user_id, clock_in=start, clock_out=end, source="manual")
+        db.add(new)
+    return removed, new

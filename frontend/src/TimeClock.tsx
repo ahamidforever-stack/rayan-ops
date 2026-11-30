@@ -26,6 +26,7 @@ export default function TimeClock({ user }: { user: User }) {
   const [sheet, setSheet] = useState({ user_id: "", start: today(), end: today() });
   const [entries, setEntries] = useState<Entry[]>([]);
   const [edit, setEdit] = useState<{ id?: number; user_id: number; clock_in: string; clock_out: string; reason: string } | null>(null);
+  const [day, setDay] = useState<{ user_id: number; date: string; hours: string; reason: string } | null>(null);
   const [kiosks, setKiosks] = useState<Kiosk[]>([]);
   const [newKiosk, setNewKiosk] = useState("");
   const [shown, setShown] = useState("");
@@ -47,6 +48,14 @@ export default function TimeClock({ user }: { user: User }) {
     try {
       if (edit.id) await api(`/api/timeclock/entries/${edit.id}`, "PUT", body); else await api("/api/timeclock/entries", "POST", body);
       setEdit(null); setMsg("Saved and logged."); loadSheet(); loadBoard(); loadHours();
+    } catch (e) { fail(e); }
+  }
+  async function saveDay() {
+    if (!day) return;
+    setErr("");
+    try {
+      const r = await api<{ hours_before: number; hours_after: number }>("/api/timeclock/day-hours", "POST", { ...day, hours: Number(day.hours) });
+      setDay(null); setMsg(`Hours changed from ${r.hours_before} to ${r.hours_after} and logged.`); loadSheet(); loadBoard(); loadHours();
     } catch (e) { fail(e); }
   }
   async function voidEntry(e: Entry) {
@@ -103,6 +112,7 @@ export default function TimeClock({ user }: { user: User }) {
       <label>From <input type="date" value={sheet.start} onChange={(e) => setSheet({ ...sheet, start: e.target.value })} /></label>{" "}
       <label>To <input type="date" value={sheet.end} onChange={(e) => setSheet({ ...sheet, end: e.target.value })} /></label>{" "}
       <button onClick={loadSheet}>Show</button>{" "}
+      {corrector && <button onClick={() => setDay({ user_id: Number(sheet.user_id) || (people.find((p) => p.clock_required)?.user_id ?? 0), date: today(), hours: "8", reason: "" })}>Set hours for a day</button>}{" "}
       {corrector && <button onClick={() => setEdit({ user_id: Number(sheet.user_id) || (people[0]?.user_id ?? 0), clock_in: "", clock_out: "", reason: "" })}>Add a missed entry</button>}
       <table>
         <thead><tr><th>Name</th><th>In</th><th>Out</th><th>Length</th><th>Note</th><th /></tr></thead>
@@ -113,6 +123,17 @@ export default function TimeClock({ user }: { user: User }) {
         ))}</tbody>
       </table>
       {!corrector && <p>Only the director or office assistant can correct time records.</p>}
+      {day && (
+        <div className="panel">
+          <h3>Set total hours for one day</h3>
+          <p>Use this when someone forgot to clock in or out. It replaces that person's punches for the day with one entry of the hours you enter. The old punches are kept, marked removed.</p>
+          <label>Person <select value={day.user_id} onChange={(e) => setDay({ ...day, user_id: Number(e.target.value) })}>{people.filter((p) => p.clock_required).map((p) => <option key={p.user_id} value={p.user_id}>{p.name}</option>)}</select></label>{" "}
+          <label>Day <input type="date" value={day.date} onChange={(e) => setDay({ ...day, date: e.target.value })} /></label>{" "}
+          <label>Hours worked <input type="number" min={0} max={16} step={0.25} value={day.hours} onChange={(e) => setDay({ ...day, hours: e.target.value })} /></label>{" "}
+          <label>Reason (required) <input value={day.reason} onChange={(e) => setDay({ ...day, reason: e.target.value })} /></label>
+          <p><button onClick={saveDay}>Save hours</button> <button onClick={() => setDay(null)}>Cancel</button></p>
+        </div>
+      )}
       {edit && (
         <div className="panel">
           <h3>{edit.id ? "Correct entry" : "Add entry"}</h3>

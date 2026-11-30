@@ -274,6 +274,38 @@ def void_entry(
     return {"id": e.id, "voided": True}
 
 
+class DayHoursIn(BaseModel):
+    user_id: int
+    date: dt.date
+    hours: float
+    reason: str = Field(min_length=3, max_length=300)
+
+
+@router.post("/timeclock/day-hours")
+def set_day_hours(body: DayHoursIn, db: Session = Depends(get_db), actor: User = Depends(CORRECTORS)) -> dict:  # fmt: skip
+    """Set the total hours a person worked on one day (forgot to punch). Logged with a reason."""
+    _profile(db, body.user_id)
+    now = utcnow()
+    before = round(tc.day_minutes(db, body.user_id, body.date, now) / 60, 2)
+    try:
+        removed, new = tc.set_day_hours(db, body.user_id, body.date, body.hours, now)
+    except tc.PunchError as exc:
+        raise _fail(exc) from exc
+    for e in removed:
+        e.edited, e.edit_reason, e.edited_by_id = True, body.reason, actor.id
+    if new is not None:
+        new.edited, new.edit_reason, new.edited_by_id = True, body.reason, actor.id
+    db.flush()
+    audit.log(db, actor, "set_day_hours", "time_entry", f"{body.user_id}:{body.date}", before={"hours": before, "entries": len(removed)}, after={"hours": body.hours, "reason": body.reason})  # fmt: skip
+    db.commit()
+    return {
+        "user_id": body.user_id,
+        "date": body.date,
+        "hours_before": before,
+        "hours_after": body.hours,
+    }
+
+
 # ---------------------------------------------------------------- hours and payroll
 def _range(db: Session, start: dt.date | None, end: dt.date | None) -> tuple[dt.date, dt.date]:
     if start and end:
