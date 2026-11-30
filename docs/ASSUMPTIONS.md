@@ -30,5 +30,5 @@ All of these are settings (edit under Settings), not code. Settings marked **con
 - **New lead task:** a call task is created, due the next business day (weekends and closed days skipped).
 - **Waitlist room** is guessed from the lead's program, else the child's age; if neither is known the lead is on the waitlist status but needs a room chosen.
 - **Booking webhook:** needs `tour_webhook_secret` set by an admin (otherwise it answers 503). Field names can be mapped with `tour_webhook_field_map`. The real booking plugin's payload is unknown, so this must be tested against it.
-- **All 13 family templates (English, Spanish, Arabic) and 3 staff templates are starter wording and start unapproved.** Nothing sends until the director approves each one. Spanish and Arabic need a native-speaker review.
+- **All 13 family templates (English, Spanish, Arabic) and 3 staff templates are starter wording and start unapproved.** Nothing sends until the director approves each one. Spanish and Arabic wording was reviewed and approved by Hady on 2026-11-30 (wording unchanged). The director still approves each template in the app before it can send.
 - **Screens:** Leads board, Tasks, Waitlist (reorder, offer a spot), Rate sheets and Reports are all in the app for admin, director and office assistant.
