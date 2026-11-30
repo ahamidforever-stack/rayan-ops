@@ -12,7 +12,7 @@ import time
 
 from .config import get_config
 from .db import SessionLocal
-from .services import followups, notifications
+from .services import followups, notifications, training
 from .services.providers import get_provider
 
 logging.basicConfig(level=logging.INFO)
@@ -23,6 +23,7 @@ def main(interval: int = 60) -> None:
     while True:
         with SessionLocal() as db:
             followups.run_followups(db)
+            training.run_training_alerts(db)
             sent = notifications.process_queue(db, provider)
             if sent:
                 logging.info("sent %s messages", sent)

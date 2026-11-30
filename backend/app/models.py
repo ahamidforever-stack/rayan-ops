@@ -2,7 +2,18 @@ from __future__ import annotations
 
 import datetime as dt
 
-from sqlalchemy import JSON, Boolean, Date, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Date,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    Time,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base, UTCDateTime
@@ -36,6 +47,7 @@ class User(Base):
     totp_secret: Mapped[str | None] = mapped_column(String(64), nullable=True)
     totp_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
@@ -323,3 +335,111 @@ class WaitlistEntry(Base):
     position: Mapped[int] = mapped_column(Integer)
     added_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
     offer_sent_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+# ---------------------------------------------------------------- Phase 2: staff and training
+JOB_TITLES = (
+    "director", "office_assistant", "lead_teacher", "assistant_teacher", "floater", "substitute", "cook",
+)  # fmt: skip
+JOB_TITLE_ROLE = {
+    "director": Role.DIRECTOR, "office_assistant": Role.OFFICE, "lead_teacher": Role.TEACHER,
+    "assistant_teacher": Role.TEACHER, "floater": Role.TEACHER, "substitute": Role.SUBSTITUTE,
+    "cook": Role.COOK,
+}  # fmt: skip
+EMPLOYMENT_TYPES = ("full_time", "part_time", "substitute")
+REQUEST_KINDS = ("weekly", "time_off", "unavailable")
+
+
+class StaffProfile(Base):
+    __tablename__ = "staff_profiles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
+    job_title: Mapped[str] = mapped_column(String(30))
+    employment_type: Mapped[str] = mapped_column(String(15), default="full_time")
+    start_date: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    hourly_rate_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)  # restricted view
+    max_weekly_hours: Mapped[float | None] = mapped_column(Float, nullable=True)  # None = setting
+    home_room_id: Mapped[int | None] = mapped_column(ForeignKey("rooms.id"), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    user: Mapped[User] = relationship()
+
+
+class AvailabilityWindow(Base):
+    """The approved weekly pattern: one row per available block."""
+
+    __tablename__ = "availability_windows"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    weekday: Mapped[int] = mapped_column(Integer)  # 0 = Monday
+    start_time: Mapped[dt.time] = mapped_column(Time)
+    end_time: Mapped[dt.time] = mapped_column(Time)
+
+
+class AvailabilityException(Base):
+    __tablename__ = "availability_exceptions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(15))  # time_off | unavailable
+    start_date: Mapped[dt.date] = mapped_column(Date)
+    end_date: Mapped[dt.date] = mapped_column(Date)
+    start_time: Mapped[dt.time | None] = mapped_column(Time, nullable=True)  # None = all day
+    end_time: Mapped[dt.time | None] = mapped_column(Time, nullable=True)
+    reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class ChangeRequest(Base):
+    """Availability or time-off change a staff member asks for; managers approve."""
+
+    __tablename__ = "change_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(15))
+    data: Mapped[dict] = mapped_column(JSON)
+    note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    status: Mapped[str] = mapped_column(String(12), default="pending", index=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    decided_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    decided_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    decision_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+
+class TrainingType(Base):
+    __tablename__ = "training_types"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), unique=True)
+    kind: Mapped[str] = mapped_column(String(10), default="training")  # training | record
+    renewal_months: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )  # None = does not renew
+    due_days_after_start: Mapped[int | None] = mapped_column(Integer, nullable=True)  # orientation
+    hours_required: Mapped[float | None] = mapped_column(Float, nullable=True)  # annual PD hours
+    counts_hours: Mapped[bool] = mapped_column(Boolean, default=False)  # sums hours over 12 months
+    required_job_titles: Mapped[list] = mapped_column(JSON, default=list)
+    safety_critical: Mapped[bool] = mapped_column(
+        Boolean, default=False
+    )  # CPR / first aid for room cover
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class TrainingRecord(Base):
+    __tablename__ = "training_records"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    type_id: Mapped[int] = mapped_column(ForeignKey("training_types.id"), index=True)
+    completed_on: Mapped[dt.date] = mapped_column(Date)
+    provider: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    expires_on: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    hours: Mapped[float | None] = mapped_column(Float, nullable=True)
+    certificate_file: Mapped[str | None] = mapped_column(String(80), nullable=True)  # our own name
+    certificate_name: Mapped[str | None] = mapped_column(String(200), nullable=True)  # shown name
+    notes: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)

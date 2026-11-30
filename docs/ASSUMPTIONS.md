@@ -32,3 +32,24 @@ All of these are settings (edit under Settings), not code. Settings marked **con
 - **Booking webhook:** needs `tour_webhook_secret` set by an admin (otherwise it answers 503). Field names can be mapped with `tour_webhook_field_map`. The real booking plugin's payload is unknown, so this must be tested against it.
 - **All 13 family templates (English, Spanish, Arabic) and 3 staff templates are starter wording and start unapproved.** Nothing sends until the director approves each one. Spanish and Arabic wording was reviewed and approved by Hady on 2026-11-30 (wording unchanged). The director still approves each template in the app before it can send.
 - **Screens:** Leads board, Tasks, Waitlist (reorder, offer a spot), Rate sheets and Reports are all in the app for admin, director and office assistant.
+
+## Phase 2 assumptions (please confirm)
+
+**Needs director confirmation against Iowa HHS rules** (all editable under Training > Training and record types, none fixed in code):
+- Which jobs need which training or record. Starting set: CPR, AED, first aid, medication administration and professional development for teachers and the director; mandated reporter, safety, orientation and every record type (background check, abuse registry check, health screening, TB test) for everyone including the cook and office assistant; safe sleep for teachers; licence for the director only.
+- Renewal periods. Starting values: CPR, AED, first aid every 24 months; mandated reporter every 36 months. Every other type is set to "does not renew" because the real period is not known; until the director sets one, those items never show "expiring".
+- Orientation is due 30 days after the start date.
+- Annual professional development: hours are summed over the last 12 months. The required number of hours is blank, so any recorded hours count as current until the director enters the real number.
+- Alerts go out at 60, 30 and 7 days before expiry. An item entered late (say, 20 days left) gets only the alert for its current window (30), not all of them.
+- A missing item stays quiet for 14 days after the start date, then triggers a daily reminder.
+
+**How I built it:**
+- **Who sees what.** Pay is returned only by manager endpoints (admin, director, office assistant) and never by "my profile". Only admin and director can add staff, change pay or edit training types; office assistant can enter training records, upload certificates and approve requests.
+- **Roster accounts.** Adding a staff member creates their login with a random temporary password shown once to the director. They must replace it before they can use anything else. There is no emailed invite or reset link yet (Phase 5).
+- **Daily reminders** go to the staff member (one email listing their items) and to the director (one summary of everyone), not one email per item per day. Expiry alerts at 60, 30 and 7 days are per item.
+- **Only the director gets training alerts**, not the office assistant, as the acceptance test says "staff member and the director only".
+- **Staff cannot enter their own training.** They see their status; the office enters records and uploads certificates (PDF, PNG or JPEG, up to 10 MB, checked by file content, not file name).
+- **Availability** is a weekly pattern plus date exceptions. Staff request changes; the director or office assistant approves. Managers can also set a pattern directly. The scheduler (Phase 3) will read the approved pattern and exceptions.
+- **No per-person exemptions** from a training type yet: change the job mapping or tell me if you need "not applicable for this person".
+- **Certificate files** are stored on the server's disk (`UPLOAD_DIR`), so production needs a persistent volume and a backup (Phase 5).
+- **Playwright smoke tests** cover the teacher screens only, because director and office logins need a two-step code.

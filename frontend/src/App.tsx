@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { api, Room, Template, User } from "./api";
 import Leads from "./Leads";
 import { RateSheets, Reports, Tasks, Waitlist } from "./Manage";
+import { MyProfile, PendingRequests } from "./Requests";
+import Staff from "./Staff";
+import Training from "./Training";
 
 function Login({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
@@ -70,7 +73,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "leads" | "tasks" | "waitlist" | "rates" | "reports">("home");
+  const [tab, setTab] = useState<"home" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "me">("home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
 
   const load = () => {
@@ -95,22 +98,35 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
         <strong>Rayan Academy Operations</strong>
         <span>{user.name} ({user.role}) <button onClick={onLogout}>Sign out</button></span>
       </header>
+      {!manager && (
+        <nav>
+          <button onClick={() => setTab("home")}>Home</button> <button onClick={() => setTab("me")}>My training and requests</button>
+        </nav>
+      )}
       {manager && (
         <nav>
           <button onClick={() => setTab("home")}>Home</button> <button onClick={() => setTab("leads")}>Leads</button>{" "}
           <button onClick={() => setTab("tasks")}>Tasks</button>{" "}
           <button onClick={() => setTab("waitlist")}>Waitlist</button>{" "}
           <button onClick={() => setTab("rates")}>Rate sheets</button>{" "}
-          <button onClick={() => setTab("reports")}>Reports</button>
+          <button onClick={() => setTab("reports")}>Reports</button>{" "}
+          <button onClick={() => setTab("staff")}>Staff</button>{" "}
+          <button onClick={() => setTab("training")}>Training</button>{" "}
+          <button onClick={() => setTab("requests")}>Requests</button>{" "}
+          <button onClick={() => setTab("me")}>My profile</button>
         </nav>
       )}
-      {manager && tab !== "home" ? (
+      {(manager || tab === "me") && tab !== "home" ? (
         <main>
           {tab === "leads" && <Leads />}
           {tab === "tasks" && <Tasks />}
           {tab === "waitlist" && <Waitlist />}
           {tab === "rates" && <RateSheets />}
           {tab === "reports" && <Reports />}
+          {tab === "staff" && <Staff user={user} />}
+          {tab === "training" && <Training user={user} />}
+          {tab === "requests" && <PendingRequests />}
+          {tab === "me" && <MyProfile />}
         </main>
       ) : (
       <main>
@@ -148,6 +164,29 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   );
 }
 
+function ChangePassword({ onDone }: { onDone: () => void }) {
+  const [cur, setCur] = useState("");
+  const [next, setNext] = useState("");
+  const [error, setError] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    try { await api("/api/auth/password", "POST", { current_password: cur, new_password: next }); onDone(); }
+    catch (err) { setError((err as Error).message); }
+  }
+  return (
+    <main><section>
+      <h2>Choose a new password</h2>
+      <p>Replace your temporary password before you continue (at least 12 characters).</p>
+      <form onSubmit={submit}>
+        <input type="password" value={cur} onChange={(e) => setCur(e.target.value)} placeholder="Temporary password" /><br />
+        <input type="password" value={next} onChange={(e) => setNext(e.target.value)} placeholder="New password" /><br />
+        <button>Save password</button>
+      </form>
+      <p className="error">{error}</p>
+    </section></main>
+  );
+}
+
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [checked, setChecked] = useState(false);
@@ -156,5 +195,6 @@ export default function App() {
   useEffect(() => { refresh(); }, []);
   if (!checked) return null;
   if (!user) return <Login onDone={refresh} />;
+  if (user.must_change_password) return <ChangePassword onDone={refresh} />;
   return <Dashboard user={user} onLogout={async () => { await api("/api/auth/logout", "POST"); setUser(null); }} />;
 }

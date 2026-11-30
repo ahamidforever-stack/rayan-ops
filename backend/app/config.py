@@ -14,6 +14,7 @@ class Config(BaseSettings):
     sms_enabled: bool = False
     seed_password: str = "ChangeMe!2026"
     session_hours: int = 12
+    upload_dir: str = "uploads"
 
     @property
     def is_production(self) -> bool:

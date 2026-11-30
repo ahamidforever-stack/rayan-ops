@@ -95,7 +95,7 @@ def _lead_context(db: Session, lead: Lead, now: dt.datetime, tour: Tour | None =
     return ctx
 
 
-class _Run:
+class EmailRun:
     def __init__(self, db: Session, now: dt.datetime):
         self.db, self.now = db, now
         self.sent = 0
@@ -162,7 +162,7 @@ def _repeat_index(now: dt.datetime, t0: dt.datetime, days: int) -> int:
     return int((now - t0) / dt.timedelta(days=days))
 
 
-def _lead_rules(run: _Run, lead: Lead) -> None:
+def _lead_rules(run: EmailRun, lead: Lead) -> None:
     db, now = run.db, run.now
     s, t0 = lead.status, lead.status_changed_at
     stamp = _ts(t0)
@@ -253,7 +253,7 @@ def _lead_rules(run: _Run, lead: Lead) -> None:
             run.family(lead, "waitlist_checkin", f"lead-{lead.id}-waitlist-{stamp}-{n}")
 
 
-def _rate_sheet_reminders(run: _Run) -> None:
+def _rate_sheet_reminders(run: EmailRun) -> None:
     db = run.db
     local = lead_service.tz(db)
     today = run.now.astimezone(local).date()
@@ -299,7 +299,7 @@ def build_digest(db: Session, now: dt.datetime) -> str:
     return "\n".join(lines)
 
 
-def _digest(run: _Run) -> None:
+def _digest(run: EmailRun) -> None:
     db = run.db
     local = run.now.astimezone(lead_service.tz(db))
     if local.weekday() != int(get_setting(db, "digest_weekday")):
@@ -318,7 +318,7 @@ def _digest(run: _Run) -> None:
 
 def run_followups(db: Session, now: dt.datetime | None = None, lead_id: int | None = None) -> dict:
     now = now or utcnow()
-    run = _Run(db, now)
+    run = EmailRun(db, now)
     q = db.query(Lead).filter(Lead.history_only.is_(False), Lead.status != LeadStatus.NOT_ENROLLED)
     if lead_id:
         q = q.filter(Lead.id == lead_id)

@@ -16,7 +16,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
-export type User = { id: number; name: string; role: string; email: string };
+export type User = { id: number; name: string; role: string; email: string; must_change_password?: boolean };
 export type Room = { id: number; name: string; capacity: number; ratio: string; mixed_ratio_children: number | null };
 export type Template = {
   id: number; key: string; language: string; version: number; subject: string; body: string; approved: boolean;
@@ -33,3 +33,20 @@ export type LeadDetail = LeadRow & {
   tours: { id: number; scheduled_at: string; outcome: string }[];
   notes: { id: number; kind: string; body: string; created_at: string }[];
 };
+
+export type TItem = {
+  type_id: number; type_name: string; kind: string; status: string; completed_on: string | null;
+  expires_on: string | null; days_left: number | null; record_id: number | null; detail: string;
+};
+export type Req = {
+  id: number; user_id: number; kind: string; status: string; summary: string; note: string | null;
+  decision_note: string | null; created_at: string; name?: string;
+};
+export type Window = { weekday: number; start: string; end: string };
+export type Profile = {
+  user_id: number; name: string; email?: string; role: string; job_title?: string; training: TItem[];
+  availability: Window[]; requests: Req[];
+  exceptions: { id: number; kind: string; start_date: string; end_date: string; start: string | null; end: string | null }[];
+};
+export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const JOB_TITLES = ["director", "office_assistant", "lead_teacher", "assistant_teacher", "floater", "substitute", "cook"];

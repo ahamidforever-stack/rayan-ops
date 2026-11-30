@@ -174,3 +174,55 @@ STAFF = {
     ),
     "weekly_digest": ("Weekly leads digest", "Good morning {{director_name}},\n\n{{digest}}"),
 }
+
+STAFF.update(
+    {
+        "training_expiring": (
+            "{{training_name}} expires in {{days_left}} days",
+            "Hello {{staff_name}},\n\nYour {{training_name}} expires on {{expires_on}} ({{days_left}} days from now). Please renew it and give the new certificate to the office so your record stays current.\n\nThank you,\n{{director_name}}",
+        ),
+        "training_expiring_director": (
+            "{{staff_name}}: {{training_name}} expires in {{days_left}} days",
+            "{{staff_name}}'s {{training_name}} expires on {{expires_on}} ({{days_left}} days from now).",
+        ),
+        "training_overdue_staff": (
+            "Training items that need your attention",
+            "Hello {{staff_name}},\n\nThese items are expired or not yet on file:\n\n{{items}}\n\nPlease take care of them as soon as you can and give any certificate to the office.\n\nThank you,\n{{director_name}}",
+        ),
+        "training_overdue_director": (
+            "Staff training items that need attention",
+            "Good morning {{director_name}},\n\nThese items are expired or not on file today:\n\n{{items}}",
+        ),
+        "change_request_submitted": (
+            "New request from {{staff_name}}",
+            "{{staff_name}} asked for: {{request_summary}}.\n\nPlease review it under Requests in the app.",
+        ),
+        "change_request_decision": (
+            "Your request was {{decision}}",
+            "Hello {{staff_name}},\n\nYour request ({{request_summary}}) was {{decision}}.\n\n{{decision_note}}\n\n{{director_name}}",
+        ),
+    }
+)
+
+# Starting training and record types. Required-per-role and renewal periods are NOT confirmed:
+# the director edits them in the app and confirms them against Iowa HHS rules.
+TEACHING = ["lead_teacher", "assistant_teacher", "floater", "substitute"]
+EVERYONE = [*TEACHING, "director", "office_assistant", "cook"]
+CARE = [*TEACHING, "director"]
+TRAINING_TYPES = [
+    # name, kind, renewal_months, due_days_after_start, counts_hours, safety_critical, roles
+    ("Pediatric CPR", "training", 24, None, False, True, CARE),
+    ("AED", "training", 24, None, False, False, CARE),
+    ("Pediatric first aid", "training", 24, None, False, True, CARE),
+    ("Child abuse and mandated reporter", "training", 36, None, False, False, EVERYONE),
+    ("Safety training", "training", None, None, False, False, EVERYONE),
+    ("Safe sleep and infant care", "training", None, None, False, False, TEACHING),
+    ("Medication administration", "training", None, None, False, False, CARE),
+    ("Orientation", "training", None, 30, False, False, EVERYONE),
+    ("Annual professional development hours", "training", None, None, True, False, CARE),
+    ("Background check", "record", None, None, False, False, EVERYONE),
+    ("Child abuse registry check", "record", None, None, False, False, EVERYONE),
+    ("Health screening", "record", None, None, False, False, EVERYONE),
+    ("TB test", "record", None, None, False, False, EVERYONE),
+    ("License", "record", None, None, False, False, ["director"]),
+]  # fmt: skip

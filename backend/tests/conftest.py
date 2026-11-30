@@ -1,7 +1,12 @@
 import os
+import tempfile
 
 os.environ.update(
-    ENV="test", DATABASE_URL="sqlite://", EMAIL_PROVIDER="memory", SECRET_KEY="test-key"
+    ENV="test",
+    DATABASE_URL="sqlite://",
+    EMAIL_PROVIDER="memory",
+    SECRET_KEY="test-key",
+    UPLOAD_DIR=tempfile.mkdtemp(prefix="rayan-uploads-"),
 )
 
 import pyotp  # noqa: E402
@@ -67,6 +72,9 @@ class Client:
 
     def put(self, url, **kw):
         return self.http.put(url, headers=self._h(), **kw)
+
+    def patch(self, url, **kw):
+        return self.http.patch(url, headers=self._h(), **kw)
 
     def delete(self, url, **kw):
         return self.http.delete(url, headers=self._h(), **kw)

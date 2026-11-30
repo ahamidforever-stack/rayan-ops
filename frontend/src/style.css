@@ -17,3 +17,18 @@ input, button { font: inherit; padding: 8px 10px; margin: 4px 0; } button { curs
 .stack { display: flex; flex-direction: column; gap: 6px; max-width: 560px; }
 tr.overdue td { color: #b00020; }
 nav { padding: 8px 16px; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; margin-right: 4px; color: #fff; text-transform: capitalize; }
+.badge.current, .cell.current { background: #2e7d32; }
+.badge.expiring, .cell.expiring { background: #b26a00; }
+.badge.expired, .cell.expired { background: #8e0000; }
+.badge.missing, .cell.missing { background: #d32f2f; }
+.badge.pending { background: #546e7a; }
+.badge.approved { background: #2e7d32; }
+.badge.denied, .badge.cancelled { background: #757575; }
+.cell { color: #fff; text-align: center; font-size: 12px; min-width: 52px; }
+.cell.na { background: #eceff1; color: #90a4ae; }
+.matrix { overflow-x: auto; }
+th.rot { font-size: 11px; max-width: 80px; vertical-align: bottom; }
+tr.clickable { cursor: pointer; }
+tr.inactive, .inactive { opacity: .55; }
+fieldset { border: 1px solid #ccc; }

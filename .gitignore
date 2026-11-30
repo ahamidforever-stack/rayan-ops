@@ -8,3 +8,7 @@ __pycache__/
 node_modules/
 dist/
 .venv/
+uploads/
+e2e.db
+test-results/
+playwright-report/

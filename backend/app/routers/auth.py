@@ -1,13 +1,13 @@
 import pyotp
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from ..config import get_config
 from ..db import get_db
 from ..deps import current_user, partial_user
 from ..models import Role, User
-from ..security import make_session, read_session, throttle, verify_password
+from ..security import hash_password, make_session, read_session, throttle, verify_password
 from ..services import audit
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -20,7 +20,10 @@ class LoginIn(BaseModel):
 
 
 def _user_out(u: User) -> dict:
-    return {"id": u.id, "email": u.email, "name": u.name, "role": u.role, "language": u.language}
+    return {
+        "id": u.id, "email": u.email, "name": u.name, "role": u.role, "language": u.language,
+        "must_change_password": u.must_change_password,
+    }  # fmt: skip
 
 
 def _set_cookies(response: Response, user_id: int, mfa: bool) -> None:
@@ -110,4 +113,24 @@ def totp_confirm(
 
 @router.get("/status")
 def status(_: User = Depends(current_user)):
+    return {"ok": True}
+
+
+class PasswordIn(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=12)
+
+
+@router.post("/password")
+def change_password(
+    body: PasswordIn, db: Session = Depends(get_db), user: User = Depends(current_user)
+):
+    if not verify_password(body.current_password, user.password_hash):
+        raise HTTPException(401, "current password is wrong")
+    if body.new_password == body.current_password:
+        raise HTTPException(422, "choose a different password")
+    user.password_hash = hash_password(body.new_password)
+    user.must_change_password = False
+    audit.log(db, user, "password_change", "user", user.id)
+    db.commit()
     return {"ok": True}

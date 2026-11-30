@@ -174,3 +174,23 @@ DEFAULTS.update(
         ),
     }
 )
+
+
+# Phase 2: training alerts and uploads
+DEFAULTS.update(
+    {
+        "training_alert_days": (
+            [60, 30, 7],
+            "operations",
+            "Alert at these days before expiry (staff and director)",
+            True,
+        ),
+        "training_missing_grace_days": (
+            14,
+            "operations",
+            "Days after the start date before a missing item triggers daily reminders",
+            True,
+        ),
+        "certificate_max_mb": (10, "system", "Largest certificate upload in MB", False),
+    }
+)

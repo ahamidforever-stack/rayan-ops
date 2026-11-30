@@ -9,6 +9,7 @@ from .models import User
 from .security import read_session
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+PASSWORD_CHANGE_OK = {"/api/auth/me", "/api/auth/password", "/api/auth/logout"}
 
 
 def _user_from_cookie(request: Request, db: Session) -> tuple[User, dict]:
@@ -42,6 +43,8 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     user, data = _user_from_cookie(request, db)
     if not data.get("mfa"):
         raise HTTPException(403, "two-step sign-in setup required")
+    if user.must_change_password and request.url.path not in PASSWORD_CHANGE_OK:
+        raise HTTPException(403, "password_change_required")
     return user
 
 

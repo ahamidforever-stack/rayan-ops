@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+
+const PASSWORD = "E2e-Password-2026";
+
+async function signIn(page: import("@playwright/test").Page, email: string) {
+  await page.goto("/");
+  await page.getByPlaceholder("Email").fill(email);
+  await page.getByPlaceholder("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+test("wrong password shows an error", async ({ page }) => {
+  await page.goto("/");
+  await page.getByPlaceholder("Email").fill("teacher@demo.example");
+  await page.getByPlaceholder("Password").fill("not-the-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator(".error")).toContainText("wrong email or password");
+});
+
+test("teacher sees rooms and own training, but no staff or pay screens", async ({ page }) => {
+  await signIn(page, "teacher@demo.example");
+  await expect(page.getByRole("heading", { name: "Rooms" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Staff", exact: true })).toHaveCount(0);
+  await expect(page.getByText("Pay (restricted)")).toHaveCount(0);
+  await page.getByRole("button", { name: "My training and requests" }).click();
+  await expect(page.getByRole("heading", { name: "My training status" })).toBeVisible();
+  await expect(page.locator(".badge.missing").first()).toBeVisible(); // missing items show red
+});
+
+test("teacher can send a time-off request", async ({ page }) => {
+  await signIn(page, "teacher@demo.example");
+  await page.getByRole("button", { name: "My training and requests" }).click();
+  await page.getByLabel("From").fill("2026-12-23");
+  await page.getByLabel("To").fill("2026-12-26");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("Request sent")).toBeVisible();
+  await expect(page.getByText("time off 2026-12-23 to 2026-12-26")).toBeVisible();
+});

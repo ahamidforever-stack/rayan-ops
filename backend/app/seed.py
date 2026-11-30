@@ -3,13 +3,23 @@
 Run: python -m app.seed
 """
 
+import datetime as dt
+
 from sqlalchemy.orm import Session
 
 from .config import get_config
 from .db import SessionLocal
-from .models import MessageTemplate, Role, Room, TemplateVersion, User
+from .models import (
+    MessageTemplate,
+    Role,
+    Room,
+    StaffProfile,
+    TemplateVersion,
+    TrainingType,
+    User,
+)
 from .security import hash_password
-from .seed_templates import FAMILY, STAFF
+from .seed_templates import FAMILY, STAFF, TRAINING_TYPES
 from .services.settings_service import ensure_defaults
 
 ROOMS = [
@@ -78,7 +88,32 @@ def seed(db: Session) -> None:
                 db.add(t)
                 db.flush()
                 db.add(TemplateVersion(template_id=t.id, version=1, subject=subject, body=body))
+    seed_staff(db)
     db.commit()
+
+
+DEMO_PROFILES = {
+    "director@demo.example": "director",
+    "office@demo.example": "office_assistant",
+    "teacher@demo.example": "lead_teacher",
+    "cook@demo.example": "cook",
+}
+
+
+def seed_staff(db: Session) -> None:
+    for i, (name, kind, months, due, hours, critical, roles) in enumerate(TRAINING_TYPES):
+        if not db.query(TrainingType).filter_by(name=name).first():
+            db.add(
+                TrainingType(
+                    name=name, kind=kind, renewal_months=months, due_days_after_start=due,
+                    counts_hours=hours, safety_critical=critical, required_job_titles=roles,
+                    sort_order=i,
+                )
+            )  # fmt: skip
+    for email, title in DEMO_PROFILES.items():
+        user = db.query(User).filter_by(email=email).first()
+        if user and not db.query(StaffProfile).filter_by(user_id=user.id).first():
+            db.add(StaffProfile(user_id=user.id, job_title=title, start_date=dt.date(2025, 9, 1)))
 
 
 if __name__ == "__main__":

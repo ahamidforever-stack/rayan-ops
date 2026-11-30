@@ -37,6 +37,13 @@ ALLOWED_FIELDS = {
     "rate_sheet_name",
     "end_date",
     "digest",
+    "training_name",
+    "expires_on",
+    "days_left",
+    "items",
+    "request_summary",
+    "decision",
+    "decision_note",
 }
 FIELD_RE = re.compile(r"\{\{\s*(\w+)\s*\}\}")
 MAX_ATTEMPTS = 5
