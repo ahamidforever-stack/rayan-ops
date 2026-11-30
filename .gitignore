@@ -1,5 +1,10 @@
 .env
 *.log
 __pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.db
 node_modules/
+dist/
 .venv/

@@ -1,0 +1,16 @@
+from fastapi import Depends, FastAPI
+
+from .deps import csrf_protect
+from .routers import admin, auth, messaging
+
+app = FastAPI(title="Rayan Academy Operations Platform", version="0.1.0")
+
+app.include_router(auth.router, dependencies=[Depends(csrf_protect)])
+app.include_router(admin.router, dependencies=[Depends(csrf_protect)])
+app.include_router(messaging.router, dependencies=[Depends(csrf_protect)])
+app.include_router(messaging.public)
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}

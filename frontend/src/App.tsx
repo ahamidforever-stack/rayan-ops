@@ -1,0 +1,138 @@
+import { useEffect, useState } from "react";
+import { api, Room, Template, User } from "./api";
+
+function Login({ onDone }: { onDone: () => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [needCode, setNeedCode] = useState(false);
+  const [setup, setSetup] = useState<{ secret: string } | null>(null);
+  const [error, setError] = useState("");
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    try {
+      const r = await api<{ needs_totp_setup: boolean }>("/api/auth/login", "POST", {
+        email, password, totp_code: code || undefined,
+      });
+      if (r.needs_totp_setup) setSetup(await api("/api/auth/totp/setup", "POST"));
+      else onDone();
+    } catch (err) {
+      if ((err as Error).message === "totp_required") setNeedCode(true);
+      else setError((err as Error).message);
+    }
+  }
+
+  async function confirm(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      await api("/api/auth/totp/confirm", "POST", { code });
+      onDone();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  if (setup)
+    return (
+      <main><section>
+        <h2>Set up two-step sign-in</h2>
+        <p>Add this key to your authenticator app, then enter the 6-digit code.</p>
+        <p><code>{setup.secret}</code></p>
+        <form onSubmit={confirm}>
+          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="6-digit code" inputMode="numeric" />
+          <button>Confirm</button>
+        </form>
+        <p className="error">{error}</p>
+      </section></main>
+    );
+
+  return (
+    <main><section>
+      <h2>Rayan Academy sign in</h2>
+      <form onSubmit={submit}>
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" /><br />
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" /><br />
+        {needCode && (
+          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="6-digit code" inputMode="numeric" />
+        )}
+        <button>Sign in</button>
+      </form>
+      <p className="error">{error}</p>
+    </section></main>
+  );
+}
+
+function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [msg, setMsg] = useState("");
+  const manager = ["admin", "director", "office_assistant"].includes(user.role);
+
+  const load = () => {
+    api<typeof rooms>("/api/rooms").then(setRooms).catch(() => undefined);
+    if (manager) api<Template[]>("/api/templates").then(setTemplates).catch(() => undefined);
+  };
+  useEffect(load, []);
+
+  async function approve(t: Template) {
+    try {
+      await api(`/api/templates/${t.id}/approve`, "POST");
+      setMsg(`Approved "${t.key}" (${t.language})`);
+      load();
+    } catch (err) {
+      setMsg((err as Error).message);
+    }
+  }
+
+  return (
+    <>
+      <header>
+        <strong>Rayan Academy Operations</strong>
+        <span>{user.name} ({user.role}) <button onClick={onLogout}>Sign out</button></span>
+      </header>
+      <main>
+        <section>
+          <h2>Rooms</h2>
+          {rooms && (
+            <table>
+              <thead><tr><th>Room</th><th>Capacity</th><th>Ratio</th></tr></thead>
+              <tbody>{rooms.rooms.map((r) => <tr key={r.id}><td>{r.name}</td><td>{r.capacity}</td><td>{r.ratio}</td></tr>)}</tbody>
+            </table>
+          )}
+          {rooms && <p>Total {rooms.total_capacity} of {rooms.licensed_capacity} licensed</p>}
+        </section>
+        {manager && (
+          <section>
+            <h2>Message templates</h2>
+            <p className="ok">{msg}</p>
+            <table>
+              <thead><tr><th>Template</th><th>Lang</th><th>Version</th><th>Status</th><th /></tr></thead>
+              <tbody>
+                {templates.map((t) => (
+                  <tr key={t.id}>
+                    <td>{t.key}</td><td>{t.language}</td><td>{t.version}</td>
+                    <td>{t.approved ? "Approved" : "Needs approval"}</td>
+                    <td>{user.role === "director" && !t.approved && <button onClick={() => approve(t)}>Approve</button>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+      </main>
+    </>
+  );
+}
+
+export default function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [checked, setChecked] = useState(false);
+  const refresh = () =>
+    api<User>("/api/auth/me").then(setUser).catch(() => setUser(null)).finally(() => setChecked(true));
+  useEffect(() => { refresh(); }, []);
+  if (!checked) return null;
+  if (!user) return <Login onDone={refresh} />;
+  return <Dashboard user={user} onLogout={async () => { await api("/api/auth/logout", "POST"); setUser(null); }} />;
+}

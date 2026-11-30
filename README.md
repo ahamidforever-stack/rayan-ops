@@ -1,3 +1,11 @@
 # Rayan Academy Operations Platform
 
-See BUILD_PROMPT.md for scope, rules and phases.
+Leads and follow-up, staff scheduling, staffing forecast and training tracking for Rayan Academy.
+
+- Scope, rules and phases: `BUILD_PROMPT.md`
+- Current phase: **Phase 0 (foundation)**. Demo script: `docs/DEMO_PHASE_0.md`
+- Run: `cp .env.example .env && make dev`, then open http://localhost:5173
+- Test: `make test`
+- Assumptions to confirm: `docs/ASSUMPTIONS.md`
+
+No real children, parents or staff data belongs in this repository. Demo data is fake.

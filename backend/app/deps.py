@@ -1,0 +1,54 @@
+import hmac
+from collections.abc import Callable
+
+from fastapi import Depends, HTTPException, Request
+from sqlalchemy.orm import Session
+
+from .db import get_db
+from .models import User
+from .security import read_session
+
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+def _user_from_cookie(request: Request, db: Session) -> tuple[User, dict]:
+    data = read_session(request.cookies.get("session"))
+    if not data:
+        raise HTTPException(401, "not signed in")
+    user = db.get(User, data["uid"])
+    if not user or not user.active:
+        raise HTTPException(401, "not signed in")
+    return user, data
+
+
+def csrf_protect(request: Request) -> None:
+    """Double-submit token: unsafe requests from a signed-in browser must echo the CSRF cookie."""
+    if request.method in SAFE_METHODS:
+        return
+    data = read_session(request.cookies.get("session"))
+    if not data:
+        return  # no session, nothing to forge (login itself lands here)
+    header = request.headers.get("x-csrf-token", "")
+    if not hmac.compare_digest(header, data["csrf"]):
+        raise HTTPException(403, "missing or wrong CSRF token")
+
+
+def partial_user(request: Request, db: Session = Depends(get_db)) -> User:
+    """Signed in with a password, two-step sign-in may still be pending."""
+    return _user_from_cookie(request, db)[0]
+
+
+def current_user(request: Request, db: Session = Depends(get_db)) -> User:
+    user, data = _user_from_cookie(request, db)
+    if not data.get("mfa"):
+        raise HTTPException(403, "two-step sign-in setup required")
+    return user
+
+
+def require_roles(*roles: str) -> Callable[..., User]:
+    def dep(user: User = Depends(current_user)) -> User:
+        if user.role not in roles:
+            raise HTTPException(403, "your role cannot do this")
+        return user
+
+    return dep

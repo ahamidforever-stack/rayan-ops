@@ -1,0 +1,102 @@
+"""Business numbers live here as settings, never in code paths.
+
+Each default is (value, scope, description, needs_director_confirmation).
+scope "system" can be changed by admin only; "operations" by admin and director.
+"""
+
+from sqlalchemy.orm import Session
+
+from ..models import Setting
+
+DEFAULTS: dict[str, tuple[object, str, str, bool]] = {
+    # licensing and facility
+    "licensed_capacity": (
+        58,
+        "operations",
+        "Total licensed capacity; rooms must add up to it",
+        False,
+    ),
+    "open_time": ("06:30", "operations", "Opening time (America/Chicago)", False),
+    "close_time": ("18:00", "operations", "Closing time (America/Chicago)", False),
+    "min_adults_on_site": (2, "operations", "Minimum adults on site every block", False),
+    "block_minutes": (30, "operations", "Length of a ratio-check block", False),
+    "toddler_mixed_mode": (
+        "whole_room_1_4",
+        "operations",
+        "whole_room_1_4 or split_group when children aged 14 months to 2 years are present",
+        True,
+    ),
+    "combined_room_ratio_rule": (
+        "youngest_child",
+        "operations",
+        "Ratio used when rooms are combined at opening or closing",
+        True,
+    ),
+    # staff hours
+    "max_weekly_hours": (40, "operations", "Hard weekly cap per person", False),
+    "part_time_target_hours": (20, "operations", "Target weekly hours for part-time staff", False),
+    "full_time_shift_hours": (8, "operations", "Standard full-time shift length", False),
+    "break_minutes": (30, "operations", "Default unpaid break length", True),
+    "break_unpaid_threshold_minutes": (
+        20,
+        "operations",
+        "Breaks longer than this are unpaid",
+        False,
+    ),
+    # training alerts
+    "expiry_alert_days": ([60, 30, 7], "operations", "Days before expiry to alert", False),
+    # forecast
+    "hiring_lead_days": (21, "operations", "Recruit plus onboard time", False),
+    "overstaff_threshold_pct": (
+        15,
+        "operations",
+        "Hours above need that count as overstaffed",
+        False,
+    ),
+    "overstaff_weeks": (2, "operations", "Weeks over threshold before alerting", False),
+    # messaging
+    "test_mode": (True, "system", "When on, every message goes only to test recipients", False),
+    "test_mode_recipients": ([], "system", "Approved internal addresses used in test mode", False),
+    "sender_family": (
+        "admission@rayanacademy.net",
+        "system",
+        "From address for family emails",
+        True,
+    ),
+    "sender_staff": ("support@rayanacademy.net", "system", "From address for staff emails", True),
+    "timezone": ("America/Chicago", "system", "Local time zone", False),
+    "quiet_hours_start": ("18:00", "operations", "No messages after this local time", True),
+    "quiet_hours_end": ("08:00", "operations", "No messages before this local time", True),
+    "urgent_bypasses_quiet_hours": (
+        True,
+        "operations",
+        "Urgent staffing alerts ignore quiet hours",
+        True,
+    ),
+    "max_messages_per_run": (100, "system", "Rate limit per queue run", False),
+    "public_base_url": ("http://localhost:8000", "system", "Base URL for unsubscribe links", False),
+    "sms_enabled": (False, "system", "Text messaging switch (stays off until approved)", False),
+}
+
+
+def ensure_defaults(db: Session) -> None:
+    existing = {s.key for s in db.query(Setting.key).all()}
+    for key, (value, scope, desc, confirm) in DEFAULTS.items():
+        if key not in existing:
+            db.add(
+                Setting(
+                    key=key,
+                    value=value,
+                    scope=scope,
+                    description=desc,
+                    needs_director_confirmation=confirm,
+                )
+            )
+    db.commit()
+
+
+def get_setting(db: Session, key: str):
+    row = db.get(Setting, key)
+    if row is not None:
+        return row.value
+    return DEFAULTS[key][0]
