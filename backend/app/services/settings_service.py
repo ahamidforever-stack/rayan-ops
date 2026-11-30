@@ -317,9 +317,9 @@ DEFAULTS.update(
             True,
         ),
         "payroll_period_anchor": (
-            "2026-01-05",
+            "2026-11-30",
             "operations",
-            "A Monday that starts a pay period; periods repeat from here",
+            "A Monday that starts a pay period (periods repeat every 14 days; Nov 30 2026 = the Monday after the 27 Nov payday)",
             True,
         ),
         "pin_max_failures": (5, "system", "Wrong PIN tries before a person is locked out", False),

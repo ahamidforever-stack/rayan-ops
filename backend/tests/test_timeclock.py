@@ -252,8 +252,13 @@ def test_overtime_is_counted_per_week_and_payroll_totals(demo, as_user):
     )
     assert csv_text.headers["content-type"].startswith("text/csv")
     lines = csv_text.text.strip().splitlines()
-    assert lines[0].startswith("Employee,Job title,Period start") and len(lines) == 2
+    assert (
+        lines[0].startswith("Employee ID,First name,Last name,Job title,Period start")
+        and len(lines) == 2
+    )
     assert "48.00,5.00,20.00,1110.00" in lines[1]
+    assert ",Demo,Assistant One," in lines[1] or "Demo Assistant,One" in lines[1]
+    assert f",{MON + dt.timedelta(days=11)}," in lines[1]  # pay date = Friday of week two
     assert (
         as_user("teacher@demo.example").get("/api/timeclock/payroll.csv").status_code == 403
     )  # no pay for staff
@@ -279,13 +284,15 @@ def test_rounding_setting_and_missing_rate_are_reported(demo, as_user):
 
 
 def test_period_boundaries_follow_the_anchor(demo):
-    assert tc.period_for(demo, dt.date(2026, 12, 13)) == (
-        dt.date(2026, 12, 7),
-        dt.date(2026, 12, 20),
+    # the app starts fresh on the Monday after the 27 Nov 2026 payday
+    assert tc.period_for(demo, dt.date(2026, 12, 4)) == (
+        dt.date(2026, 11, 30),
+        dt.date(2026, 12, 13),
     )
-    assert tc.period_for(demo, dt.date(2026, 12, 6)) == (
-        dt.date(2026, 11, 23),
-        dt.date(2026, 12, 6),
+    assert tc.period_for(demo, dt.date(2026, 12, 14))[0] == dt.date(2026, 12, 14)
+    assert tc.period_for(demo, dt.date(2026, 11, 27)) == (
+        dt.date(2026, 11, 16),
+        dt.date(2026, 11, 29),
     )
 
 

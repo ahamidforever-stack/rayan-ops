@@ -349,13 +349,19 @@ def payroll_csv(start: dt.date | None = None, end: dt.date | None = None, db: Se
     data = _hours_rows(db, s, e)
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["Employee", "Job title", "Period start", "Period end", "Regular hours", "Overtime hours", "Hourly rate", "Gross pay"])  # fmt: skip
+    pay_date = e - dt.timedelta(
+        days=2
+    )  # the Friday of the period's second week (period runs Monday to Sunday)
+    w.writerow(["Employee ID", "First name", "Last name", "Job title", "Period start", "Period end", "Pay date", "Regular hours", "Overtime hours", "Hourly rate", "Gross pay"])  # fmt: skip
     for r in data["rows"]:
         if not r["total_hours"]:
             continue
         rate = f"{r['rate_cents'] / 100:.2f}" if r["rate_cents"] is not None else ""
         gross = f"{r['gross_cents'] / 100:.2f}" if r["gross_cents"] is not None else ""
-        w.writerow([_safe(r["name"]), r["job_title"], s.isoformat(), e.isoformat(), f"{r['regular_hours']:.2f}", f"{r['overtime_hours']:.2f}", rate, gross])  # fmt: skip
+        first, _, last = str(r["name"]).strip().rpartition(" ")
+        if not first:
+            first, last = last, ""
+        w.writerow([r["user_id"], _safe(first), _safe(last), r["job_title"], s.isoformat(), e.isoformat(), pay_date.isoformat(), f"{r['regular_hours']:.2f}", f"{r['overtime_hours']:.2f}", rate, gross])  # fmt: skip
     audit.log(db, actor, "export", "payroll", f"{s}..{e}")
     db.commit()
     return Response(out.getvalue(), media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="payroll-{s}-to-{e}.csv"'})  # fmt: skip
