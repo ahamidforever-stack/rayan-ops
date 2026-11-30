@@ -9,6 +9,7 @@ from .config import get_config
 from .db import SessionLocal
 from .models import MessageTemplate, Role, Room, TemplateVersion, User
 from .security import hash_password
+from .seed_templates import FAMILY, STAFF
 from .services.settings_service import ensure_defaults
 
 ROOMS = [
@@ -64,14 +65,16 @@ def seed(db: Session) -> None:
         if not db.query(User).filter_by(email=email).first():
             db.add(User(email=email, name=name, role=role, password_hash=hash_password(password)))
     db.flush()
-    for key, langs in TEMPLATES.items():
+    all_templates = [(k, v, "family") for k, v in {**TEMPLATES, **FAMILY}.items()]
+    all_templates += [(k, {"en": v}, "staff") for k, v in STAFF.items()]
+    for key, langs, audience in all_templates:
         for lang, (subject, body) in langs.items():
             if (
                 not db.query(MessageTemplate)
                 .filter_by(key=key, language=lang, channel="email")
                 .first()
             ):
-                t = MessageTemplate(key=key, language=lang, channel="email", audience="family")
+                t = MessageTemplate(key=key, language=lang, channel="email", audience=audience)
                 db.add(t)
                 db.flush()
                 db.add(TemplateVersion(template_id=t.id, version=1, subject=subject, body=body))

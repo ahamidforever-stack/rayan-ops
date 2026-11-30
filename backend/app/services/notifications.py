@@ -33,6 +33,10 @@ ALLOWED_FIELDS = {
     "director_name",
     "start_date",
     "unsubscribe_url",
+    "days_waiting",
+    "rate_sheet_name",
+    "end_date",
+    "digest",
 }
 FIELD_RE = re.compile(r"\{\{\s*(\w+)\s*\}\}")
 MAX_ATTEMPTS = 5

@@ -43,7 +43,7 @@ def test_template_cannot_send_until_approved(db):
 
 def test_edit_resets_approval(as_user, db):
     approve_all(db)
-    tid = db.query(MessageTemplate).filter_by(language="en").one().id
+    tid = db.query(MessageTemplate).filter_by(key="lead_thank_you", language="en").one().id
     office = as_user("office@demo.example")
     r = office.put(
         f"/api/templates/{tid}", json={"subject": "New subject", "body": "Hi {{parent_name}}"}
@@ -54,7 +54,7 @@ def test_edit_resets_approval(as_user, db):
 
 
 def test_only_director_approves(as_user, db):
-    tid = db.query(MessageTemplate).filter_by(language="en").one().id
+    tid = db.query(MessageTemplate).filter_by(key="lead_thank_you", language="en").one().id
     assert as_user("office@demo.example").post(f"/api/templates/{tid}/approve").status_code == 403
     assert as_user("admin@demo.example").post(f"/api/templates/{tid}/approve").status_code == 403
     r = as_user("director@demo.example").post(f"/api/templates/{tid}/approve")
@@ -197,7 +197,7 @@ def test_rate_limit_per_run(db):
 
 def test_dry_run_saves_nothing_and_shows_arabic_rtl(as_user, db):
     approve_all(db, "ar")
-    tid = db.query(MessageTemplate).filter_by(language="ar").one().id
+    tid = db.query(MessageTemplate).filter_by(key="lead_thank_you", language="ar").one().id
     r = as_user("office@demo.example").post(
         f"/api/templates/{tid}/dry-run",
         json={"context": CTX, "now": chi(2026, 12, 5, 10).isoformat()},

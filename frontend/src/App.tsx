@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, Room, Template, User } from "./api";
+import Leads from "./Leads";
 
 function Login({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
@@ -68,6 +69,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
+  const [tab, setTab] = useState<"home" | "leads">("home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
 
   const load = () => {
@@ -92,6 +94,12 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
         <strong>Rayan Academy Operations</strong>
         <span>{user.name} ({user.role}) <button onClick={onLogout}>Sign out</button></span>
       </header>
+      {manager && (
+        <nav>
+          <button onClick={() => setTab("home")}>Home</button> <button onClick={() => setTab("leads")}>Leads</button>
+        </nav>
+      )}
+      {tab === "leads" && manager ? <main><Leads /></main> : (
       <main>
         <section>
           <h2>Rooms</h2>
@@ -122,6 +130,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           </section>
         )}
       </main>
+      )}
     </>
   );
 }

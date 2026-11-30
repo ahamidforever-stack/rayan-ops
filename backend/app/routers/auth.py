@@ -47,7 +47,7 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
 
     needs_setup = False
     if user.totp_enabled:
-        if not body.totp_code:
+        if not body.totp_code or not user.totp_secret:
             raise HTTPException(401, "totp_required")
         if not pyotp.TOTP(user.totp_secret).verify(body.totp_code, valid_window=1):
             throttle.record_failure(key)

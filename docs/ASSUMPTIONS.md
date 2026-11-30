@@ -18,3 +18,17 @@ All of these are settings (edit under Settings), not code. Settings marked **con
 | Email provider | Postmark implemented; SES planned for Phase 5 | engineering |
 | Unsubscribe | link on every family email, honoured by the engine | by design |
 | Reply stops automation | manual "replied" toggle in Phase 1 (no inbound email parsing) | engineering |
+
+## Phase 1 assumptions (please confirm)
+
+- **Worker, not Celery.** Follow-ups are computed from lead state and a clock, and every message has an idempotency key naming its event, so a missed, late or repeated run is harmless. A one-minute loop is enough; Celery can replace `worker.py` later without touching the rules.
+- **Thank-you email** goes only to leads created as "new", within a day of creation. A lead entered straight into a later status gets no thank-you.
+- **A parent's reply** (the "Parent replied" box) pauses toured follow-up 2, paperwork repeats, CCA check-ins and waitlist check-ins. Changing the status starts a fresh conversation and clears it.
+- **Repeats send only the current interval.** If the system was down for two weeks, a family gets one reminder, not a backlog.
+- **No-show or cancelled tour** moves the lead back to "new" so it is not forgotten; the no-show email goes out at 08:00 the next morning (Chicago), still subject to the approved-template and quiet-hours rules.
+- **Auto-enrollment:** a private-pay lead in pending paperwork becomes active once all six items are done and "paid" is ticked. A CCA lead moves to waiting for CCA when paperwork is done, then to active when "CCA approved" is ticked. Staff can still move statuses by hand, but "active" always requires the paperwork and payment/approval.
+- **New lead task:** a call task is created, due the next business day (weekends and closed days skipped).
+- **Waitlist room** is guessed from the lead's program, else the child's age; if neither is known the lead is on the waitlist status but needs a room chosen.
+- **Booking webhook:** needs `tour_webhook_secret` set by an admin (otherwise it answers 503). Field names can be mapped with `tour_webhook_field_map`. The real booking plugin's payload is unknown, so this must be tested against it.
+- **All 13 family templates (English, Spanish, Arabic) and 3 staff templates are starter wording and start unapproved.** Nothing sends until the director approves each one. Spanish and Arabic need a native-speaker review.
+- **Not yet in the screens:** waitlist ordering, rate sheets, reports and the task list work through the API but have no screens yet.

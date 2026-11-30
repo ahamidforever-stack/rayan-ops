@@ -21,3 +21,15 @@ export type Room = { id: number; name: string; capacity: number; ratio: string; 
 export type Template = {
   id: number; key: string; language: string; version: number; subject: string; body: string; approved: boolean;
 };
+
+export type LeadRow = {
+  id: number; parent_name: string; email: string | null; phone: string | null; child_name: string | null;
+  program: string | null; source: string; language: string; status: string; cca: boolean;
+  cca_approved: boolean; paid: boolean; replied: boolean; next_action_date: string | null;
+  paperwork_done: number; paperwork_total: number;
+};
+export type LeadDetail = LeadRow & {
+  paperwork: { item: string; done: boolean }[];
+  tours: { id: number; scheduled_at: string; outcome: string }[];
+  notes: { id: number; kind: string; body: string; created_at: string }[];
+};

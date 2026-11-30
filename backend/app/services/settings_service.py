@@ -100,3 +100,77 @@ def get_setting(db: Session, key: str):
     if row is not None:
         return row.value
     return DEFAULTS[key][0]
+
+
+# Phase 1: follow-up timings (director can change any of them)
+DEFAULTS.update(
+    {
+        "followup_toured_first_hours": (
+            24,
+            "operations",
+            "Hours after a tour for the first follow-up",
+            False,
+        ),
+        "followup_toured_second_days": (
+            3,
+            "operations",
+            "Days after the first follow-up for the second",
+            False,
+        ),
+        "followup_tour_reminder_hours": (
+            24,
+            "operations",
+            "Hours before a tour to remind the family",
+            False,
+        ),
+        "followup_paperwork_repeat_days": (
+            3,
+            "operations",
+            "Repeat paperwork reminder every N days",
+            True,
+        ),
+        "followup_paperwork_alert_days": (
+            10,
+            "operations",
+            "Alert the director after N days pending",
+            True,
+        ),
+        "followup_cca_checkin_days": (
+            7,
+            "operations",
+            "Check in every N days while waiting for CCA",
+            True,
+        ),
+        "followup_waitlist_checkin_days": (
+            30,
+            "operations",
+            "Check in every N days while on the waitlist",
+            True,
+        ),
+        "rate_sheet_reminder_days": (
+            14,
+            "operations",
+            "Remind the team N days before rates end",
+            False,
+        ),
+        "director_display_name": (
+            "The Rayan Academy team",
+            "operations",
+            "Name used to sign family emails",
+            True,
+        ),
+        "digest_weekday": (0, "operations", "Weekday for the director digest (0 = Monday)", False),
+        "tour_webhook_secret": (
+            "",
+            "system",
+            "Shared secret for the website tour-booking webhook",
+            False,
+        ),
+        "tour_webhook_field_map": (
+            {},
+            "system",
+            "Map the booking plugin's field names to ours",
+            False,
+        ),
+    }
+)

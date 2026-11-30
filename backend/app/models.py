@@ -165,3 +165,161 @@ class Unsubscribe(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(255), unique=True)
     at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+# ---------------------------------------------------------------- Phase 1: leads
+class LeadStatus:
+    NEW = "new"
+    TOUR_SCHEDULED = "tour_scheduled"
+    TOURED = "toured"
+    INTERESTED = "interested"
+    PENDING_PAPERWORK = "pending_paperwork"
+    WAITING_FOR_CCA = "waiting_for_cca"
+    ACTIVE = "active"
+    WAITLIST = "waitlist"
+    NOT_ENROLLED = "not_enrolled"
+    ALL = (
+        NEW, TOUR_SCHEDULED, TOURED, INTERESTED, PENDING_PAPERWORK,
+        WAITING_FOR_CCA, ACTIVE, WAITLIST, NOT_ENROLLED,
+    )  # fmt: skip
+
+
+LOST_REASONS = (
+    "price", "hours", "location", "chose_elsewhere", "no_response", "no_longer_needed", "other",
+)  # fmt: skip
+SOURCES = (
+    "website", "phone", "google_business_profile", "referral", "walk_in",
+    "care_com", "daycare_com", "winnie", "facebook", "other",
+)  # fmt: skip
+PROGRAMS = ("infant", "transition", "toddler", "preschool", "school_age")
+PAPERWORK_ITEMS = (
+    "vaccination_record", "enrollment_form", "physical_form",
+    "permission_form", "allergy_form", "parent_handbook",
+)  # fmt: skip
+
+
+class Lead(Base):
+    __tablename__ = "leads"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    parent_name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    phone_digits: Mapped[str | None] = mapped_column(String(20), nullable=True, index=True)
+    preferred_contact: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    child_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    child_dob: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    program: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    schedule_type: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    schedule_days: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    schedule_notes: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    start_date_wanted: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    source: Mapped[str] = mapped_column(String(30))
+    language: Mapped[str] = mapped_column(String(5), default="en")
+    cca: Mapped[bool] = mapped_column(Boolean, default=False)
+    cca_approved: Mapped[bool] = mapped_column(Boolean, default=False)
+    paid: Mapped[bool] = mapped_column(Boolean, default=False)  # registration and tuition paid
+    discount_5pct: Mapped[bool] = mapped_column(Boolean, default=False)
+    assigned_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default=LeadStatus.NEW, index=True)
+    created_status: Mapped[str] = mapped_column(String(20), default=LeadStatus.NEW)
+    status_changed_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    not_enrolled_reason: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    history_only: Mapped[bool] = mapped_column(Boolean, default=False)
+    replied: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_contact: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    first_response_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    next_action_date: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    activated_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+
+    paperwork: Mapped[list[PaperworkItem]] = relationship(
+        back_populates="lead", cascade="all, delete-orphan", order_by="PaperworkItem.id"
+    )
+    tours: Mapped[list[Tour]] = relationship(
+        back_populates="lead", cascade="all, delete-orphan", order_by="Tour.scheduled_at"
+    )
+    notes: Mapped[list[LeadNote]] = relationship(
+        back_populates="lead", cascade="all, delete-orphan", order_by="LeadNote.id"
+    )
+
+
+class PaperworkItem(Base):
+    __tablename__ = "paperwork_items"
+    __table_args__ = (UniqueConstraint("lead_id", "item"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lead_id: Mapped[int] = mapped_column(ForeignKey("leads.id"))
+    item: Mapped[str] = mapped_column(String(30))
+    done: Mapped[bool] = mapped_column(Boolean, default=False)
+    done_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    lead: Mapped[Lead] = relationship(back_populates="paperwork")
+
+
+class Tour(Base):
+    __tablename__ = "tours"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lead_id: Mapped[int] = mapped_column(ForeignKey("leads.id"))
+    scheduled_at: Mapped[dt.datetime] = mapped_column(UTCDateTime)
+    outcome: Mapped[str] = mapped_column(
+        String(15), default="scheduled"
+    )  # scheduled|attended|no_show|cancelled
+    outcome_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    source: Mapped[str] = mapped_column(String(15), default="manual")  # website|manual
+    external_id: Mapped[str | None] = mapped_column(String(100), unique=True, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    lead: Mapped[Lead] = relationship(back_populates="tours")
+
+
+class LeadNote(Base):
+    __tablename__ = "lead_notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lead_id: Mapped[int] = mapped_column(ForeignKey("leads.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10), default="note")  # note | system | contact
+    body: Mapped[str] = mapped_column(Text)
+    author_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    mentioned_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    dedupe_key: Mapped[str | None] = mapped_column(String(200), nullable=True, unique=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    lead: Mapped[Lead] = relationship(back_populates="notes")
+
+
+class LeadTask(Base):
+    __tablename__ = "lead_tasks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lead_id: Mapped[int] = mapped_column(ForeignKey("leads.id"), index=True)
+    title: Mapped[str] = mapped_column(String(300))
+    assigned_to_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    due_date: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    done: Mapped[bool] = mapped_column(Boolean, default=False)
+    dedupe_key: Mapped[str | None] = mapped_column(String(200), nullable=True, unique=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class RateSheet(Base):
+    __tablename__ = "rate_sheets"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    start_date: Mapped[dt.date] = mapped_column(Date)
+    end_date: Mapped[dt.date] = mapped_column(Date)
+    body: Mapped[str] = mapped_column(Text)  # plain text quoted in emails
+    rates: Mapped[object | None] = mapped_column(
+        JSON, nullable=True
+    )  # {room: {full_time, part_time}}
+    discount_note: Mapped[str] = mapped_column(String(300), default="")
+
+
+class WaitlistEntry(Base):
+    __tablename__ = "waitlist_entries"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lead_id: Mapped[int] = mapped_column(ForeignKey("leads.id"), unique=True)
+    room_id: Mapped[int] = mapped_column(ForeignKey("rooms.id"))
+    position: Mapped[int] = mapped_column(Integer)
+    added_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    offer_sent_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)

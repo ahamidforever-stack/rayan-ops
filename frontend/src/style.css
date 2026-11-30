@@ -6,3 +6,11 @@ table { width: 100%; border-collapse: collapse; } td, th { text-align: left; pad
 input, button { font: inherit; padding: 8px 10px; margin: 4px 0; } button { cursor: pointer; }
 .error { color: #b00020; } .ok { color: #1b7a3a; } .rtl { direction: rtl; text-align: right; }
 @media (max-width: 600px) { main { padding: 8px; } table { font-size: 14px; } }
+.quickadd { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.board { display: flex; gap: 8px; overflow-x: auto; align-items: flex-start; }
+.col { min-width: 170px; background: #f4f6f8; padding: 6px; border-radius: 6px; }
+.col h4 { margin: 0 0 6px; text-transform: capitalize; font-size: 13px; }
+.card { background: #fff; border: 1px solid #d5dbe1; border-radius: 4px; padding: 6px; margin-bottom: 6px; cursor: pointer; }
+.detail { position: fixed; right: 0; top: 0; bottom: 0; width: 380px; background: #fff; border-left: 1px solid #ccc; padding: 12px; overflow-y: auto; box-shadow: -2px 0 8px rgba(0,0,0,.1); }
+.detail label { display: block; }
+.detail li.system { color: #666; }
