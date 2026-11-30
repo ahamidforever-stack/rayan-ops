@@ -261,3 +261,19 @@ DEFAULTS.update(
         ),
     }
 )
+DEFAULTS.update(
+    {
+        "review_each_send_templates": (
+            ["waitlist_spot_offer"],
+            "operations",
+            "Email templates held for the director to read and release one by one",
+            True,
+        ),
+        "review_when_quoting_rates": (
+            True,
+            "operations",
+            "Hold any family email that quotes the rate sheet for director review",
+            True,
+        ),
+    }
+)

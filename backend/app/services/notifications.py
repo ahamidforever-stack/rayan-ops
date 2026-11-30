@@ -131,6 +131,12 @@ def _find_template(db: Session, key: str, language: str, channel: str) -> Messag
     raise TemplateNotFound(f"no template '{key}' for {channel}")
 
 
+def _needs_review(db: Session, template_key: str, body: str) -> bool:
+    if template_key in (get_setting(db, "review_each_send_templates") or []):
+        return True
+    return bool(get_setting(db, "review_when_quoting_rates")) and "{{rate_sheet}}" in body
+
+
 def prepare(
     db: Session,
     *,
@@ -172,6 +178,8 @@ def prepare(
         subject = f"[TEST for {recipient_email}] {subject}"
         if not to:
             status, error = "held", "test mode is on and no test recipients are set"
+    if status == "queued" and _needs_review(db, template_key, version.body):
+        status, error = "needs_review", "waiting for the director to read and release it"
     return Prepared(
         version, channel, status, from_address, to, recipient_email, recipient_name,
         subject, body, send_after, test_mode, error,

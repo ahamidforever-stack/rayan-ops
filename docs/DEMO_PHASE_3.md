@@ -12,3 +12,9 @@
 10. **Cost and sign-in:** Labor cost shows the week total. The day links under the grid open the printable sign-in PDF.
 
 Demo logins all use the seed password.
+
+## Added after review
+11. **Scheduling setup:** change a shift pattern (for example a 6-hour "short day"), save, and Build schedule again.
+12. **Combining rooms:** add Infant + Toddler 06:30 to 08:00 on weekdays. The needs for those blocks become one group at the youngest ratio.
+13. **Email review:** make a waitlist offer or a post-tour follow-up that quotes rates; it appears under Email review until the director releases it.
+14. **My calendar link:** create the link and add it to Google Calendar (Other calendars, From URL).

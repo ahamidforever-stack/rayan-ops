@@ -253,6 +253,17 @@ def add_combo(
     return {"id": c.id, **body.model_dump()}
 
 
+@router.delete("/room-combinations/{cid}")
+def delete_combo(cid: int, db: Session = Depends(get_db), actor: User = Depends(ADMIN_DIRECTOR)):
+    c = db.get(RoomCombination, cid)
+    if c is None:
+        raise HTTPException(404, "combination not found")
+    audit.log(db, actor, "delete", "room_combination", c.id, before={"room_ids": c.room_ids})
+    db.delete(c)
+    db.commit()
+    return {"deleted": cid}
+
+
 # ---------- audit ----------
 @router.get("/audit")
 def list_audit(

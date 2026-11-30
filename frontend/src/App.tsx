@@ -5,7 +5,9 @@ import Leads from "./Leads";
 import { RateSheets, Reports, Tasks, Waitlist } from "./Manage";
 import MySchedule from "./MySchedule";
 import { MyProfile, PendingRequests } from "./Requests";
+import { Review, CalendarLink } from "./Review";
 import Schedule from "./Schedule";
+import { RoomCombining, ShiftPatterns } from "./Setup";
 import Staff from "./Staff";
 import Training from "./Training";
 
@@ -76,7 +78,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "mine" | "me">("home");
+  const [tab, setTab] = useState<"home" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "review" | "calendar" | "mine" | "me">("home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
 
   const load = () => {
@@ -116,6 +118,9 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           <button onClick={() => setTab("children")}>Children</button>{" "}
           <button onClick={() => setTab("schedule")}>Schedule</button>{" "}
           <button onClick={() => setTab("mine")}>My schedule</button>{" "}
+          <button onClick={() => setTab("setup")}>Scheduling setup</button>{" "}
+          <button onClick={() => setTab("review")}>Email review</button>{" "}
+          <button onClick={() => setTab("calendar")}>My calendar link</button>{" "}
           <button onClick={() => setTab("staff")}>Staff</button>{" "}
           <button onClick={() => setTab("training")}>Training</button>{" "}
           <button onClick={() => setTab("requests")}>Requests</button>{" "}
@@ -133,6 +138,9 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           {tab === "training" && <Training user={user} />}
           {tab === "requests" && <PendingRequests />}
           {tab === "children" && <Children />}
+          {tab === "setup" && <><ShiftPatterns user={user} /><RoomCombining user={user} /></>}
+          {tab === "review" && <Review user={user} />}
+          {tab === "calendar" && <CalendarLink />}
           {tab === "schedule" && <Schedule user={user} />}
           {tab === "mine" && <MySchedule user={user} />}
           {tab === "me" && <MyProfile />}

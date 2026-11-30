@@ -11,7 +11,7 @@ from ..config import get_config
 from ..db import get_db
 from ..deps import require_roles
 from ..models import Message, MessageTemplate, Role, TemplateVersion, Unsubscribe, User, utcnow
-from ..services import audit, notifications
+from ..services import audit, notifications, quiet_hours
 from ..services.providers import get_provider
 
 router = APIRouter(prefix="/api", tags=["messaging"])
@@ -173,6 +173,38 @@ def message_log(
          "related_type": m.related_type, "related_id": m.related_id}
         for m in q.limit(min(limit, 500))
     ]  # fmt: skip
+
+
+@router.get("/messages/{mid}")
+def message_detail(mid: int, db: Session = Depends(get_db), _: User = Depends(MANAGERS)):
+    m = db.get(Message, mid)
+    if m is None:
+        raise HTTPException(404, "message not found")
+    return {"id": m.id, "status": m.status, "to": m.to_addresses, "intended_recipient": m.intended_recipient,
+            "subject": m.subject, "body": m.body, "test_mode": m.test_mode, "error": m.error}  # fmt: skip
+
+
+@router.post("/messages/{mid}/release")
+def release_message(mid: int, db: Session = Depends(get_db), actor: User = Depends(DIRECTOR_ONLY)):
+    m = db.get(Message, mid)
+    if m is None or m.status != "needs_review":
+        raise HTTPException(409, "this message is not waiting for review")
+    m.status, m.error = "queued", None
+    m.send_after = quiet_hours.next_allowed(db, utcnow(), False)
+    audit.log(db, actor, "release", "message", m.id, after={"subject": m.subject})
+    db.commit()
+    return {"id": m.id, "status": m.status}
+
+
+@router.post("/messages/{mid}/discard")
+def discard_message(mid: int, db: Session = Depends(get_db), actor: User = Depends(DIRECTOR_ONLY)):
+    m = db.get(Message, mid)
+    if m is None or m.status != "needs_review":
+        raise HTTPException(409, "this message is not waiting for review")
+    m.status, m.error = "skipped", "discarded by the director"
+    audit.log(db, actor, "discard", "message", m.id, after={"subject": m.subject})
+    db.commit()
+    return {"id": m.id, "status": m.status}
 
 
 @router.post("/messages/process")

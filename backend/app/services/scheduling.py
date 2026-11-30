@@ -167,6 +167,41 @@ def pattern_options(ctx: Context) -> list[dict]:
     return out
 
 
+def validate_templates(db: Session, templates: list[dict]) -> list[str]:
+    """Plain-language problems with a list of shift patterns. Empty list = fine."""
+    grid = req.get_grid(db)
+    errors: list[str] = []
+    if not templates:
+        return ["add at least one shift pattern"]
+    if len(templates) > 15:
+        errors.append("use at most 15 patterns")
+    names = [str(t.get("name", "")).strip() for t in templates]
+    if any(not n or len(n) > 30 for n in names):
+        errors.append("every pattern needs a name of up to 30 characters")
+    if len(set(n.lower() for n in names)) != len(names):
+        errors.append("pattern names must be different")
+    break_after = float(get_setting(db, "break_required_after_hours"))
+    brk = -(-int(get_setting(db, "break_minutes")) // grid.block_min)
+    for t in templates:
+        label = str(t.get("name", "")).strip() or "a pattern"
+        try:
+            start = _mins(req.hm(str(t["start"])))
+            paid = float(t["paid_hours"])
+        except (KeyError, ValueError, TypeError):
+            errors.append(f"{label}: needs a start time and paid hours")
+            continue
+        if (start - grid.open_min) % grid.block_min:
+            errors.append(f"{label}: start must be on the half hour")
+            continue
+        if not 1 <= paid <= 10 or (paid * 60) % grid.block_min:
+            errors.append(f"{label}: paid hours must be between 1 and 10, in half hours")
+            continue
+        span = int(paid * 60 // grid.block_min) + (brk if paid > break_after else 0)
+        if start < grid.open_min or start + span * grid.block_min > grid.close_min:
+            errors.append(f"{label}: does not fit inside opening hours (including the break)")
+    return errors
+
+
 # ------------------------------------------------------------------ analysis
 @dataclass
 class Issue:

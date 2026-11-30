@@ -79,3 +79,11 @@ All of these are settings (edit under Settings), not code. Settings marked **con
 - **Emails:** the schedule email attaches a calendar file (.ics, times in UTC so any calendar app shows the right local time). The four new staff templates start unapproved like the rest. Staff must sign in to confirm shifts.
 - **Demo center** (24 made-up children, 9 made-up extra staff) is created by `make seed` in development and is refused in production.
 - **Playwright** covers the teacher view only (director and office logins need a two-step code).
+
+## Phase 3 follow-up (added after your answers)
+
+- **Shift patterns are editable** under Scheduling setup (director and admin). Any number of patterns (up to 15), any half-hour start, 1 to 10 paid hours, as long as the shift plus its break fits inside opening hours. The next Build schedule uses them. Changing patterns never touches a week that is already published.
+- **Combining rooms** can be set up under Scheduling setup: pick rooms, weekdays and a time window. Mixed ages are allowed; the youngest child present sets the ratio for the combined group and a teacher from any of the combined rooms counts toward it. **Please confirm with Iowa HHS** that this is allowed at the times you choose.
+- **Emails held for the director to read and release:** waitlist spot offers, and any family email that quotes the rate sheet (this currently includes the first post-tour follow-up). They wait on the Email review screen; only the director can release or discard. Both rules are settings (`review_each_send_templates`, `review_when_quoting_rates`) and can be switched off.
+- **Calendar link (one-way):** each manager can create a private link under My calendar link. It shows tours (parent name only, no child names), tasks with a due date, training that expires within 60 days, rate sheet end dates and the person's own published shifts. Making a new link stops the old one at once; Turn off removes it. Anyone who has the link can read the calendar, so treat it like a password. The link works only with the public web address set in `public_base_url`.
+- **Two-way Google link** stays a later item (Phase 5).

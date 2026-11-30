@@ -8,8 +8,9 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import current_user, require_roles
-from ..models import Role, Schedule, Shift, ShiftSwap, StaffProfile, User, utcnow
+from ..models import Role, Schedule, Setting, Shift, ShiftSwap, StaffProfile, User, utcnow
 from ..services import audit, daily
+from ..services import requirements as req
 from ..services import scheduling as sch
 from ..services.followups import EmailRun
 from ..services.settings_service import get_setting
@@ -264,6 +265,54 @@ def publish(
     audit.log(db, actor, "publish", "schedule", s.id, after={"errors_acknowledged": len(errors)})
     db.commit()
     return _detail(db, s)
+
+
+# ---------------------------------------------------------------- shift patterns
+DIRECTORS = require_roles(Role.ADMIN, Role.DIRECTOR)
+
+
+class PatternIn(BaseModel):
+    name: str = Field(min_length=1, max_length=30)
+    start: str = Field(pattern=r"^\d\d:\d\d$")
+    paid_hours: float
+
+
+def _patterns(db: Session) -> list[dict]:
+    out = []
+    after = float(get_setting(db, "break_required_after_hours"))
+    brk = int(get_setting(db, "break_minutes"))
+    for t in get_setting(db, "shift_templates"):
+        start = req.hm(t["start"])
+        paid = float(t["paid_hours"])
+        span = int(paid * 60) + (brk if paid > after else 0)
+        end = (start.hour * 60 + start.minute + span) % (24 * 60)
+        out.append({"name": t["name"], "start": t["start"], "paid_hours": paid, "ends": f"{end // 60:02d}:{end % 60:02d}", "unpaid_break_minutes": brk if paid > after else 0})  # fmt: skip
+    return out
+
+
+@router.get("/shift-patterns")
+def get_patterns(db: Session = Depends(get_db), _: User = Depends(MANAGERS)) -> list[dict]:
+    return _patterns(db)
+
+
+@router.put("/shift-patterns")
+def put_patterns(
+    body: list[PatternIn], db: Session = Depends(get_db), actor: User = Depends(DIRECTORS)
+) -> list[dict]:
+    items = [p.model_dump() for p in body]
+    problems = sch.validate_templates(db, items)
+    if problems:
+        raise HTTPException(422, "; ".join(problems))
+    s = db.get(Setting, "shift_templates")
+    if s is None:
+        raise HTTPException(404, "setting missing")
+    before = s.value
+    s.value = items
+    if actor.role == Role.DIRECTOR:
+        s.needs_director_confirmation = False
+    audit.log(db, actor, "update", "shift_patterns", "shift_templates", before, items)
+    db.commit()
+    return _patterns(db)
 
 
 # ---------------------------------------------------------------- call-out
