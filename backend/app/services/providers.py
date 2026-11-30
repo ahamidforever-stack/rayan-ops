@@ -55,6 +55,16 @@ class PostmarkProvider:
                 "Subject": message.subject,
                 "TextBody": message.body,
                 "MessageStream": "outbound",
+                **(
+                    {
+                        "Attachments": [
+                            {"Name": a["name"], "Content": a["data_b64"], "ContentType": a["type"]}
+                            for a in message.attachments
+                        ]
+                    }
+                    if message.attachments
+                    else {}
+                ),
             },
             timeout=20,
         )

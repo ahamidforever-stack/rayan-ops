@@ -130,7 +130,13 @@ class EmailRun:
             )
 
     def staff(
-        self, users: list[User], template: str, key: str, context: dict, lead: Lead | None = None
+        self,
+        users: list[User],
+        template: str,
+        key: str,
+        context: dict,
+        lead: Lead | None = None,
+        attachments: list | None = None,
     ):
         for u in users:
             k = f"{key}-{u.id}"
@@ -148,6 +154,7 @@ class EmailRun:
                     idempotency_key=k,
                     related_type="lead" if lead else None,
                     related_id=str(lead.id) if lead else None,
+                    attachments=attachments,
                 )
                 self.sent += 1
             except notifications.NotificationError:

@@ -53,3 +53,29 @@ All of these are settings (edit under Settings), not code. Settings marked **con
 - **No per-person exemptions** from a training type yet: change the job mapping or tell me if you need "not applicable for this person".
 - **Certificate files** are stored on the server's disk (`UPLOAD_DIR`), so production needs a persistent volume and a backup (Phase 5).
 - **Playwright smoke tests** cover the teacher screens only, because director and office logins need a two-step code.
+
+## Phase 3 assumptions (please confirm)
+
+**Needs director confirmation** (all are settings, none fixed in code):
+- **Shift patterns** the solver may use (Settings > `shift_templates`): opening 06:30 for 8 paid hours, middle 08:00, closing 09:30, plus half shifts (opening 06:30 for 4 hours, closing 14:00 for 4 hours). These are my guesses; give me your real ones.
+- **Breaks:** any shift over 5 paid hours gets an unpaid 30-minute break, placed by the solver between hour 3 and hour 5 of the shift. The break is not counted in paid hours, and the person is not counted toward the ratio during it.
+- **Lead teacher rule:** `lead_teacher_coverage` is "daily" (a lead teacher in each room at some point every day). "all_blocks" requires one at every 30 minutes. Which one does Iowa HHS and your own policy mean?
+- **Toddler transition (14 to 23 months)** and **when a child moves up** (`on_date` = the day they reach the age; `first_of_month` = the 1st after). You did not answer these, so the defaults are in place.
+- **Room combining** is read from the room combination rules in Settings (youngest child's ratio applies to a combined group). None are on by default.
+- **Part-time target** is 20 hours; the solver aims for it but never breaks the 40-hour cap.
+
+**How I built it:**
+- **What counts for ratios:** only teachers (lead, assistant, floater, substitute) who are assigned to a room. Director, cook and office assistant count as adults for the 2-adult minimum, not for ratios. A teacher with no room is flagged.
+- **Presence:** a person counts in a 30-minute block only if their shift covers the whole block and they are not on break. A child counts if their time overlaps the block at all.
+- **Staff with no availability pattern on file are treated as available any time** (and the screen shows this). Once a pattern exists, a shift must fit inside it and any time off.
+- **Director, cook and office assistant** are scheduled automatically from their approved weekly pattern (longest available stretch each day), not by the solver.
+- **Errors vs warnings:** errors are ratio, minimum adults, lead teacher, 40-hour cap, availability, two shifts in a day, and teacher with no room. Warnings are no one on shift in a room with current CPR or first aid, and capacity or max group size. Publishing with errors needs an explicit confirmation.
+- **The solver is plain rules and arithmetic** (Google OR-tools CP-SAT), not an AI model. It first minimizes uncovered blocks, then cost. Same input gives the same output (single worker, fixed seed, fixed search budget, checked by a test). If it cannot cover everything it reports the exact day, time, room, how many teachers are needed and who could cover.
+- **Locked shifts:** shifts you add or edit by hand are locked, and the solver keeps them and works around them.
+- **Published weeks cannot be re-solved or edited.** Changes after publishing go through call-outs and swaps.
+- **Call-out ranking:** people who are available, not already working that day, and under the cap, fewest hours this week first. Phone numbers come from the staff profile; texting is a later phase.
+- **Swaps:** the requester picks a colleague, the colleague accepts, then the director or office assistant approves (admin cannot). Approval hands the whole shift to the colleague and re-checks availability, same-day conflict and the 40-hour cap at that moment.
+- **Labor cost** uses hourly pay times paid hours and is visible only to managers. People with no pay rate are listed, not guessed.
+- **Emails:** the schedule email attaches a calendar file (.ics, times in UTC so any calendar app shows the right local time). The four new staff templates start unapproved like the rest. Staff must sign in to confirm shifts.
+- **Demo center** (24 made-up children, 9 made-up extra staff) is created by `make seed` in development and is refused in production.
+- **Playwright** covers the teacher view only (director and office logins need a two-step code).

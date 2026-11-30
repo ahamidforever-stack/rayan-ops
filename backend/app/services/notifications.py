@@ -23,6 +23,11 @@ from .providers import EmailProvider
 from .settings_service import get_setting
 
 ALLOWED_FIELDS = {
+    "week_label",
+    "shift_list",
+    "requester_name",
+    "colleague_name",
+    "shift_description",
     "parent_name",
     "child_name",
     "tour_date",
@@ -184,6 +189,7 @@ def enqueue(
     idempotency_key: str | None = None,
     related_type: str | None = None,
     related_id: str | None = None,
+    attachments: list | None = None,
     **kwargs,
 ) -> Message:
     if idempotency_key:
@@ -207,6 +213,7 @@ def enqueue(
         related_type=related_type,
         related_id=related_id,
         test_mode=p.test_mode,
+        attachments=attachments,
     )
     db.add(msg)
     db.commit()

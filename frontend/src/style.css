@@ -32,3 +32,4 @@ th.rot { font-size: 11px; max-width: 80px; vertical-align: bottom; }
 tr.clickable { cursor: pointer; }
 tr.inactive, .inactive { opacity: .55; }
 fieldset { border: 1px solid #ccc; }
+.panel { border: 1px solid #c9d1d9; border-radius: 6px; padding: 8px 12px; margin: 10px 0; background: #fafbfc; }

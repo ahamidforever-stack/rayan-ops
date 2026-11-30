@@ -36,3 +36,12 @@ test("teacher can send a time-off request", async ({ page }) => {
   await expect(page.getByText("Request sent")).toBeVisible();
   await expect(page.getByText("time off 2026-12-23 to 2026-12-26")).toBeVisible();
 });
+
+test("teacher sees their schedule screen and no manager scheduling tools", async ({ page }) => {
+  await signIn(page, "teacher@demo.example");
+  await page.getByRole("button", { name: "My schedule" }).click();
+  await expect(page.getByRole("heading", { name: "My schedule" })).toBeVisible();
+  await expect(page.getByText("has not been published yet")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Build schedule" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Labor cost" })).toHaveCount(0);
+});

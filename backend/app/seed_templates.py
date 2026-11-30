@@ -226,3 +226,25 @@ TRAINING_TYPES = [
     ("TB test", "record", None, None, False, False, EVERYONE),
     ("License", "record", None, None, False, False, ["director"]),
 ]  # fmt: skip
+
+
+STAFF.update(
+    {
+        "schedule_published": (
+            "Your schedule for {{week_label}}",
+            "Hello {{staff_name}},\n\nYour schedule for the week of {{week_label}}:\n\n{{shift_list}}\n\nA calendar file is attached. Please open the app and confirm your shifts.\n\n{{director_name}}",
+        ),
+        "swap_request": (
+            "{{requester_name}} asks you to take a shift",
+            "Hello {{staff_name}},\n\n{{requester_name}} would like you to take this shift: {{shift_description}}.\n\nPlease accept or decline under My schedule in the app. If you accept, the director or office assistant still has to approve it.",
+        ),
+        "swap_needs_approval": (
+            "Shift swap needs your approval",
+            "{{requester_name}} and {{colleague_name}} agreed to swap: {{shift_description}}.\n\nPlease approve or deny it under Schedule in the app.",
+        ),
+        "swap_decision": (
+            "Your shift swap was {{decision}}",
+            "Hello {{staff_name}},\n\nThe swap for {{shift_description}} was {{decision}}.\n\n{{decision_note}}\n\n{{director_name}}",
+        ),
+    }
+)

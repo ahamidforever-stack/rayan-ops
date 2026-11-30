@@ -169,6 +169,9 @@ class Message(Base):
     related_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
     related_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
     test_mode: Mapped[bool] = mapped_column(Boolean, default=False)
+    attachments: Mapped[list | None] = mapped_column(
+        JSON, nullable=True
+    )  # [{name, type, data_b64}]
 
 
 class Unsubscribe(Base):
@@ -443,3 +446,101 @@ class TrainingRecord(Base):
     notes: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+# ---------------------------------------------------------------- Phase 3: scheduling
+SHIFT_SOURCES = ("solver", "pattern", "manual")
+TEACHER_TITLES = ("lead_teacher", "assistant_teacher", "floater", "substitute")
+SUPPORT_TITLES = ("director", "office_assistant", "cook")
+
+
+class Child(Base):
+    """Enrolled child. Seed and demo data only ever use made-up names."""
+
+    __tablename__ = "children"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    dob: Mapped[dt.date] = mapped_column(Date)
+    enrolled_from: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    enrolled_until: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    room_override_id: Mapped[int | None] = mapped_column(ForeignKey("rooms.id"), nullable=True)
+    lead_id: Mapped[int | None] = mapped_column(ForeignKey("leads.id"), nullable=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    notes: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    slots: Mapped[list[ChildSlot]] = relationship(
+        back_populates="child", cascade="all, delete-orphan", order_by="ChildSlot.weekday"
+    )
+
+
+class ChildSlot(Base):
+    """Fixed weekly schedule: one row per day of the week the child attends."""
+
+    __tablename__ = "child_slots"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    weekday: Mapped[int] = mapped_column(Integer)  # 0 = Monday
+    start_time: Mapped[dt.time] = mapped_column(Time)
+    end_time: Mapped[dt.time] = mapped_column(Time)
+    child: Mapped[Child] = relationship(back_populates="slots")
+
+
+class Schedule(Base):
+    __tablename__ = "schedules"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    week_start: Mapped[dt.date] = mapped_column(Date, unique=True)  # a Monday
+    status: Mapped[str] = mapped_column(String(12), default="draft")  # draft | published
+    solver_status: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    solved_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    published_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    published_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    shifts: Mapped[list[Shift]] = relationship(
+        back_populates="schedule",
+        cascade="all, delete-orphan",
+        order_by="Shift.date, Shift.start_time",
+    )
+
+
+class Shift(Base):
+    __tablename__ = "shifts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    schedule_id: Mapped[int] = mapped_column(ForeignKey("schedules.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    date: Mapped[dt.date] = mapped_column(Date, index=True)
+    start_time: Mapped[dt.time] = mapped_column(Time)
+    end_time: Mapped[dt.time] = mapped_column(Time)
+    break_start: Mapped[dt.time | None] = mapped_column(Time, nullable=True)
+    break_end: Mapped[dt.time | None] = mapped_column(Time, nullable=True)
+    room_id: Mapped[int | None] = mapped_column(ForeignKey("rooms.id"), nullable=True)
+    label: Mapped[str | None] = mapped_column(String(30), nullable=True)  # opening, middle, ...
+    paid_hours: Mapped[float] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(String(10), default="manual")
+    locked: Mapped[bool] = mapped_column(Boolean, default=False)  # kept when the solver re-runs
+    status: Mapped[str] = mapped_column(String(12), default="scheduled")  # scheduled | called_out
+    confirmed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    schedule: Mapped[Schedule] = relationship(back_populates="shifts")
+    user: Mapped[User] = relationship(foreign_keys=[user_id])
+    room: Mapped[Room | None] = relationship(foreign_keys=[room_id])
+
+
+class ShiftSwap(Base):
+    """A staff member hands a shift to a colleague: colleague accepts, then a manager approves."""
+
+    __tablename__ = "shift_swaps"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    shift_id: Mapped[int] = mapped_column(ForeignKey("shifts.id"), index=True)
+    requester_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    colleague_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    status: Mapped[str] = mapped_column(String(20), default="pending_colleague", index=True)
+    # pending_colleague | pending_manager | approved | declined | denied | cancelled
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    decision_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    colleague_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    decided_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    decided_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)

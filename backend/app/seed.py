@@ -121,4 +121,7 @@ if __name__ == "__main__":
         raise SystemExit("refusing to seed demo users in production")
     with SessionLocal() as session:
         seed(session)
+        from .seed_demo import seed_demo_center
+
+        seed_demo_center(session)
     print("seeded")

@@ -3,7 +3,7 @@
 Leads and follow-up, staff scheduling, staffing forecast and training tracking for Rayan Academy.
 
 - Scope, rules and phases: `BUILD_PROMPT.md`
-- Current phase: **Phase 2 (staff and training)**, built on Phase 0 (foundation) and Phase 1 (leads). Demo scripts: `docs/DEMO_PHASE_0.md`, `docs/DEMO_PHASE_1.md`, `docs/DEMO_PHASE_2.md`
+- Current phase: **Phase 3 (scheduling)**, built on Phase 0 (foundation), Phase 1 (leads) and Phase 2 (staff and training). Demo scripts: `docs/DEMO_PHASE_0.md`, `docs/DEMO_PHASE_1.md`, `docs/DEMO_PHASE_2.md, docs/DEMO_PHASE_3.md`
 - Run: `cp .env.example .env && make dev`, then open http://localhost:5173
 - Test: `make test` (backend), `make e2e` (browser smoke tests), `make lint` (ruff and mypy)
 - Assumptions to confirm: `docs/ASSUMPTIONS.md`

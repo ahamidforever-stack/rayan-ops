@@ -1,0 +1,121 @@
+"""A made-up demo center for trying the scheduler. Never real people, never in production."""
+
+import datetime as dt
+
+from sqlalchemy.orm import Session
+
+from .config import get_config
+from .models import (
+    AvailabilityWindow,
+    Child,
+    ChildSlot,
+    Room,
+    StaffProfile,
+    TrainingRecord,
+    TrainingType,
+    User,
+)
+from .security import hash_password
+from .services.training import expiry_for
+
+# email, name, job title, employment, home room (by name)
+STAFF = [
+    ("lead2@demo.example", "Demo Lead Two", "lead_teacher", "full_time", "Toddler"),
+    ("lead3@demo.example", "Demo Lead Three", "lead_teacher", "full_time", "Preschool"),
+    ("assist1@demo.example", "Demo Assistant One", "assistant_teacher", "full_time", "Infant"),
+    ("assist2@demo.example", "Demo Assistant Two", "assistant_teacher", "full_time", "Infant"),
+    ("assist3@demo.example", "Demo Assistant Three", "assistant_teacher", "full_time", "Toddler"),
+    ("assist4@demo.example", "Demo Assistant Four", "assistant_teacher", "full_time", "Toddler"),
+    ("assist5@demo.example", "Demo Assistant Five", "assistant_teacher", "full_time", "Preschool"),
+    ("floater@demo.example", "Demo Floater", "floater", "part_time", None),
+    ("sub@demo.example", "Demo Substitute", "substitute", "substitute", None),
+]  # fmt: skip
+
+# existing demo users get a fixed weekly pattern (support staff are scheduled from it)
+PATTERNS = {
+    "director@demo.example": ("08:00", "16:30"),
+    "office@demo.example": ("08:00", "16:00"),
+    "cook@demo.example": ("07:00", "14:00"),
+}
+
+A, B, C, D, E = (
+    ("07:30", "17:00"),
+    ("08:00", "17:30"),
+    ("06:30", "15:00"),
+    ("09:30", "18:00"),
+    ("08:00", "12:00"),
+)
+# months old, pattern. Infants, then the toddler transition group, toddlers, preschoolers.
+CHILDREN = [
+    (2, A), (4, B), (6, C), (9, D), (11, A), (13, E),
+    (15, A), (18, B), (21, C),
+    (25, A), (28, B), (30, A), (32, D), (34, E),
+    (38, A), (42, B), (46, C), (50, D), (54, A), (58, B), (62, E), (40, A), (48, B), (66, A),
+]  # fmt: skip
+
+
+def _months_ago(day: dt.date, months: int) -> dt.date:
+    y, m = divmod(day.year * 12 + day.month - 1 - months, 12)
+    return dt.date(y, m + 1, min(day.day, 28))
+
+
+def _t(text: str) -> dt.time:
+    h, m = text.split(":")
+    return dt.time(int(h), int(m))
+
+
+def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
+    if get_config().is_production:
+        raise RuntimeError("refusing to seed demo data in production")
+    as_of = as_of or dt.date.today()
+    password_hash = hash_password(get_config().seed_password)
+    rooms = {r.name: r.id for r in db.query(Room)}
+    for email, name, title, employment, home in STAFF:
+        if not db.query(User).filter_by(email=email).first():
+            role = "substitute" if title == "substitute" else "teacher"
+            db.add(User(email=email, name=name, role=role, password_hash=password_hash))
+            db.flush()
+            user = db.query(User).filter_by(email=email).one()
+            db.add(StaffProfile(
+                user_id=user.id, job_title=title, employment_type=employment,
+                start_date=dt.date(2025, 9, 1), home_room_id=rooms.get(home) if home else None,
+                hourly_rate_cents=1700,
+            ))  # fmt: skip
+    # the lead teacher from Phase 2 belongs to the Infant room; give the others a rate too
+    lead1 = db.query(User).filter_by(email="teacher@demo.example").first()
+    if lead1:
+        p = db.query(StaffProfile).filter_by(user_id=lead1.id).one()
+        p.home_room_id = p.home_room_id or rooms.get("Infant")
+        p.hourly_rate_cents = p.hourly_rate_cents or 2000
+    for email, (start, end) in PATTERNS.items():
+        pattern_user = db.query(User).filter_by(email=email).first()
+        if pattern_user and not db.query(AvailabilityWindow).filter_by(user_id=user.id).first():
+            for wd in range(5):
+                db.add(
+                    AvailabilityWindow(
+                        user_id=user.id, weekday=wd, start_time=_t(start), end_time=_t(end)
+                    )
+                )
+    db.flush()
+    # current CPR and first aid for everyone who needs them, so the demo has no safety warnings
+    types = {t.name: t for t in db.query(TrainingType)}
+    done = as_of - dt.timedelta(days=30)
+    for p in db.query(StaffProfile):
+        for tname in ("Pediatric CPR", "Pediatric first aid"):
+            t = types.get(tname)
+            if t and p.job_title in (t.required_job_titles or []):
+                if not db.query(TrainingRecord).filter_by(user_id=p.user_id, type_id=t.id).first():
+                    db.add(TrainingRecord(
+                        user_id=p.user_id, type_id=t.id, completed_on=done,
+                        expires_on=expiry_for(t, done), provider="Demo provider",
+                    ))  # fmt: skip
+    for i, (months, (start, end)) in enumerate(CHILDREN, start=1):
+        name = f"Demo Child {i:02d}"
+        if db.query(Child).filter_by(name=name).first():
+            continue
+        child = Child(name=name, dob=_months_ago(as_of, months), enrolled_from=dt.date(2025, 1, 1))
+        days = [0, 2, 4] if (start, end) == E else range(5)
+        for wd in days:
+            child.slots.append(ChildSlot(weekday=wd, start_time=_t(start), end_time=_t(end)))
+        db.add(child)
+    db.commit()

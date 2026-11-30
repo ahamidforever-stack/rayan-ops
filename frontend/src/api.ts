@@ -11,7 +11,8 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   });
   if (!res.ok) {
     const detail = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(typeof detail.detail === "string" ? detail.detail : res.statusText);
+    const d = detail.detail;
+    throw new Error(typeof d === "string" ? d : d && typeof d.message === "string" ? d.message : res.statusText);
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }

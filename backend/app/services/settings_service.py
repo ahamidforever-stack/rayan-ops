@@ -194,3 +194,70 @@ DEFAULTS.update(
         "certificate_max_mb": (10, "system", "Largest certificate upload in MB", False),
     }
 )
+
+
+# Phase 3: scheduling
+DEFAULTS.update(
+    {
+        "shift_templates": (
+            [
+                {"name": "opening", "start": "06:30", "paid_hours": 8},
+                {"name": "middle", "start": "08:00", "paid_hours": 8},
+                {"name": "closing", "start": "09:30", "paid_hours": 8},
+                {"name": "opening_half", "start": "06:30", "paid_hours": 4},
+                {"name": "closing_half", "start": "14:00", "paid_hours": 4},
+            ],
+            "operations",
+            "Shift patterns the solver may use (start time, paid hours; break is added on top)",
+            True,
+        ),
+        "break_required_after_hours": (
+            5,
+            "operations",
+            "Shifts with more paid hours than this get an unpaid break",
+            True,
+        ),
+        "break_window_start_hours": (
+            3,
+            "operations",
+            "Earliest a break may start, hours after shift start",
+            True,
+        ),
+        "break_window_end_hours": (
+            5,
+            "operations",
+            "Latest a break may start, hours after shift start",
+            True,
+        ),
+        "lead_teacher_coverage": (
+            "daily",
+            "operations",
+            "daily = a lead teacher in each room at some point each day; all_blocks = in every block with children",
+            True,
+        ),
+        "toddler_transition_start_months": (
+            14,
+            "operations",
+            "Age in months when a child moves from Infant to Toddler",
+            False,
+        ),
+        "toddler_transition_end_months": (
+            24,
+            "operations",
+            "Below this age a toddler-room child is in the transition group",
+            False,
+        ),
+        "room_move_rule": (
+            "on_date",
+            "operations",
+            "on_date = move the day the child reaches the age; first_of_month = the 1st of the following month",
+            True,
+        ),
+        "solver_deterministic_seconds": (
+            10,
+            "system",
+            "Search budget for the schedule solver (deterministic time)",
+            False,
+        ),
+    }
+)
