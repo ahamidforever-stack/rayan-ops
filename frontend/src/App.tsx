@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, Room, Template, User } from "./api";
 import Leads from "./Leads";
+import { RateSheets, Reports, Tasks, Waitlist } from "./Manage";
 
 function Login({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
@@ -69,7 +70,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "leads">("home");
+  const [tab, setTab] = useState<"home" | "leads" | "tasks" | "waitlist" | "rates" | "reports">("home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
 
   const load = () => {
@@ -96,10 +97,22 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
       </header>
       {manager && (
         <nav>
-          <button onClick={() => setTab("home")}>Home</button> <button onClick={() => setTab("leads")}>Leads</button>
+          <button onClick={() => setTab("home")}>Home</button> <button onClick={() => setTab("leads")}>Leads</button>{" "}
+          <button onClick={() => setTab("tasks")}>Tasks</button>{" "}
+          <button onClick={() => setTab("waitlist")}>Waitlist</button>{" "}
+          <button onClick={() => setTab("rates")}>Rate sheets</button>{" "}
+          <button onClick={() => setTab("reports")}>Reports</button>
         </nav>
       )}
-      {tab === "leads" && manager ? <main><Leads /></main> : (
+      {manager && tab !== "home" ? (
+        <main>
+          {tab === "leads" && <Leads />}
+          {tab === "tasks" && <Tasks />}
+          {tab === "waitlist" && <Waitlist />}
+          {tab === "rates" && <RateSheets />}
+          {tab === "reports" && <Reports />}
+        </main>
+      ) : (
       <main>
         <section>
           <h2>Rooms</h2>

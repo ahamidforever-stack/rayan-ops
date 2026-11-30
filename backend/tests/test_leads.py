@@ -344,3 +344,12 @@ def test_monday_digest_once_per_week(ready):
     run(ready, monday + dt.timedelta(hours=2))
     assert len(keys(ready, "digest-")) == 2  # director + office, once each
     assert ready.query(User).count() >= 2
+
+
+def test_task_list_shows_family_and_can_be_finished(ready, as_user):
+    office = as_user("office@demo.example")
+    lead = mk(ready)
+    tasks = office.get("/api/tasks").json()
+    assert tasks[0]["parent_name"] == lead.parent_name
+    assert office.post(f"/api/tasks/{tasks[0]['id']}/done").status_code == 200
+    assert office.get("/api/tasks").json() == []

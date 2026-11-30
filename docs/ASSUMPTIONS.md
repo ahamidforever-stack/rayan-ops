@@ -31,4 +31,4 @@ All of these are settings (edit under Settings), not code. Settings marked **con
 - **Waitlist room** is guessed from the lead's program, else the child's age; if neither is known the lead is on the waitlist status but needs a room chosen.
 - **Booking webhook:** needs `tour_webhook_secret` set by an admin (otherwise it answers 503). Field names can be mapped with `tour_webhook_field_map`. The real booking plugin's payload is unknown, so this must be tested against it.
 - **All 13 family templates (English, Spanish, Arabic) and 3 staff templates are starter wording and start unapproved.** Nothing sends until the director approves each one. Spanish and Arabic need a native-speaker review.
-- **Not yet in the screens:** waitlist ordering, rate sheets, reports and the task list work through the API but have no screens yet.
+- **Screens:** Leads board, Tasks, Waitlist (reorder, offer a spot), Rate sheets and Reports are all in the app for admin, director and office assistant.

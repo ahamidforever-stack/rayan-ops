@@ -312,10 +312,19 @@ def list_tasks(mine: bool = False, user: User = Depends(MANAGERS), db: Session =
     q = db.query(LeadTask).filter(LeadTask.done.is_(False))
     if mine:
         q = q.filter(LeadTask.assigned_to_id == user.id)
+    names = {u.id: u.name for u in db.query(User)}
     return [
-        {"id": t.id, "lead_id": t.lead_id, "title": t.title, "assigned_to_id": t.assigned_to_id, "due_date": t.due_date}
+        {
+            "id": t.id,
+            "lead_id": t.lead_id,
+            "parent_name": _get(db, t.lead_id).parent_name,
+            "title": t.title,
+            "assigned_to_id": t.assigned_to_id,
+            "assigned_to": names.get(t.assigned_to_id) if t.assigned_to_id else None,
+            "due_date": t.due_date,
+        }
         for t in q.order_by(LeadTask.due_date)
-    ]  # fmt: skip
+    ]
 
 
 @router.post("/tasks/{task_id}/done")
