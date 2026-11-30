@@ -1,0 +1,70 @@
+# Runbook: running the Rayan Academy Operations Platform
+
+For whoever hosts and looks after the system. Plain steps, nothing clever.
+
+## 1. Parts
+| Part | What it is | How it runs |
+|---|---|---|
+| API | FastAPI app (`app.main:app`) | `uvicorn app.main:app --workers 2` behind the web server |
+| Worker | follow-ups, training and staffing alerts, sends queued email | `python -m app.worker` (one copy only) |
+| Database | PostgreSQL 16 | managed or on the server |
+| Files | certificate uploads (`UPLOAD_DIR`) | a persistent folder that is backed up |
+| Web | built frontend (`npm run build` gives `frontend/dist`) | served by nginx, see `deploy/nginx.conf.example` |
+
+Use at least 2 API workers: the schedule solver takes about 30 seconds and should not block others (the load test checks this).
+
+## 2. Settings in the environment (`.env`, never committed)
+`ENV=production`, `SECRET_KEY` (random, 32+ characters), `DATABASE_URL` (PostgreSQL), `EMAIL_PROVIDER=postmark`, `POSTMARK_TOKEN`, `SEED_PASSWORD` (not the default), `UPLOAD_DIR`, `SMS_ENABLED=false`, `BACKUP_PASSPHRASE`. In production the app refuses to start if any of the first four are unsafe.
+
+## 3. First deployment
+1. Create the database and user. Set `.env`.
+2. `alembic upgrade head`.
+3. `python -m app.seed` (rooms, ratios, statuses, templates, training types, the first director and office accounts). It never loads demo data in production.
+4. Start API and worker. Build and publish the frontend. Open `/healthz`: it should say `{"ok":true}`.
+5. Director signs in, changes the temporary password, scans the two-step code.
+6. Follow `docs/EMAIL_SETUP.md` before any real email. Test mode stays ON until the director has approved templates and read a test email.
+7. Director confirms the settings marked "needs confirmation" (ratios, forecast chances, overtime, retention) against Iowa HHS rules and the accountant. See `docs/ASSUMPTIONS.md`.
+8. Set a real `payroll_period_anchor` (a Monday that starts a pay period). Pair the time-clock tablets (Time clock, Tablets) and set staff PINs.
+
+## 4. Backups
+- Nightly (cron on the server): `cd /opt/rayan-ops/backend && BACKUP_PASSPHRASE=... python -m app.backup create /var/backups/rayan && python -m app.backup prune /var/backups/rayan`
+- Retention is in Settings (`backup_keep_days` 30, `backup_keep_months` 12).
+- Copy `/var/backups/rayan` off the server every night (another provider or a drive kept elsewhere). A backup on the same machine does not survive losing the machine.
+- Keep the passphrase in two safe places (director and one other). Without it an encrypted backup cannot be opened.
+- Check a backup: `python -m app.backup verify /var/backups/rayan/rayan-backup-YYYYMMDD-HHMMSS`.
+
+## 5. Restore (and the drill)
+Do the drill every quarter and after any big change: restore to a spare database, never over the live one.
+```
+createdb rayan_restore
+python -m app.backup restore /path/to/rayan-backup-... \
+   --target-url postgresql+psycopg://USER:PASS@HOST/rayan_restore --upload-dir /tmp/restored-uploads
+```
+It checks the files, restores, then compares row counts with the backup and prints the result. Open the app against the restored database (`DATABASE_URL=...`) and look at Leads and Staff.
+Real disaster (live database lost): stop API and worker, create an empty database, run the same command with the new database as target, point `DATABASE_URL` at it, start API and worker. Add `--yes-overwrite` only when the target really is the live database. Email sent after the backup time may need to be checked in the message log to avoid sending a duplicate.
+The last drill: PostgreSQL 16, encrypted backup, 30 tables, 401 rows, all counts matched (Phase 5 build).
+
+## 6. Upgrades
+1. `make backup` (or the cron command) and confirm it verifies.
+2. Pull the new code, `pip install -r requirements.txt`, `npm ci && npm run build`.
+3. `alembic upgrade head`; restart API and worker; open `/healthz`; sign in and open Dashboard.
+4. If it goes wrong: stop, restore the backup (section 5), start the old code.
+
+## 7. Everyday care
+- Worker alive? Messages stay `queued` if not. Look at Email review and the message log; failures retry with back-off, then show as failed.
+- Alerts: urgent staffing emails go to the director and office assistant; the worker checks every 5 minutes (`forecast_alert_minutes`).
+- A tablet is lost or replaced: Time clock, Tablets, delete it (its token stops working at once), pair a new one.
+- Someone leaves: Staff, make inactive (they cannot sign in; their records stay).
+- Password problem: admin sets a new temporary password; the person must change it; all their old sessions end.
+- Suspected misuse of an account: reset its password (ends all sessions), check the audit log, tell the director.
+- Payroll (every other Friday): Time clock, Hours and pay: fix forgotten punches ("Set hours for a day"), download the payroll CSV, enter or import in Gusto.
+- Records: time records and audit entries are never deleted by the app. Keep them as long as the accountant and labor rules say.
+
+## 8. Load and limits
+Tested with 25 staff, 100 leads and 3 people using the app while a schedule was being built: slowest screen about 1.5 seconds, solve about 30 seconds (`make loadtest`). More than about 10 people at once on one small server will feel slow; add API workers first.
+
+## 9. Text messages
+Built but OFF. See `docs/SMS.md` for what must be true before it is switched on.
+
+## 10. Who to ask
+Fill in: hosting provider and login owner, domain registrar, email provider account owner, the person who can restore a backup, the accountant, the Iowa HHS licensing consultant.

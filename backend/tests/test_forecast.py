@@ -242,3 +242,27 @@ def test_lead_funnel_counts_stages(demo):
         f["Enquiries"] >= 3
         and f["Enquiries"] >= f["Toured"] >= f["Ready to enroll"] >= f["Enrolled"] >= 1
     )
+
+
+def test_dashboard_stays_fast_with_25_staff_and_100_leads(demo, as_user):
+    import random
+    import time
+
+    from app.models import StaffProfile
+
+    rnd = random.Random(3)
+    for i in range(16):
+        u = User(
+            email=f"perf{i}@demo.example", name=f"Perf Staff {i}", role="teacher", password_hash="x"
+        )
+        demo.add(u)
+        demo.flush()
+        demo.add(StaffProfile(user_id=u.id, job_title="assistant_teacher", employment_type="full_time", start_date=dt.date(2025, 9, 1), hourly_rate_cents=1700))  # fmt: skip
+    for i in range(100):
+        demo.add(Lead(parent_name=f"Perf Parent {i}", email=f"pp{i}@demo.example", source="website", status=rnd.choice(["toured", "interested", "pending_paperwork", "waiting_for_cca", "new"]), program=rnd.choice(["infant", "toddler", "preschool"]), start_date_wanted=MON + dt.timedelta(days=rnd.randint(7, 80))))  # fmt: skip
+    demo.commit()
+    c = as_user("director@demo.example")
+    t = time.perf_counter()
+    assert c.get("/api/dashboard").status_code == 200
+    assert c.get("/api/forecast").status_code == 200
+    assert time.perf_counter() - t < 5.0, "dashboard plus forecast should take well under 5 seconds"

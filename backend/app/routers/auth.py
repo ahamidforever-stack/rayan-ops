@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..config import get_config
 from ..db import get_db
 from ..deps import current_user, partial_user
-from ..models import Role, User
+from ..models import Role, User, utcnow
 from ..security import hash_password, make_session, read_session, throttle, verify_password
 from ..services import audit
 
@@ -123,7 +123,10 @@ class PasswordIn(BaseModel):
 
 @router.post("/password")
 def change_password(
-    body: PasswordIn, db: Session = Depends(get_db), user: User = Depends(current_user)
+    body: PasswordIn,
+    response: Response,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
 ):
     if not verify_password(body.current_password, user.password_hash):
         raise HTTPException(401, "current password is wrong")
@@ -131,6 +134,8 @@ def change_password(
         raise HTTPException(422, "choose a different password")
     user.password_hash = hash_password(body.new_password)
     user.must_change_password = False
+    user.sessions_valid_after = utcnow()  # signs out every other device
     audit.log(db, user, "password_change", "user", user.id)
     db.commit()
+    _set_cookies(response, user.id, True)  # this device stays signed in
     return {"ok": True}

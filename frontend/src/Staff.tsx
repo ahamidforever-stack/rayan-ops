@@ -33,8 +33,8 @@ function AddStaff({ onDone }: { onDone: () => void }) {
     <form onSubmit={submit} className="quickadd">
       <input value={f.name} onChange={set("name")} placeholder="Full name" required />
       <input value={f.email} onChange={set("email")} placeholder="Email" type="email" required />
-      <select value={f.job_title} onChange={set("job_title")}>{JOB_TITLES.map((j) => <option key={j} value={j}>{label(j)}</option>)}</select>
-      <select value={f.employment_type} onChange={set("employment_type")}>
+      <select aria-label="Job title" value={f.job_title} onChange={set("job_title")}>{JOB_TITLES.map((j) => <option key={j} value={j}>{label(j)}</option>)}</select>
+      <select aria-label="Employment type" value={f.employment_type} onChange={set("employment_type")}>
         <option value="full_time">Full time</option><option value="part_time">Part time</option><option value="substitute">Substitute</option>
       </select>
       <label>Start <input type="date" value={f.start_date} onChange={set("start_date")} /></label>
@@ -101,7 +101,7 @@ function Detail({ id, canEdit, onChange, onClose }: { id: number; canEdit: boole
       <TrainingList items={p.training} />
       <h4>Add a record</h4>
       <form onSubmit={addRecord} className="stack">
-        <select value={rec.type_id} onChange={(e) => setRec({ ...rec, type_id: e.target.value })} required>
+        <select aria-label="Record type" value={rec.type_id} onChange={(e) => setRec({ ...rec, type_id: e.target.value })} required>
           <option value="">Choose training or record</option>
           {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>

@@ -53,7 +53,7 @@ export default function MySchedule({ user }: { user: User }) {
                 <td>{s.date}</td><td>{s.start}-{s.end}</td><td>{s.break_start ? `${s.break_start}-${s.break_end}` : "none"}</td>
                 <td>
                   {s.confirmed ? <Badge status="approved" text="confirmed" /> : <button onClick={() => act(() => api(`/api/me/shifts/${s.id}/confirm`, "POST"), "Thank you, confirmed.")}>Confirm</button>}{" "}
-                  <select value={pick[s.id] ?? ""} onChange={(e) => setPick({ ...pick, [s.id]: e.target.value })}>
+                  <select aria-label="Colleague to ask" value={pick[s.id] ?? ""} onChange={(e) => setPick({ ...pick, [s.id]: e.target.value })}>
                     <option value="">Ask a colleague to take it</option>
                     {mates.map((m) => <option key={m.user_id} value={m.user_id}>{m.name}</option>)}
                   </select>{" "}

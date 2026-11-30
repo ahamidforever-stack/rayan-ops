@@ -16,6 +16,7 @@ from ..models import (
     RoomCombination,
     Setting,
     User,
+    utcnow,
 )
 from ..security import hash_password
 from ..services import audit
@@ -87,6 +88,7 @@ def update_user(
         raise HTTPException(422, "unknown role")
     if "password" in data:
         u.password_hash = hash_password(data.pop("password"))
+        u.sessions_valid_after = utcnow()
     for k, v in data.items():
         setattr(u, k, v)
     audit.log(db, actor, "update", "user", u.id, before, _user_row(u))

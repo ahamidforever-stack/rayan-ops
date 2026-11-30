@@ -1,5 +1,5 @@
 PY ?= python3
-.PHONY: dev test e2e migrate seed lint
+.PHONY: dev test e2e migrate seed lint backup loadtest
 dev:
 	docker compose up --build
 test:
@@ -13,3 +13,7 @@ migrate:
 	cd backend && alembic upgrade head
 seed:
 	cd backend && $(PY) -m app.seed
+backup:
+	cd backend && $(PY) -m app.backup create ../backups && $(PY) -m app.backup prune ../backups
+loadtest:
+	cd backend && $(PY) -m app.loadtest

@@ -30,8 +30,8 @@ function QuickAdd({ onDone }: { onDone: () => void }) {
       <input value={f.email} onChange={set("email")} placeholder="Email" type="email" />
       <input value={f.phone} onChange={set("phone")} placeholder="Phone" />
       <input value={f.child_name} onChange={set("child_name")} placeholder="Child name" />
-      <select value={f.source} onChange={set("source")}>{SOURCES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
-      <select value={f.language} onChange={set("language")}>
+      <select aria-label="Source" value={f.source} onChange={set("source")}>{SOURCES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
+      <select aria-label="Language" value={f.language} onChange={set("language")}>
         <option value="en">English</option><option value="es">Español</option><option value="ar">العربية</option>
       </select>
       <button>Add lead</button>
@@ -75,7 +75,7 @@ function Detail({ id, onChange, onClose }: { id: number; onChange: () => void; o
       <h3>{lead.parent_name} {lead.child_name && <small>({lead.child_name})</small>}</h3>
       <p>{lead.email} {lead.phone} · {label(lead.source)} · {lead.language}</p>
       <label>Status{" "}
-        <select value={lead.status} onChange={(e) => status(e.target.value)}>
+        <select aria-label="Change status" value={lead.status} onChange={(e) => status(e.target.value)}>
           {COLUMNS.map((c) => <option key={c} value={c}>{label(c)}</option>)}
         </select>
       </label>
@@ -97,7 +97,7 @@ function Detail({ id, onChange, onClose }: { id: number; onChange: () => void; o
           </>)}
         </div>
       ))}
-      <input type="datetime-local" value={tour} onChange={(e) => setTour(e.target.value)} />
+      <input type="datetime-local" aria-label="Tour date and time" value={tour} onChange={(e) => setTour(e.target.value)} />
       <button disabled={!tour} onClick={() => { act(`/api/leads/${id}/tours`, { scheduled_at: new Date(tour).toISOString() }); setTour(""); }}>Book tour</button>
       <h4>Notes</h4>
       <form onSubmit={(e) => { e.preventDefault(); act(`/api/leads/${id}/notes`, { body: note }); setNote(""); }}>
@@ -118,7 +118,7 @@ export default function Leads() {
     <section>
       <h2>Leads</h2>
       <QuickAdd onDone={load} />
-      <div className="board">
+      <div className="board" tabIndex={0} role="region" aria-label="Lead pipeline board">
         {COLUMNS.map((c) => (
           <div key={c} className="col">
             <h4>{label(c)} ({board[c]?.length ?? 0})</h4>

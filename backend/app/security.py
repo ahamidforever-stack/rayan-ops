@@ -36,7 +36,7 @@ def _serializer() -> URLSafeTimedSerializer:
 
 def make_session(user_id: int, mfa: bool) -> tuple[str, str]:
     csrf = secrets.token_urlsafe(24)
-    return _serializer().dumps({"uid": user_id, "mfa": mfa, "csrf": csrf}), csrf
+    return _serializer().dumps({"uid": user_id, "mfa": mfa, "csrf": csrf, "iat": time.time()}), csrf
 
 
 def read_session(token: str | None) -> dict | None:

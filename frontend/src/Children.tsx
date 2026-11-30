@@ -96,7 +96,7 @@ export default function Children() {
           <label>Starts <input type="date" value={edit.enrolled_from ?? ""} onChange={(e) => setEdit({ ...edit, enrolled_from: e.target.value })} /></label>{" "}
           <label>Leaves <input type="date" value={edit.enrolled_until ?? ""} onChange={(e) => setEdit({ ...edit, enrolled_until: e.target.value })} /></label>{" "}
           <label>Room override{" "}
-            <select value={edit.room_override_id ?? ""} onChange={(e) => setEdit({ ...edit, room_override_id: e.target.value ? Number(e.target.value) : null })}>
+            <select aria-label="Room" value={edit.room_override_id ?? ""} onChange={(e) => setEdit({ ...edit, room_override_id: e.target.value ? Number(e.target.value) : null })}>
               <option value="">By age</option>
               {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </select>
@@ -107,7 +107,7 @@ export default function Children() {
             return (
               <div key={d}>
                 <label><input type="checkbox" checked={!!s} onChange={(e) => setSlot(n, e.target.checked)} /> {d}</label>{" "}
-                {s && <><input type="time" value={s.start} onChange={(e) => setSlot(n, true, "start", e.target.value)} /> to <input type="time" value={s.end} onChange={(e) => setSlot(n, true, "end", e.target.value)} /></>}
+                {s && <><input type="time" aria-label={`${d} start time`} value={s.start} onChange={(e) => setSlot(n, true, "start", e.target.value)} /> to <input type="time" aria-label={`${d} end time`} value={s.end} onChange={(e) => setSlot(n, true, "end", e.target.value)} /></>}
               </div>
             );
           })}

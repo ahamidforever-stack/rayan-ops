@@ -15,3 +15,7 @@ No real children, parents or staff data belongs in this repository. Demo data is
 ## Phase 4: forecast, alerts, dashboard, reports
 
 Dashboard (first screen for managers), 12-week staffing forecast with three scenarios, urgent shortage emails, overstaffing suggestions, a Reports section with CSV downloads, and the full Monday digest. See `docs/PHASE_4_PLAN.md`, `docs/DEMO_PHASE_4.md` and the Phase 4 section of `docs/ASSUMPTIONS.md`.
+
+## Phase 5: hardening and extras
+
+Security review with automated checks, encrypted backups with a restore drill, load test, accessibility pass, `docs/RUNBOOK.md`, a text-message module that is built but OFF (`docs/SMS.md`), and an Operations tab (live ratio, substitute call-outs, CCA board, waitlist offers). See `docs/PHASE_5_PLAN.md`, `docs/DEMO_PHASE_5.md`, `docs/SECURITY_REVIEW.md`, `docs/ACCESSIBILITY.md`.

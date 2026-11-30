@@ -10,11 +10,11 @@ export function WeeklyEditor({ initial, onSubmit, button }: { initial: Window[];
     <div>
       {rows.map((r, i) => (
         <div key={i}>
-          <select value={r.weekday} onChange={(e) => upd(i, "weekday", Number(e.target.value))}>
+          <select aria-label="Day of the week" value={r.weekday} onChange={(e) => upd(i, "weekday", Number(e.target.value))}>
             {DAYS.map((d, n) => <option key={d} value={n}>{d}</option>)}
           </select>{" "}
-          <input type="time" value={r.start} onChange={(e) => upd(i, "start", e.target.value)} /> to{" "}
-          <input type="time" value={r.end} onChange={(e) => upd(i, "end", e.target.value)} />{" "}
+          <input type="time" aria-label="Available from" value={r.start} onChange={(e) => upd(i, "start", e.target.value)} /> to{" "}
+          <input type="time" aria-label="Available until" value={r.end} onChange={(e) => upd(i, "end", e.target.value)} />{" "}
           <button type="button" onClick={() => setRows(rows.filter((_, j) => j !== i))}>Remove</button>
         </div>
       ))}
@@ -49,7 +49,7 @@ export function MyProfile() {
       <WeeklyEditor initial={me.availability} button="Request this pattern" onSubmit={(windows) => send({ kind: "weekly", windows })} />
       <h3>Ask for time off or mark a day unavailable</h3>
       <form onSubmit={(e) => { e.preventDefault(); send({ ...off, note: off.note || null }); }} className="stack">
-        <select value={off.kind} onChange={(e) => setOff({ ...off, kind: e.target.value })}>
+        <select aria-label="Kind of request" value={off.kind} onChange={(e) => setOff({ ...off, kind: e.target.value })}>
           <option value="time_off">Time off</option><option value="unavailable">Unavailable</option>
         </select>
         <label>From <input type="date" value={off.start_date} onChange={(e) => setOff({ ...off, start_date: e.target.value })} required /></label>

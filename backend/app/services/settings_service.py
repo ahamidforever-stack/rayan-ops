@@ -409,3 +409,74 @@ DEFAULTS.update(
         ),
     }
 )
+
+# Phase 5: backups (the director confirms how long copies are kept)
+DEFAULTS.update(
+    {
+        "backup_keep_days": (30, "system", "Days every daily backup is kept", True),
+        "backup_keep_months": (12, "system", "Months the first backup of each month is kept", True),
+    }
+)
+
+
+# Phase 5: text messages (module is built but OFF)
+DEFAULTS.update(
+    {
+        "sms_from_number": (
+            "",
+            "system",
+            "Number texts are sent from (set when texting is approved)",
+            False,
+        ),
+        "sms_webhook_secret": (
+            "",
+            "system",
+            "Shared secret the text provider sends with replies (STOP and START)",
+            False,
+        ),
+        "test_mode_sms_recipients": (
+            [],
+            "system",
+            "In test mode every text goes only to these numbers",
+            False,
+        ),
+        "sms_footer": (
+            " Reply STOP to opt out.",
+            "operations",
+            "Added to every text to families",
+            True,
+        ),
+        "sms_help_text": (
+            "Rayan Academy: you get texts about your child's enrollment. Reply STOP to stop, START to resume.",
+            "operations",
+            "Reply sent when someone texts HELP",
+            True,
+        ),
+    }
+)
+
+
+# Phase 5 extras (all default off or conservative; director confirms before use)
+DEFAULTS.update(
+    {
+        "waitlist_auto_offers": (
+            False,
+            "operations",
+            "Automatically prepare a spot offer for the next waitlisted family when a place opens (director still releases it)",
+            True,
+        ),
+        "cca_followup_days": (
+            7,
+            "operations",
+            "A family waiting on Child Care Assistance this many days needs a follow-up",
+            True,
+        ),
+        "calendar_two_way": (
+            False,
+            "system",
+            "Read changes made on the Rayan Ops Google calendar back into the app",
+            True,
+        ),
+        "google_calendar_id": ("", "system", "Id of the separate Rayan Ops Google calendar", False),
+    }
+)

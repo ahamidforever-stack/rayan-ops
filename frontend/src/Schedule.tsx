@@ -193,7 +193,7 @@ export default function Schedule(_props: { user: User }) {
               <label>Start <input type="time" value={edit.start ?? ""} onChange={(e) => setEdit({ ...edit, start: e.target.value })} /></label>{" "}
               <label>End <input type="time" value={edit.end ?? ""} onChange={(e) => setEdit({ ...edit, end: e.target.value })} /></label>{" "}
               <label>Break <input type="time" value={edit.break_start ?? ""} onChange={(e) => setEdit({ ...edit, break_start: e.target.value })} /></label> to{" "}
-              <input type="time" value={edit.break_end ?? ""} onChange={(e) => setEdit({ ...edit, break_end: e.target.value })} />{" "}
+              <input type="time" aria-label="Break end" value={edit.break_end ?? ""} onChange={(e) => setEdit({ ...edit, break_end: e.target.value })} />{" "}
               <label>Room <select value={edit.room_id ?? ""} onChange={(e) => setEdit({ ...edit, room_id: e.target.value ? Number(e.target.value) : null })}>
                 <option value="">None (office, kitchen)</option>
                 {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}

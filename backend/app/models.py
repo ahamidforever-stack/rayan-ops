@@ -53,6 +53,8 @@ class User(Base):
     )
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    # sessions issued before this moment are refused (set when the password changes)
+    sessions_valid_after: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
 
 class Setting(Base):
@@ -288,6 +290,7 @@ class Tour(Base):
     outcome_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
     source: Mapped[str] = mapped_column(String(15), default="manual")  # website|manual
     external_id: Mapped[str | None] = mapped_column(String(100), unique=True, nullable=True)
+    calendar_event_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
     lead: Mapped[Lead] = relationship(back_populates="tours")
 
@@ -587,3 +590,25 @@ class TimeEntry(Base):
     voided: Mapped[bool] = mapped_column(Boolean, default=False)  # never deleted, only voided
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
     user: Mapped[User] = relationship(foreign_keys=[user_id])
+
+
+# ---------------------------------------------------------------- Phase 5: text messages
+class SmsConsent(Base):
+    """Recorded permission to text one phone number. Texting is refused without it."""
+
+    __tablename__ = "sms_consents"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    phone: Mapped[str] = mapped_column(String(20), unique=True, index=True)  # digits only
+    name: Mapped[str] = mapped_column(String(200), default="")
+    lead_id: Mapped[int | None] = mapped_column(ForeignKey("leads.id"), nullable=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    source: Mapped[str] = mapped_column(
+        String(20)
+    )  # signed_form | website_form | verbal_logged | reply_start
+    wording: Mapped[str] = mapped_column(
+        String(500), default=""
+    )  # exactly what the person agreed to
+    opted_in_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    opted_out_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    recorded_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)

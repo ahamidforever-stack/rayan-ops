@@ -47,7 +47,7 @@ function Types({ canEdit }: { canEdit: boolean }) {
       {edit && (
         <form onSubmit={save} className="stack">
           <input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} placeholder="Name" required />
-          <select value={edit.kind} onChange={(e) => setEdit({ ...edit, kind: e.target.value })}><option value="training">Training</option><option value="record">Staff record</option></select>
+          <select aria-label="Kind" value={edit.kind} onChange={(e) => setEdit({ ...edit, kind: e.target.value })}><option value="training">Training</option><option value="record">Staff record</option></select>
           <label>Renews every (months, blank = never) <input value={edit.renewal_months ?? ""} onChange={(e) => setEdit({ ...edit, renewal_months: num(e.target.value) })} inputMode="numeric" /></label>
           <label>Due within (days after start, blank = none) <input value={edit.due_days_after_start ?? ""} onChange={(e) => setEdit({ ...edit, due_days_after_start: num(e.target.value) })} inputMode="numeric" /></label>
           <label><input type="checkbox" checked={edit.counts_hours} onChange={(e) => setEdit({ ...edit, counts_hours: e.target.checked })} /> Counts hours over 12 months</label>
@@ -83,7 +83,7 @@ export default function Training({ user }: { user: User }) {
         <a href="/api/training/export.csv">Download for a licensing visit (CSV)</a>{" "}
         {canEdit && <button onClick={runAlerts}>Check alerts now</button>} <span className="ok">{msg}</span>
       </p>
-      <div className="matrix">
+      <div className="matrix" tabIndex={0} role="region" aria-label="Compliance matrix">
         <table>
           <thead><tr><th>Staff</th>{m.types.map((t) => <th key={t.id} className="rot">{t.name}</th>)}</tr></thead>
           <tbody>

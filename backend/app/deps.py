@@ -1,3 +1,4 @@
+import datetime as dt
 import hmac
 from collections.abc import Callable
 
@@ -19,6 +20,10 @@ def _user_from_cookie(request: Request, db: Session) -> tuple[User, dict]:
     user = db.get(User, data["uid"])
     if not user or not user.active:
         raise HTTPException(401, "not signed in")
+    if user.sessions_valid_after is not None:
+        issued = dt.datetime.fromtimestamp(float(data.get("iat", 0)), dt.UTC)
+        if issued < user.sessions_valid_after:
+            raise HTTPException(401, "not signed in")  # password changed since this sign-in
     return user, data
 
 

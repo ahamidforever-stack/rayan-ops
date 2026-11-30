@@ -1,0 +1,25 @@
+# Example for the web server in front of the app (adjust names and certificate paths).
+# Serves the built frontend (frontend/dist) and passes the API to the app on port 8000.
+server {
+    listen 443 ssl http2;
+    server_name ops.example.org;
+    ssl_certificate     /etc/letsencrypt/live/ops.example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/ops.example.org/privkey.pem;
+
+    root /srv/rayan-ops/frontend/dist;
+    index index.html;
+    client_max_body_size 12m;   # certificate uploads (the app enforces its own, smaller limit)
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+
+    limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;   # place at http{} level in real use
+
+    location /api/auth/login { limit_req zone=login burst=5 nodelay; proxy_pass http://127.0.0.1:8000; include proxy_params; }
+    location ~ ^/(api|u|calendar|healthz) { proxy_pass http://127.0.0.1:8000; include proxy_params; }
+    location / { try_files $uri /index.html; }   # the app handles /kiosk itself
+}
+server { listen 80; server_name ops.example.org; return 301 https://$host$request_uri; }

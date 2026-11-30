@@ -12,3 +12,4 @@ uploads/
 e2e.db
 test-results/
 playwright-report/
+backups/

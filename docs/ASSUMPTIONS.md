@@ -130,3 +130,16 @@ All of these are settings (director confirms each: `needs_director_confirmation`
 - **Funnel:** the app keeps current status, not full history, so stages are approximate: Enquiries; Tour booked (a tour or a later status); Toured (attended a tour or a later status); Ready to enroll; Enrolled.
 - **Dashboard ratio:** at each room's busiest block of the next open day, children against teachers scheduled in that room. Needs a saved schedule.
 - **Not built:** alert acknowledge/snooze, staff departure dates, texting alerts.
+
+## Phase 5: hardening and extras
+
+Director to confirm (all are settings):
+- **Backups:** keep daily copies 30 days (`backup_keep_days`) plus the first copy of each month for 12 months (`backup_keep_months`). Encrypt with `BACKUP_PASSPHRASE`; keep that passphrase somewhere other than the server. Copy backups off the server too.
+- **Sessions:** changing or resetting a password signs that person out everywhere.
+- **Text messages:** built and OFF (needs `SMS_ENABLED=true` and the `sms_enabled` setting). No text without a recorded opt-in; STOP always works; texts follow quiet hours, template approval and test mode. See `docs/SMS.md`. Wording for the opt-in should be checked with counsel before use.
+- **Waitlist offers (`waitlist_auto_offers`, default off):** when a room has more open places than offers already outstanding, the next family on that room's list gets a prepared offer. The email always waits for the director in Review. Checked every 5 minutes by the worker.
+- **CCA board (`cca_followup_days`, 7):** families marked as needing Child Care Assistance and not yet approved, oldest first; flagged after 7 days.
+- **Substitute call-out board:** open called-out shifts from today on, with free staff ranked substitutes first, then fewest hours. It does not contact anyone; you call or text yourself.
+- **Live ratio:** children expected now (from the plan for this time block) against teachers clocked in whose shift today is in that room. Floaters with no room on their shift are not counted, so a room can show Short while a floater is covering. No alert email is built for it yet.
+- **Google Calendar (two-way, off):** tours are pushed to a separate "Rayan Ops" calendar (parent first name and time only). With `calendar_two_way` on, moving or deleting a tour on that calendar moves or cancels it in the app (audit-logged, no automatic email to the family). Pull runs before push each cycle. The real Google connection (service account JSON in `GOOGLE_SERVICE_ACCOUNT_JSON` plus `google_calendar_id`) has NOT been tried against a live calendar; the logic is tested with an in-memory calendar only. Never contacts Google outside production.
+- **Load:** one server process handled 3 simultaneous users well; with 8 the dashboard took about 5 seconds. Run at least 2 workers. A schedule solve for 25 staff takes about 30 seconds.

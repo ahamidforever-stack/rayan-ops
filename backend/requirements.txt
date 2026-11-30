@@ -13,3 +13,4 @@ tzdata>=2024.1
 python-multipart>=0.0.9
 qrcode
 pillow
+cryptography>=43

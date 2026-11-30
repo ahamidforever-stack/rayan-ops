@@ -158,6 +158,10 @@ def prepare(
         raise TemplateNotApproved(f"template '{template_key}' ({tpl.language}) is not approved")
 
     family = tpl.audience == "family"
+    if channel == "sms":
+        return _prepare_sms(
+            db, tpl, version, family, recipient_email, recipient_name, context, now, urgent
+        )
     ctx = dict(context)
     if family:
         ctx["unsubscribe_url"] = unsubscribe_url(db, recipient_email)
@@ -183,6 +187,37 @@ def prepare(
     return Prepared(
         version, channel, status, from_address, to, recipient_email, recipient_name,
         subject, body, send_after, test_mode, error,
+    )  # fmt: skip
+
+
+def _prepare_sms(db, tpl, version, family, phone, name, context, now, urgent) -> Prepared:
+    """Text messages: needs a recorded opt-in; plain body; test mode sends to the test numbers only."""
+    from . import sms
+
+    body = render(version.body, dict(context))
+    footer = str(get_setting(db, "sms_footer"))
+    if family and footer.strip() and footer.strip() not in body:
+        body += footer
+    number = sms.normalize(phone)
+    test_mode = bool(get_setting(db, "test_mode"))
+    status, error = "queued", None
+    to = [number or phone]
+    if number is None:
+        status, error = "skipped", "that is not a usable phone number"
+    elif not sms.has_consent(db, number):
+        status, error = "skipped", "no recorded text opt-in (or the person replied STOP)"
+    elif test_mode:
+        to = [
+            n for n in (sms.normalize(x) for x in get_setting(db, "test_mode_sms_recipients")) if n
+        ]
+        body = f"[TEST for {number}] {body}"
+        if not to:
+            status, error = "held", "test mode is on and no test phone numbers are set"
+    if status == "queued" and _needs_review(db, tpl.key, version.body):
+        status, error = "needs_review", "waiting for the director to read and release it"
+    return Prepared(
+        version, "sms", status, str(get_setting(db, "sms_from_number")), to, number or phone, name,
+        "", body, quiet_hours.next_allowed(db, now, urgent), test_mode, error,
     )  # fmt: skip
 
 
@@ -228,8 +263,12 @@ def enqueue(
     return msg
 
 
-def process_queue(db: Session, provider: EmailProvider, now: dt.datetime | None = None) -> int:
-    """Send due messages, oldest first, up to the per-run rate limit. Returns number sent."""
+def process_queue(db: Session, provider: EmailProvider, now: dt.datetime | None = None, sms_provider=None) -> int:  # fmt: skip
+    """Send due messages, oldest first, up to the per-run rate limit. Returns number sent.
+
+    Texts are only sent when an sms provider is given (it is, only when texting is switched on);
+    otherwise they stay queued.
+    """
     now = now or utcnow()
     limit = int(get_setting(db, "max_messages_per_run"))
     due = (
@@ -241,8 +280,16 @@ def process_queue(db: Session, provider: EmailProvider, now: dt.datetime | None 
     )
     sent = 0
     for m in due:
+        if m.channel == "sms":
+            from . import sms
+
+            if sms_provider is None:
+                continue
+            if not sms.recheck_before_send(db, m, now):
+                db.commit()
+                continue
         try:
-            m.provider_id = provider.send(m)
+            m.provider_id = (sms_provider if m.channel == "sms" else provider).send(m)
             m.status, m.sent_at, m.error = "sent", now, None
             sent += 1
         except Exception as exc:  # provider failures must never stop the run
