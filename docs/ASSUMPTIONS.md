@@ -87,3 +87,24 @@ All of these are settings (edit under Settings), not code. Settings marked **con
 - **Emails held for the director to read and release:** waitlist spot offers, and any family email that quotes the rate sheet (this currently includes the first post-tour follow-up). They wait on the Email review screen; only the director can release or discard. Both rules are settings (`review_each_send_templates`, `review_when_quoting_rates`) and can be switched off.
 - **Calendar link (one-way):** each manager can create a private link under My calendar link. It shows tours (parent name only, no child names), tasks with a due date, training that expires within 60 days, rate sheet end dates and the person's own published shifts. Making a new link stops the old one at once; Turn off removes it. Anyone who has the link can read the calendar, so treat it like a password. The link works only with the public web address set in `public_base_url`.
 - **Two-way Google link** stays a later item (Phase 5).
+
+## Time clock (added after Phase 3)
+
+**Needs your or your accountant's confirmation** (all settings, none fixed in code):
+- **Overtime:** hours over 40 in a Monday to Sunday week are paid at 1.5 times the hourly rate (`overtime_after_hours`, `overtime_multiplier`). Please confirm the workweek definition and the rule with your accountant.
+- **Pay period:** bi-weekly, starting on a Monday anchor date (`payroll_period_days` = 14, `payroll_period_anchor` = 2026-01-05). Please set the anchor to your real first pay-period Monday so the periods line up with payday.
+- **Rounding:** none by default (exact minutes). `punch_rounding_minutes` can round to the nearest 5, 6 or 15 minutes if your payroll policy requires it.
+- **Late grace:** 5 minutes (`late_grace_minutes`). A clock-in with no clock-out after 14 hours is flagged (`open_entry_alert_hours`).
+
+**How it works**
+- **Who clocks in:** everyone except people marked salaried. The director is marked salaried (not on the kiosk, not in hours or payroll). The director or admin can change this per person under Time clock.
+- **Breaks:** as you asked, a break is clock out then clock in again. Any number of stretches a day; the day's total is the sum. There is no automatic break deduction.
+- **Tablet:** `/kiosk` on the front-desk tablet. The director creates a tablet code once (shown once, stored only as a hash). The tablet lists names; the person taps their name and types a 4 to 6 digit PIN. A printed QR badge works with a USB or Bluetooth barcode scanner (the tablet's own camera is not used). 5 wrong PINs lock that person for 5 minutes. A second tap within 20 seconds is ignored.
+- **Network lock:** `kiosk_allowed_ips` can limit the tablet to the center's public IP address. It is empty by default (off); set it after the tablet is working. If the app runs behind a proxy, the proxy must pass the real client address.
+- **Photo at punch** is not built (privacy and storage questions). The PIN, device code and optional IP lock are the controls for now.
+- **Corrections:** only the director and office assistant (not admin) can add, correct or remove a time record. A reason is required, overlaps and future times are refused, and nothing is ever deleted: removed entries are kept and marked removed. Every change is in the audit log.
+- **Schedule link:** the Today board compares punches to the published schedule: In, In (late), Not in yet, Done, plus a "missing clock-out" flag.
+- **Pay visibility:** hours and pay totals are managers only; staff see their own hours (no pay) under My schedule.
+- **Payroll CSV:** one row per person with regular hours, overtime hours, rate and gross pay for the period. It has not been tested against any payroll service's import format. Tell me which service you use and I will match its columns.
+- **Records:** time entries are never purged by the system. Keep them as long as your accountant and labor rules require.
+- **Demo:** `make seed` creates a demo tablet (code `demo-kiosk-token`) and gives every demo staff member the PIN 123456. This only exists for fake data and is refused in production.

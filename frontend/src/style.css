@@ -33,3 +33,15 @@ tr.clickable { cursor: pointer; }
 tr.inactive, .inactive { opacity: .55; }
 fieldset { border: 1px solid #ccc; }
 .panel { border: 1px solid #c9d1d9; border-radius: 6px; padding: 8px 12px; margin: 10px 0; background: #fafbfc; }
+.kiosk { max-width: 900px; margin: 0 auto; text-align: center; }
+.kiosk h1 small { font-size: 18px; font-weight: normal; margin-left: 12px; }
+.kiosk .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.kiosk .names button, .kiosk .pad button { font-size: 20px; padding: 18px 8px; min-height: 72px; border-radius: 10px; }
+.kiosk .names button.in { background: #2e7d32; color: #fff; }
+.kiosk .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; margin: 0 auto 12px; }
+.kiosk .pin { font-size: 36px; letter-spacing: 8px; min-height: 48px; }
+.kiosk .scan { font-size: 18px; padding: 10px; width: min(420px, 90%); margin-bottom: 12px; }
+.kiosk-result.in { background: #e6f4ea; padding: 24px; border-radius: 12px; }
+.kiosk-result.out { background: #fff3e0; padding: 24px; border-radius: 12px; }
+.badge.in, .badge.done { background: #2e7d32; } .badge.in_late, .badge.done_late, .badge.no_punch { background: #b26a00; }
+.badge.scheduled_later, .badge.not_scheduled { background: #546e7a; } .badge.flag { background: #8e0000; }

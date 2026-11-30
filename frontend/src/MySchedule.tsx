@@ -18,12 +18,14 @@ export default function MySchedule({ user }: { user: User }) {
   const [swaps, setSwaps] = useState<Swap[]>([]);
   const [mates, setMates] = useState<{ user_id: number; name: string }[]>([]);
   const [pick, setPick] = useState<Record<number, string>>({});
+  const [hrs, setHrs] = useState<{ total_hours: number; entries: { id: number; clock_in: string; clock_out: string | null; minutes: number }[] } | null>(null);
   const [msg, setMsg] = useState("");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
 
   const load = () => {
     api<Mine>(`/api/me/schedule?week_start=${monday(offset)}`).then(setMine);
     api<Swap[]>("/api/swaps").then(setSwaps);
+    api<NonNullable<typeof hrs>>(`/api/me/time?week_start=${monday(offset)}`).then(setHrs);
   };
   useEffect(load, [offset]);
   useEffect(() => { api<typeof mates>("/api/me/colleagues").then(setMates); }, []);
@@ -60,6 +62,14 @@ export default function MySchedule({ user }: { user: User }) {
               </tr>
             ))}
           </tbody>
+        </table>
+      )}
+      <h3>My hours this week</h3>
+      {hrs && <p>{hrs.total_hours} hours worked so far this week.{hrs.entries.length === 0 && " No clock-ins yet."}</p>}
+      {hrs && hrs.entries.length > 0 && (
+        <table>
+          <thead><tr><th>In</th><th>Out</th><th>Length</th></tr></thead>
+          <tbody>{hrs.entries.map((e) => <tr key={e.id}><td>{new Date(e.clock_in).toLocaleString()}</td><td>{e.clock_out ? new Date(e.clock_out).toLocaleString() : "still in"}</td><td>{Math.floor(e.minutes / 60)}h {e.minutes % 60}m</td></tr>)}</tbody>
         </table>
       )}
       <h3>Shift swaps</h3>

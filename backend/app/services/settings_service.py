@@ -277,3 +277,63 @@ DEFAULTS.update(
         ),
     }
 )
+DEFAULTS.update(
+    {
+        "kiosk_allowed_ips": (
+            [],
+            "system",
+            "If set, the clock-in screen only works from these IP addresses (the center's wifi)",
+            False,
+        ),
+        "late_grace_minutes": (
+            5,
+            "operations",
+            "Minutes after the shift start before someone counts as late",
+            False,
+        ),
+        "open_entry_alert_hours": (
+            14,
+            "operations",
+            "A clock-in with no clock-out after this many hours is flagged as missing a clock-out",
+            False,
+        ),
+        "punch_rounding_minutes": (
+            0,
+            "operations",
+            "Round clock times to the nearest N minutes when adding up hours (0 = exact). Confirm with your accountant",
+            True,
+        ),
+        "overtime_after_hours": (
+            40,
+            "operations",
+            "Hours in a Monday to Sunday week after which overtime pay applies",
+            True,
+        ),
+        "overtime_multiplier": (1.5, "operations", "Overtime pay multiplier", True),
+        "payroll_period_days": (
+            14,
+            "operations",
+            "Length of a pay period in days (14 = bi-weekly)",
+            True,
+        ),
+        "payroll_period_anchor": (
+            "2026-01-05",
+            "operations",
+            "A Monday that starts a pay period; periods repeat from here",
+            True,
+        ),
+        "pin_max_failures": (5, "system", "Wrong PIN tries before a person is locked out", False),
+        "pin_lock_minutes": (
+            5,
+            "system",
+            "Minutes a person is locked out after too many wrong PINs",
+            False,
+        ),
+        "min_punch_gap_seconds": (
+            20,
+            "system",
+            "Ignore a second punch by the same person within this many seconds (double taps)",
+            False,
+        ),
+    }
+)

@@ -45,3 +45,25 @@ test("teacher sees their schedule screen and no manager scheduling tools", async
   await expect(page.getByRole("button", { name: "Build schedule" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Labor cost" })).toHaveCount(0);
 });
+
+test("kiosk: tap name, enter PIN, clock in; wrong PIN is refused", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("kiosk_token", "demo-kiosk-token"));
+  await page.goto("/kiosk");
+  await expect(page.getByRole("button", { name: /Demo Lead Three/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Demo Director/ })).toHaveCount(0); // salaried
+  await page.getByRole("button", { name: /Demo Lead Three/ }).click();
+  for (const d of "000000") await page.getByRole("button", { name: d, exact: true }).click();
+  await page.getByRole("button", { name: "Clock in" }).click();
+  await expect(page.locator(".error")).toContainText("wrong PIN");
+  for (const d of "123456") await page.getByRole("button", { name: d, exact: true }).click();
+  await page.getByRole("button", { name: "Clock in" }).click();
+  await expect(page.getByRole("heading", { name: "Clocked IN" })).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("button", { name: /Demo Lead Three/ })).toContainText("In");
+});
+
+test("a tablet without a code cannot clock anyone in", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("kiosk_token", "wrong"));
+  await page.goto("/kiosk");
+  await expect(page.getByRole("heading", { name: "Set up this tablet" })).toBeVisible();
+});

@@ -9,6 +9,7 @@ from .models import (
     AvailabilityWindow,
     Child,
     ChildSlot,
+    KioskDevice,
     Room,
     StaffProfile,
     TrainingRecord,
@@ -16,6 +17,7 @@ from .models import (
     User,
 )
 from .security import hash_password
+from .services.timeclock import _sha
 from .services.training import expiry_for
 
 # email, name, job title, employment, home room (by name)
@@ -118,4 +120,11 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
         for wd in days:
             child.slots.append(ChildSlot(weekday=wd, start_time=_t(start), end_time=_t(end)))
         db.add(child)
+    # demo PINs (fake people only): everyone who clocks in uses 123456
+    for prof in db.query(StaffProfile).filter(StaffProfile.clock_required.is_(True)):
+        if not prof.pin_hash:
+            prof.pin_hash = hash_password("123456")
+    # a demo tablet with a well-known code (fake data only; never created in production)
+    if not db.query(KioskDevice).filter_by(name="Demo tablet").first():
+        db.add(KioskDevice(name="Demo tablet", token_hash=_sha("demo-kiosk-token")))
     db.commit()

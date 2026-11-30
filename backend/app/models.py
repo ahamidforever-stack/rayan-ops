@@ -15,6 +15,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.sql import true
 
 from .db import Base, UTCDateTime
 
@@ -369,6 +370,13 @@ class StaffProfile(Base):
     max_weekly_hours: Mapped[float | None] = mapped_column(Float, nullable=True)  # None = setting
     home_room_id: Mapped[int | None] = mapped_column(ForeignKey("rooms.id"), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    clock_required: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    pin_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    pin_failed: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    pin_locked_until: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    badge_hash: Mapped[str | None] = mapped_column(
+        String(64), unique=True, index=True, nullable=True
+    )
     user: Mapped[User] = relationship()
 
 
@@ -547,3 +555,35 @@ class ShiftSwap(Base):
     colleague_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
     decided_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     decided_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class KioskDevice(Base):
+    """A tablet allowed to run the clock-in screen. Only a hash of its secret is stored."""
+
+    __tablename__ = "kiosk_devices"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    last_seen_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class TimeEntry(Base):
+    """One stretch of work. A break is simply a clock-out followed by a clock-in."""
+
+    __tablename__ = "time_entries"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    clock_in: Mapped[dt.datetime] = mapped_column(UTCDateTime, index=True)
+    clock_out: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    source: Mapped[str] = mapped_column(String(10), default="kiosk")  # kiosk | manual
+    kiosk_id: Mapped[int | None] = mapped_column(ForeignKey("kiosk_devices.id"), nullable=True)
+    edited: Mapped[bool] = mapped_column(Boolean, default=False)
+    edit_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    edited_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    voided: Mapped[bool] = mapped_column(Boolean, default=False)  # never deleted, only voided
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    user: Mapped[User] = relationship(foreign_keys=[user_id])

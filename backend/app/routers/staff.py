@@ -71,6 +71,9 @@ def _manager_row(p: StaffProfile) -> dict:
     """Pay is included here and nowhere else: this is only built for admin, director, office."""
     row = _base(p)
     row["hourly_rate"] = p.hourly_rate_cents / 100 if p.hourly_rate_cents is not None else None
+    row["clock_required"] = p.clock_required
+    row["has_pin"] = p.pin_hash is not None
+    row["has_badge"] = p.badge_hash is not None
     return row
 
 
@@ -145,6 +148,7 @@ def add_staff(body: StaffIn, actor: User = Depends(ADMIN_DIRECTOR), db: Session 
         start_date=body.start_date, phone=body.phone, max_weekly_hours=body.max_weekly_hours,
         hourly_rate_cents=round(body.hourly_rate * 100) if body.hourly_rate is not None else None,
         home_room_id=body.home_room_id, notes=body.notes,
+        clock_required=body.job_title != "director",  # the director is salaried
     )  # fmt: skip
     db.add(p)
     db.flush()

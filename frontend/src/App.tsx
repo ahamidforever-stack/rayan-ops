@@ -9,6 +9,7 @@ import { Review, CalendarLink } from "./Review";
 import Schedule from "./Schedule";
 import { RoomCombining, ShiftPatterns } from "./Setup";
 import Staff from "./Staff";
+import TimeClock from "./TimeClock";
 import Training from "./Training";
 
 function Login({ onDone }: { onDone: () => void }) {
@@ -78,7 +79,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "review" | "calendar" | "mine" | "me">("home");
+  const [tab, setTab] = useState<"home" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me">("home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
 
   const load = () => {
@@ -119,6 +120,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           <button onClick={() => setTab("schedule")}>Schedule</button>{" "}
           <button onClick={() => setTab("mine")}>My schedule</button>{" "}
           <button onClick={() => setTab("setup")}>Scheduling setup</button>{" "}
+          <button onClick={() => setTab("timeclock")}>Time clock</button>{" "}
           <button onClick={() => setTab("review")}>Email review</button>{" "}
           <button onClick={() => setTab("calendar")}>My calendar link</button>{" "}
           <button onClick={() => setTab("staff")}>Staff</button>{" "}
@@ -139,6 +141,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           {tab === "requests" && <PendingRequests />}
           {tab === "children" && <Children />}
           {tab === "setup" && <><ShiftPatterns user={user} /><RoomCombining user={user} /></>}
+          {tab === "timeclock" && <TimeClock user={user} />}
           {tab === "review" && <Review user={user} />}
           {tab === "calendar" && <CalendarLink />}
           {tab === "schedule" && <Schedule user={user} />}

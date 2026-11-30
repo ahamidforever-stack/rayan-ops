@@ -113,7 +113,12 @@ def seed_staff(db: Session) -> None:
     for email, title in DEMO_PROFILES.items():
         user = db.query(User).filter_by(email=email).first()
         if user and not db.query(StaffProfile).filter_by(user_id=user.id).first():
-            db.add(StaffProfile(user_id=user.id, job_title=title, start_date=dt.date(2025, 9, 1)))
+            db.add(
+                StaffProfile(
+                    user_id=user.id, job_title=title, start_date=dt.date(2025, 9, 1),
+                    clock_required=title != "director",
+                )
+            )  # fmt: skip
 
 
 if __name__ == "__main__":
