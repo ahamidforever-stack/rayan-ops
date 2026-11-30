@@ -126,7 +126,11 @@ def test_tablet_can_be_limited_to_the_center_network(demo, as_user):
     assert (
         as_user("teacher@demo.example").http.get("/api/kiosk/staff", headers=hdr).status_code == 403
     )
-    k = as_user("director@demo.example").get("/api/kiosks").json()[0]
+    k = next(
+        x
+        for x in as_user("director@demo.example").get("/api/kiosks").json()
+        if x["name"] == "Front desk"
+    )
     demo.get(Setting, "kiosk_allowed_ips").value = []
     demo.commit()
     as_user("director@demo.example").delete(f"/api/kiosks/{k['id']}")
