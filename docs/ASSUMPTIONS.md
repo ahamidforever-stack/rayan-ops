@@ -115,3 +115,18 @@ All of these are settings (edit under Settings), not code. Settings marked **con
 - **Pay date:** the Friday inside the period's second week (11 Dec for the first period). The center is closed on weekends, so hours are complete when the Friday closes. Hours should be reviewed and any forgotten punches fixed (Time clock, "Set hours for a day") before submitting to Gusto that Friday. Gusto processes on Monday and staff are paid on Tuesday.
 - **Export columns (until we see Gusto's own template):** Employee ID, First name, Last name, Job title, Period start, Period end, Pay date, Regular hours, Overtime hours, Hourly rate, Gross pay. First and last name must match Gusto exactly. Gross pay is an estimate for checking; Gusto does the real payroll, taxes and deductions.
 - **Still open:** Gusto's blank import template (Pay, Run payroll, Import payroll data, Download the CSV template). When we have it we match its columns and order exactly. Rounding is exact (no rounding) until decided.
+
+## Phase 4: forecast, alerts, dashboard, reports
+
+All of these are settings (director confirms each: `needs_director_confirmation`).
+
+- **Lead chances:** expected = pending paperwork 80%, waiting for CCA 60%, interested 40%, toured 25% (from BUILD_PROMPT). Optimistic = 100%, 90%, 70%, 50% (my starting guess, please confirm). Other statuses are not counted.
+- **Seasonal factors:** the chance of a lead enrolling is scaled by month: May and June 0.85, July to September and December to January 1.1, other months 1.0 (capped at 100%). Applied to leads only, never to children already enrolled. Starting guesses, please confirm.
+- **Leads in the forecast:** placed from `start_date_wanted` (today if it is in the past); days from the lead's `schedule_days`, otherwise Monday to Friday; hours 7:30 to 17:30; age from the birth date, otherwise by program (infant 9, transition 18, toddler 30, preschool 48 months). Leads without a start date, or without a birth date or program, are listed and left out, never guessed.
+- **Required teachers:** same rule as Phase 3 (ceil(children / ratio), youngest child sets the ratio in combined rooms). Fractions of a child are added before rounding up.
+- **Available teachers:** teaching staff (lead, assistant, floater, substitute) with an availability pattern or none (none = available), minus approved time off, and not before their start date. Weekly hours capped at the weekly maximum. Shortfall = any block with more needed than available, or a week where needed hours exceed available hours. Breaks are not added to needed hours.
+- **Urgent:** a shortfall starting within `hiring_lead_days` (21: 1 to 2 weeks to recruit plus 1 week onboarding, as in BUILD_PROMPT). The email goes to the director and office assistant once per affected week and repeats weekly while the shortage lasts; urgent emails may go out at weekends (`urgent_bypasses_quiet_hours`). `alert_scenario` (default expected) decides which scenario triggers it. The email template needs the director's approval first.
+- **Overstaffing:** scheduled teacher hours (draft or published schedules) more than 15% above need for 2 or more weeks in a row. Only the three allowed suggestions are ever shown. Cost uses each scheduled teacher's own hourly rate.
+- **Funnel:** the app keeps current status, not full history, so stages are approximate: Enquiries; Tour booked (a tour or a later status); Toured (attended a tour or a later status); Ready to enroll; Enrolled.
+- **Dashboard ratio:** at each room's busiest block of the next open day, children against teachers scheduled in that room. Needs a saved schedule.
+- **Not built:** alert acknowledge/snooze, staff departure dates, texting alerts.

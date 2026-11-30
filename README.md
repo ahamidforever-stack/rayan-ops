@@ -11,3 +11,7 @@ Leads and follow-up, staff scheduling, staffing forecast and training tracking f
 Open questions for the director are listed at the end of `docs/ASSUMPTIONS.md`.
 
 No real children, parents or staff data belongs in this repository. Demo data is fake.
+
+## Phase 4: forecast, alerts, dashboard, reports
+
+Dashboard (first screen for managers), 12-week staffing forecast with three scenarios, urgent shortage emails, overstaffing suggestions, a Reports section with CSV downloads, and the full Monday digest. See `docs/PHASE_4_PLAN.md`, `docs/DEMO_PHASE_4.md` and the Phase 4 section of `docs/ASSUMPTIONS.md`.

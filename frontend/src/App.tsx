@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { api, Room, Template, User } from "./api";
 import Children from "./Children";
 import Leads from "./Leads";
-import { RateSheets, Reports, Tasks, Waitlist } from "./Manage";
+import HomeDashboard from "./Dashboard";
+import Forecast from "./Forecast";
+import { RateSheets, Tasks, Waitlist } from "./Manage";
+import ReportsHub from "./Reports";
 import MySchedule from "./MySchedule";
 import { MyProfile, PendingRequests } from "./Requests";
 import { Review, CalendarLink } from "./Review";
@@ -79,7 +82,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me">("home");
+  const [tab, setTab] = useState<"home" | "dashboard" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
 
   const load = () => {
@@ -111,7 +114,8 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
       )}
       {manager && (
         <nav>
-          <button onClick={() => setTab("home")}>Home</button> <button onClick={() => setTab("leads")}>Leads</button>{" "}
+          <button onClick={() => setTab("dashboard")}>Dashboard</button> <button onClick={() => setTab("forecast")}>Forecast</button>{" "}
+          <button onClick={() => setTab("leads")}>Leads</button>{" "}
           <button onClick={() => setTab("tasks")}>Tasks</button>{" "}
           <button onClick={() => setTab("waitlist")}>Waitlist</button>{" "}
           <button onClick={() => setTab("rates")}>Rate sheets</button>{" "}
@@ -126,7 +130,8 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           <button onClick={() => setTab("staff")}>Staff</button>{" "}
           <button onClick={() => setTab("training")}>Training</button>{" "}
           <button onClick={() => setTab("requests")}>Requests</button>{" "}
-          <button onClick={() => setTab("me")}>My profile</button>
+          <button onClick={() => setTab("me")}>My profile</button>{" "}
+          <button onClick={() => setTab("home")}>Rooms and templates</button>
         </nav>
       )}
       {(manager || tab === "me" || tab === "mine") && tab !== "home" ? (
@@ -135,7 +140,9 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           {tab === "tasks" && <Tasks />}
           {tab === "waitlist" && <Waitlist />}
           {tab === "rates" && <RateSheets />}
-          {tab === "reports" && <Reports />}
+          {tab === "reports" && <ReportsHub />}
+          {tab === "dashboard" && <HomeDashboard goto={setTab} />}
+          {tab === "forecast" && <Forecast />}
           {tab === "staff" && <Staff user={user} />}
           {tab === "training" && <Training user={user} />}
           {tab === "requests" && <PendingRequests />}

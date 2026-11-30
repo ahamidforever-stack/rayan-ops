@@ -137,6 +137,7 @@ class EmailRun:
         context: dict,
         lead: Lead | None = None,
         attachments: list | None = None,
+        urgent: bool = False,
     ):
         for u in users:
             k = f"{key}-{u.id}"
@@ -155,6 +156,7 @@ class EmailRun:
                     related_type="lead" if lead else None,
                     related_id=str(lead.id) if lead else None,
                     attachments=attachments,
+                    urgent=urgent,
                 )
                 self.sent += 1
             except notifications.NotificationError:
@@ -303,6 +305,23 @@ def build_digest(db: Session, now: dt.datetime) -> str:
         f"Overdue tasks: {overdue}",
     ]
     lines += [f"Rates '{r.name}' end on {r.end_date.strftime('%B %d')}" for r in soon]
+    from . import forecast, metrics  # imported here: these modules import this one
+
+    lines += forecast.digest_lines(db, today)
+    t = metrics.training_summary(db, today)
+    a = metrics.approvals(db)
+    nxt = metrics.next_schedule_status(db, today)["weeks"]
+    lines += ["", "TEAM AND SCHEDULES"]
+    lines += [
+        f"Schedule for the week of {w['week_start']:%b %d}: {w['status'].replace('none', 'not started')}"
+        for w in nxt
+    ]
+    lines.append(
+        f"Training and records: {t['expired']} expired, {t['missing']} missing, {t['expiring']} expiring soon"
+    )
+    lines.append(
+        f"Waiting for your approval: {a['time_off_and_availability']} time-off or availability requests, {a['shift_swaps']} shift swaps, {a['emails_to_review']} emails to read and release"
+    )
     return "\n".join(lines)
 
 

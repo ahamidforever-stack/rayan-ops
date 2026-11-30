@@ -138,7 +138,11 @@ def _child_ratio(rooms: dict[int, Room], p: Placement) -> int:
 
 
 def _groups(
-    db: Session, day: dt.date, block_start: dt.time, rooms: list[Room]
+    db: Session,
+    day: dt.date,
+    block_start: dt.time,
+    rooms: list[Room],
+    combos: list[RoomCombination] | None = None,
 ) -> list[tuple[int, ...]]:
     """Rooms that are combined in this block are one group; everything else stands alone."""
     parent = {r.id: r.id for r in rooms}
@@ -149,7 +153,7 @@ def _groups(
             x = parent[x]
         return x
 
-    for combo in db.query(RoomCombination):
+    for combo in db.query(RoomCombination) if combos is None else combos:
         if day.weekday() in combo.weekdays and hm(combo.start_time) <= block_start < hm(
             combo.end_time
         ):

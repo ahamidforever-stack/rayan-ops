@@ -45,3 +45,18 @@ fieldset { border: 1px solid #ccc; }
 .kiosk-result.out { background: #fff3e0; padding: 24px; border-radius: 12px; }
 .badge.in, .badge.done { background: #2e7d32; } .badge.in_late, .badge.done_late, .badge.no_punch { background: #b26a00; }
 .badge.scheduled_later, .badge.not_scheduled { background: #546e7a; } .badge.flag { background: #8e0000; }
+
+/* Phase 4: dashboard, forecast, reports */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.tile { background: #fff; border-radius: 8px; padding: 12px; box-shadow: 0 1px 2px #0002; }
+.tile b { display: block; font-size: 24px; } .tile span { color: #546e7a; font-size: 13px; }
+.bar { background: #e3e6ea; border-radius: 4px; height: 12px; min-width: 80px; overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; } .bar .a { background: #1565c0; } .bar .b { background: #2e7d32; } .bar .c { background: #b26a00; } .bar .d { background: #8e0000; } .bar .e { background: #546e7a; }
+.alert { border-left: 5px solid #546e7a; background: #fff; padding: 8px 12px; margin: 8px 0; border-radius: 4px; box-shadow: 0 1px 2px #0002; }
+.alert.urgent { border-color: #8e0000; background: #fdecea; } .alert.warning { border-color: #b26a00; background: #fff4e5; }
+.alert strong { display: block; } .alert ul { margin: 4px 0 0 18px; padding: 0; }
+.badge.urgent, .badge.over { background: #8e0000; } .badge.warning, .badge.no_schedule { background: #b26a00; } .badge.info, .badge.empty { background: #546e7a; } .badge.ok { background: #2e7d32; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.legend span { margin-right: 14px; font-size: 13px; } .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; }
+.reportnav button.on { background: #1565c0; color: #fff; }
+td.num, th.num { text-align: right; }

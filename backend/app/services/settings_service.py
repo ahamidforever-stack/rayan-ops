@@ -337,3 +337,75 @@ DEFAULTS.update(
         ),
     }
 )
+
+# Phase 4: forecast and alerts (the director confirms each of these)
+DEFAULTS.update(
+    {
+        "forecast_horizon_weeks": (
+            12,
+            "operations",
+            "Weeks the staffing forecast looks ahead",
+            False,
+        ),
+        "forecast_lead_weights_expected": (
+            {"pending_paperwork": 0.8, "waiting_for_cca": 0.6, "interested": 0.4, "toured": 0.25},
+            "operations",
+            "Chance (0 to 1) that a lead in each status enrolls: the 'expected' scenario",
+            True,
+        ),
+        "forecast_lead_weights_optimistic": (
+            {"pending_paperwork": 1.0, "waiting_for_cca": 0.9, "interested": 0.7, "toured": 0.5},
+            "operations",
+            "Chance (0 to 1) that a lead in each status enrolls: the 'optimistic' scenario",
+            True,
+        ),
+        "forecast_seasonal_factors": (
+            {"5": 0.85, "6": 0.85, "7": 1.1, "8": 1.1, "9": 1.1, "12": 1.1, "1": 1.1},
+            "operations",
+            "Month number to factor that scales lead weights (slow May to June, busy July to September and December to January)",
+            True,
+        ),
+        "forecast_lead_hours": (
+            {"start": "07:30", "end": "17:30"},
+            "operations",
+            "Hours a not-yet-enrolled child is assumed to attend each day",
+            False,
+        ),
+        "forecast_program_age_months": (
+            {"infant": 9, "transition": 18, "toddler": 30, "preschool": 48},
+            "operations",
+            "Age in months assumed for a lead with no birth date, by program",
+            False,
+        ),
+        "hiring_lead_days": (
+            21,
+            "operations",
+            "Days to recruit and onboard a teacher; a shortfall starting sooner is urgent",
+            True,
+        ),
+        "overstaff_threshold_pct": (
+            15,
+            "operations",
+            "Scheduled teacher hours this percent above need count as overstaffed",
+            True,
+        ),
+        "overstaff_min_weeks": (
+            2,
+            "operations",
+            "Weeks in a row of overstaffing before it is flagged",
+            True,
+        ),
+        "alert_scenario": (
+            "expected",
+            "operations",
+            "Scenario that triggers the urgent shortfall email: confirmed, expected or optimistic",
+            True,
+        ),
+        "forecast_alert_minutes": (
+            5,
+            "system",
+            "Minutes between automatic forecast alert checks",
+            False,
+        ),
+    }
+)

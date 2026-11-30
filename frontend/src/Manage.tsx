@@ -120,29 +120,6 @@ export function RateSheets() {
   );
 }
 
-export function Reports() {
-  const [r, setR] = useState<Report | null>(null);
-  useEffect(() => { api<Report>("/api/reports/leads").then(setR); }, []);
-  if (!r) return null;
-  return (
-    <section>
-      <h2>Lead reports</h2>
-      <p>{r.total} leads (history-only leads are not counted). Conversion to active: {pct(r.conversion_rate)}. Tour no-show rate: {pct(r.tour_no_show_rate)}. Average time to first response: {r.avg_hours_to_first_response === null ? "no data yet" : `${r.avg_hours_to_first_response} hours`}.</p>
-      <h3>By status</h3>
-      <table><tbody>{Object.entries(r.by_status).map(([k, v]) => <tr key={k}><td>{label(k)}</td><td>{v}</td></tr>)}</tbody></table>
-      <h3>By source</h3>
-      <table>
-        <thead><tr><th>Source</th><th>Leads</th><th>Enrolled</th></tr></thead>
-        <tbody>{Object.entries(r.by_source).map(([k, v]) => <tr key={k}><td>{label(k)}</td><td>{v.leads}</td><td>{v.enrolled}</td></tr>)}</tbody>
-      </table>
-      <h3>Why families did not enroll</h3>
-      {Object.keys(r.lost_reasons).length ? (
-        <table><tbody>{Object.entries(r.lost_reasons).map(([k, v]) => <tr key={k}><td>{label(k)}</td><td>{v}</td></tr>)}</tbody></table>
-      ) : <p>None recorded yet.</p>}
-    </section>
-  );
-}
-
 export function Tasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [mine, setMine] = useState(false);

@@ -248,3 +248,12 @@ STAFF.update(
         ),
     }
 )
+
+STAFF.update(
+    {
+        "staffing_shortfall_urgent": (
+            "Urgent: not enough teachers from {{start_date}}",
+            "Hello {{director_name}},\n\nThe staffing forecast shows we will be short of teachers:\n\n{{items}}\n\nHiring takes about three weeks, so please start now. Open Forecast in the app to see the weeks and rooms affected.",
+        ),
+    }
+)
