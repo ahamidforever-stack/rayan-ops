@@ -71,6 +71,12 @@ def current_rate_sheet(db: Session, today: dt.date) -> RateSheet | None:
     )
 
 
+def _window_opens(db: Session) -> dt.time:
+    """When messages may go out in the morning (setting quiet_hours_end)."""
+    h, m = str(get_setting(db, "quiet_hours_end")).split(":")[:2]
+    return dt.time(int(h), int(m))
+
+
 def _lead_context(db: Session, lead: Lead, now: dt.datetime, tour: Tour | None = None) -> dict:
     lang = lead.language if lead.language in FALLBACK_CHILD else "en"
     local = lead_service.tz(db)
@@ -192,7 +198,7 @@ def _lead_rules(run: EmailRun, lead: Lead) -> None:
         if tour.outcome == "no_show" and tour.outcome_at:
             local = tour.outcome_at.astimezone(lead_service.tz(db))
             morning = dt.datetime.combine(
-                local.date() + dt.timedelta(days=1), dt.time(8, 0), tzinfo=local.tzinfo
+                local.date() + dt.timedelta(days=1), _window_opens(db), tzinfo=local.tzinfo
             )
             if now >= morning:
                 run.family(lead, "tour_no_show", f"tour-{tour.id}-noshow", tour)

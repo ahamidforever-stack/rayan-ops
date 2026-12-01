@@ -523,7 +523,11 @@ class SolveResult:
     issues: list[Issue]
 
 
-W_RATIO, W_ADULTS, W_LEAD = 10000, 10000, 3000
+# Fallbacks only; the director's values live in the `solver_weights` setting.
+SOLVER_WEIGHT_DEFAULTS = {
+    "ratio_gap": 10000, "adult_gap": 10000, "lead_gap": 3000, "substitute_hour": 40,
+    "full_time_hour": 8, "part_time_hour": 10, "off_home_room": 6, "part_time_target_deviation": 2,
+}  # fmt: skip
 
 
 def solve(db: Session, schedule: Schedule) -> SolveResult:
@@ -554,6 +558,7 @@ def solve(db: Session, schedule: Schedule) -> SolveResult:
     fixed_staff_day = {(s.user_id, s.date) for s in fixed}
     fixed_hours = weekly_hours(fixed)
 
+    w = {**SOLVER_WEIGHT_DEFAULTS, **dict(get_setting(db, "solver_weights") or {})}
     m = cp_model.CpModel()
     # coverage[(date, block, room)] -> list of (var) ; lead_cover same for lead teachers
     cover: dict[tuple, list] = defaultdict(list)
@@ -586,13 +591,17 @@ def solve(db: Session, schedule: Schedule) -> SolveResult:
                     hrs2 = p["paid_blocks"] * grid.block_min // 30  # paid half hours
                     hours_terms[st.user_id].append(hrs2 * v)
                     unit = (
-                        40
+                        w["substitute_hour"]
                         if st.job_title == "substitute"
-                        else (8 if st.employment == "full_time" else 10)
+                        else (
+                            w["full_time_hour"]
+                            if st.employment == "full_time"
+                            else w["part_time_hour"]
+                        )
                     )
                     cost_terms.append(unit * hrs2 * v)
                     if st.home_room_id and rid != st.home_room_id:
-                        cost_terms.append(6 * v)
+                        cost_terms.append(w["off_home_room"] * v)
     for vs in staff_day_vars.values():
         m.add(sum(vs) <= 1)
 
@@ -620,7 +629,7 @@ def solve(db: Session, schedule: Schedule) -> SolveResult:
                 dev = m.new_int_var(0, 200, f"dev_{st.user_id}")
                 m.add(dev >= sum(terms) + const2 - target2)
                 m.add(dev >= target2 - sum(terms) - const2)
-                cost_terms.append(2 * dev)
+                cost_terms.append(w["part_time_target_deviation"] * dev)
 
     gap_terms: list = []
     # ratio coverage per group and block
@@ -632,13 +641,13 @@ def solve(db: Session, schedule: Schedule) -> SolveResult:
             const = sum(fixed_cover.get((d, need.block, r), 0) for r in need.rooms)
             gap = m.new_int_var(0, need.required, f"gap_{d.isoformat()}_{need.block}_{need.rooms}")
             m.add(expr + const + gap >= need.required)
-            gap_terms.append(W_RATIO * gap)
+            gap_terms.append(w["ratio_gap"] * gap)
             if ctx.lead_mode == "all_blocks":
                 lexpr = sum(v for r in need.rooms for v in lead_cover.get((d, need.block, r), []))
                 lconst = sum(fixed_lead.get((d, need.block, r), 0) for r in need.rooms)
                 lg = m.new_bool_var(f"lgap_{d.isoformat()}_{need.block}_{need.rooms}")
                 m.add(lexpr + lconst + lg >= 1)
-                gap_terms.append(W_LEAD * lg)
+                gap_terms.append(w["lead_gap"] * lg)
         if ctx.lead_mode == "daily":
             for rid, peak in needs[d].children_by_room.items():
                 if not peak:
@@ -647,11 +656,11 @@ def solve(db: Session, schedule: Schedule) -> SolveResult:
                 lconst = any(k[0] == d and k[2] == rid and cnt for k, cnt in fixed_lead.items())
                 lg = m.new_bool_var(f"dlead_{d.isoformat()}_{rid}")
                 m.add(sum(lvars) + (1 if lconst else 0) + lg >= 1)
-                gap_terms.append(W_LEAD * lg)
+                gap_terms.append(w["lead_gap"] * lg)
         for b in range(grid.count):
             ag = m.new_int_var(0, ctx.min_adults, f"ad_{d.isoformat()}_{b}")
             m.add(sum(adults.get((d, b), [])) + fixed_adults.get((d, b), 0) + ag >= ctx.min_adults)
-            gap_terms.append(W_ADULTS * ag)
+            gap_terms.append(w["adult_gap"] * ag)
 
     budget = float(get_setting(db, "solver_deterministic_seconds"))
 

@@ -480,3 +480,24 @@ DEFAULTS.update(
         "google_calendar_id": ("", "system", "Id of the separate Rayan Ops Google calendar", False),
     }
 )
+
+
+DEFAULTS.update(
+    {
+        "solver_weights": (
+            {
+                "ratio_gap": 10000,
+                "adult_gap": 10000,
+                "lead_gap": 3000,
+                "substitute_hour": 40,
+                "full_time_hour": 8,
+                "part_time_hour": 10,
+                "off_home_room": 6,
+                "part_time_target_deviation": 2,
+            },
+            "operations",
+            "How the schedule solver trades things off: gaps in ratio, two-adult and lead cover are penalised heavily; then cost per paid half-hour by staff type, moving someone out of their home room, and distance from a part-timer's target hours",
+            True,
+        ),
+    }
+)
