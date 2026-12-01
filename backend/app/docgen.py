@@ -10,9 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from sqlalchemy import ForeignKey
-
-from . import models, seed_templates
+from . import seed_templates
 from .db import Base
 from .main import app
 from .services import settings_service
@@ -52,7 +50,7 @@ def data_model() -> str:
             if c.index:
                 notes.append("index")
             if c.default is not None and getattr(c.default, "is_scalar", False):
-                notes.append(f"default {c.default.arg!r}")
+                notes.append(f"default {getattr(c.default, 'arg', '')!r}")
             out.append(
                 f"| {c.name} | {_cell(c.type)} | {'yes' if c.nullable else 'no'} | {_cell(', '.join(notes))} |\n"
             )
@@ -91,12 +89,12 @@ def api() -> str:
     schema = app.openapi()
     by_tag: dict[str, list[tuple[str, str, str, str, str]]] = {}
     roles = {}
-    flat = []
+    flat: list = []
     for top in app.routes:
         flat += list(top.original_router.routes) if hasattr(top, "original_router") else [top]
     for r in flat:
         if getattr(r, "methods", None) and hasattr(r, "dependant"):
-            for m in r.methods - {"HEAD", "OPTIONS"}:
+            for m in set(r.methods) - {"HEAD", "OPTIONS"}:
                 roles[(m, r.path)] = _roles(r)
     for path, ops in schema["paths"].items():
         for method, op in ops.items():
@@ -145,7 +143,7 @@ def settings() -> str:
 
 # ---------------------------------------------------------------- messages
 def messages() -> str:
-    review = settings_service.DEFAULTS["review_each_send_templates"][0]
+    review: list = list(settings_service.DEFAULTS["review_each_send_templates"][0])  # type: ignore[call-overload]
     sources = {
         p: p.read_text()
         for p in SRC.rglob("*.py")
