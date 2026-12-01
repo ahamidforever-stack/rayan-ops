@@ -3,6 +3,19 @@
 ## What this is
 A FastAPI + PostgreSQL backend, a React + TypeScript (strict) frontend and a background worker. Roles: admin, director, office assistant, teachers and other staff, substitutes, cook. Managers (admin, director, office) see everything; floor staff see their own schedule, requests, training and time.
 
+## Technical documents
+| Document | What it gives you |
+|---|---|
+| `docs/ARCHITECTURE.md` | Components, diagram, request flow, roles |
+| `docs/ALGORITHMS.md` | Ratio rules, scheduler, forecast, messaging, time clock rules |
+| `docs/reference/DATA_MODEL.md` | Every table and column, relationship diagram (generated) |
+| `docs/reference/API.md`, `openapi.json` | Every endpoint, who may call it, query and body schema (generated) |
+| `docs/reference/SETTINGS.md` | Every setting, default, scope, whether the director must confirm (generated) |
+| `docs/reference/MESSAGES.md` | Every automatic email, languages, placeholders, where it is sent from (generated) |
+| `BUILD_PROMPT.md` | The functional requirements and acceptance tests |
+
+The four generated files come from the code: run `make docs` after changing models, routes, settings or templates. A test and CI fail when they are stale.
+
 ## Layout
 ```
 backend/app/

@@ -10,6 +10,7 @@ jobs:
       - run: pip install -r backend/requirements-dev.txt
       - run: cd backend && ruff check . && ruff format --check .
       - run: cd backend && mypy app
+      - run: cd backend && python -m app.docgen --check
       - run: cd backend && pytest -q --cov=app --cov-fail-under=80
       - run: pip install pip-audit && cd backend && pip-audit -r requirements.txt
   migrations:

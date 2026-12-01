@@ -1,5 +1,5 @@
 PY ?= python3
-.PHONY: dev test e2e migrate seed lint backup loadtest
+.PHONY: dev test e2e migrate seed lint backup loadtest docs
 dev:
 	docker compose up --build
 test:
@@ -17,3 +17,5 @@ backup:
 	cd backend && $(PY) -m app.backup create ../backups && $(PY) -m app.backup prune ../backups
 loadtest:
 	cd backend && $(PY) -m app.loadtest
+docs:
+	cd backend && $(PY) -m app.docgen

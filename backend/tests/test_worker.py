@@ -32,3 +32,10 @@ class _Ctx:
 
 def test_step_swallows_errors():
     worker._step("x", lambda: 1 / 0)
+
+
+def test_reference_docs_are_up_to_date():
+    """docs/reference is generated from the code: run `make docs` after changing models, routes, settings or templates."""
+    from app import docgen
+
+    assert docgen.main(check=True) == 0

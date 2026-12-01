@@ -21,6 +21,7 @@ make migrate        # alembic upgrade head
 make seed           # starting data (rooms, templates, settings, first accounts)
 make backup         # encrypted backup, see docs/RUNBOOK.md
 make loadtest       # 25 staff and 100 leads timing check
+make docs           # regenerate docs/reference from the code
 ```
 
 No real children, parents or staff data belongs in this repository. Demo data is fake. Outgoing email is in test mode by default and text messages are off.
@@ -28,6 +29,8 @@ No real children, parents or staff data belongs in this repository. Demo data is
 ## Documents
 | Topic | File |
 |---|---|
+| Architecture and algorithms | `docs/ARCHITECTURE.md`, `docs/ALGORITHMS.md` |
+| Data model, API, settings, messages (generated) | `docs/reference/` |
 | Phase plans and demo scripts | `docs/PHASE_*_PLAN.md`, `docs/DEMO_*.md` |
 | Assumptions to confirm | `docs/ASSUMPTIONS.md` |
 | Email setup and go-live | `docs/EMAIL_SETUP.md` |
