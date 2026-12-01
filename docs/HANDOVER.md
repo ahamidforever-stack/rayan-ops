@@ -1,5 +1,10 @@
 # Developer handover
 
+## Start here
+1. `docs/STATUS_AND_REMAINING_WORK.md`: what is finished (about 88%), how that was measured, and your prioritized backlog with estimates.
+2. `docs/RUNBOOK.md`: deploy and operate.
+3. `docs/DIRECTOR_GO_LIVE_PACK.md`: what the director will do and decide, so you know what to wait for.
+
 ## What this is
 A FastAPI + PostgreSQL backend, a React + TypeScript (strict) frontend and a background worker. Roles: admin, director, office assistant, teachers and other staff, substitutes, cook. Managers (admin, director, office) see everything; floor staff see their own schedule, requests, training and time.
 
