@@ -14,10 +14,12 @@ The system has four jobs:
 4. **Looking ahead:** a 12-week forecast that warns you early when you will be short of teachers (or have too many), plus a dashboard and reports.
 
 Everything is built around two ideas:
+
 - **The system proposes, you decide.** It drafts schedules, prepares offers and suggests room moves. You approve.
 - **Nothing sensitive leaves without your say.** Every email wording must be approved by you. Offers and rate quotes wait for you to release each one. While **test mode** is on, no real family or staff member receives anything.
 
 ### Who sees what
+
 | Role | Sees |
 |---|---|
 | Director | Everything except user accounts and system-level settings. Sees pay. Approves email wording and confirms settings. |
@@ -36,6 +38,7 @@ Director and office staff sign in with email and password, then a six-digit code
 ## 2. A suggested rhythm
 
 **Every morning (10 minutes)**
+
 1. **Dashboard:** any red staffing alert? Any training expired?
 2. **Operations:** are any rooms short on teachers right now? Any call-outs to cover?
 3. **Tasks:** today's calls and follow-ups.
@@ -43,14 +46,17 @@ Director and office staff sign in with email and password, then a six-digit code
 5. **Requests:** approve or decline time off and swaps.
 
 **Every week**
+
 - **Schedule:** build next week, check the warnings, publish (staff are emailed).
 - **Leads and Waitlist:** move families forward; read the Monday digest email.
 - **Forecast:** look at the next 12 weeks.
 
 **Every two weeks (payday Friday)**
+
 - **Time clock, Hours and pay:** check the pay period, fix any missed punches, download the file for Gusto.
 
 **Every month**
+
 - **Reports:** enrollment, leads, labor, training. **Rate sheets:** are rates about to expire?
 
 ---
@@ -65,6 +71,7 @@ Director and office staff sign in with email and password, then a six-digit code
 
 ### 3.2 Operations
 **Purpose:** what is happening right now.
+
 - **Ratios right now:** for each room, children expected this half hour (from the children's schedules) against teachers clocked in. "Short" means fewer teachers clocked in than the ratio requires. A floating teacher whose shift has no room assigned is not counted for a room.
 - **Substitute call-outs:** shifts where someone called out, with the free staff you can ask, substitutes first, then those with the fewest hours that week. The system does not contact anyone; you call or text yourself.
 - **CCA board:** families waiting for Child Care Assistance approval, longest waiting first. Flagged after 7 days (changeable in Settings).
@@ -74,6 +81,7 @@ Director and office staff sign in with email and password, then a six-digit code
 ### 3.3 Forecast
 **Purpose:** see staffing problems weeks before they happen.
 **How it works:** it takes the enrolled children's schedules, adds families still in the process (each counted as a fraction according to how likely they are to enroll), and compares the teachers needed with the teachers available over the next 12 weeks.
+
 - **Three views:** *confirmed* (only enrolled children), *expected* (plus likely families), *optimistic* (plus more of the hopeful ones).
 - **Shortfall:** weeks or time blocks where you need more teachers than you have. If one starts within 3 weeks (the time it takes to hire), it is **urgent** and the system emails you and the office at once.
 - **Overstaffing:** more than 15% extra scheduled hours for 2 weeks or more. It only suggests three things: shorter shifts, moving a teacher to another room for part of the week, or offering unpaid time off, and shows the cost of the extra hours.
@@ -85,6 +93,7 @@ Director and office staff sign in with email and password, then a six-digit code
 **Purpose:** a record for every family enquiry and the stage they are at.
 **Stages:** New, Tour scheduled, Toured, Interested, Pending paperwork, Waiting for CCA, Active, Waitlist, Not enrolled (with a reason).
 **You do:**
+
 - Add a lead (website enquiries and tour bookings arrive automatically; phone and walk-in enquiries you enter). The system warns about duplicates.
 - Change the stage as things happen. Privately paying families skip "Waiting for CCA" and become Active once registration and tuition are marked paid and all six paperwork items are done.
 - Tick the six paperwork items (vaccination record, enrollment form, physical form, permission form, allergy form, handbook acknowledgment). The system stores only done or not done and the date; families complete them in Brightwheel.
@@ -118,6 +127,7 @@ Director and office staff sign in with email and password, then a six-digit code
 ### 3.10 Schedule
 **Purpose:** the weekly staff schedule.
 **You do:**
+
 1. Pick the week and press **Build schedule**. The system builds a draft that meets the ratios (about 30 seconds). Anything it cannot cover appears under **Problems and warnings** in plain words (for example "Toddler room is short one teacher from 3:00 to 5:30 on Tuesday").
 2. Edit shifts by hand if you like. Hand-edited and locked shifts are kept when you rebuild.
 3. Check the **labor cost** shown.
@@ -133,6 +143,7 @@ It also warns when the only adult with current CPR or first aid in a room has an
 **Purpose:** record who worked when, for payroll.
 **On the tablet (kiosk):** staff tap their name and enter a PIN (or scan a QR badge), then Clock in or Clock out. A break is clocking out and in again. Everyone except the director clocks in.
 **In the office screen:**
+
 - **Today:** who is in, late, or not in yet.
 - **Hours and pay:** choose a pay period (two weeks). See regular and overtime hours (overtime after 40 hours in a Monday to Sunday week, paid at 1.5 times) and pay. Download the payroll file, or the "names and hours" file for Gusto. Pay periods follow your Friday payday.
 - **Timesheets and corrections:** add a missed punch or correct one. A reason is required, and every change is recorded; nothing is ever deleted. You may also set the total hours for one person for one day.
@@ -158,6 +169,7 @@ It also warns when the only adult with current CPR or first aid in a room has an
 **Purpose:** your control over sensitive emails. **Spot offers** and **emails that quote rates** wait here until you read and release (or discard) each one.
 
 ### 3.17 Rooms and templates
+
 - **Rooms:** capacity, ages and the number of children per teacher for each room.
 - **Message templates:** every automatic email. A template cannot be used until you press **Approve**. Wording is available in English, Spanish and Arabic for family emails. If the wording is edited, it needs your approval again.
 
@@ -165,6 +177,7 @@ It also warns when the only adult with current CPR or first aid in a room has an
 **Purpose:** every business number: ratios, weekly hours, quiet hours, forecast weights, overtime rules and more. Nothing is hidden in the code.
 **You do:** open **Settings**, tick **Show only items that need confirmation**, and go through them. For each one press **Confirm as is** if you agree, or change the value and press **Save**. Values are typed as numbers, text in quotes, or lists such as `["a@b.org"]`. All changes are logged.
 **Important settings:**
+
 | Setting | What it controls |
 |---|---|
 | `test_mode` | When on, every email goes only to the test list. Turn off only when you are ready for real sends. |
@@ -220,12 +233,14 @@ The payroll in the system starts fresh on the Monday after payday, 30 November 2
 ---
 
 ## 6. What the system does not do
+
 - It does not send texts (off), take payments, or replace Brightwheel for family paperwork.
 - It does not decide for you: schedules, offers, room moves and approvals are proposals until you confirm.
 - It never invents data: families with missing dates are listed as "left out" of the forecast.
 - It does not edit email wording from the screen yet; template wording changes are made by your developer, then you approve.
 
 ## 7. Words used
+
 - **Block:** a 30-minute slice of the day.
 - **Ratio:** children per teacher allowed (set by Iowa rules and entered per room).
 - **Shortfall:** a time when the teachers required exceed the teachers available.
