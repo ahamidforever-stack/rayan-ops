@@ -92,7 +92,7 @@ export default function TimeClock({ user }: { user: User }) {
       <label>From <input type="date" value={range.start} onChange={(e) => setRange({ ...range, start: e.target.value })} /></label>{" "}
       <label>To <input type="date" value={range.end} onChange={(e) => setRange({ ...range, end: e.target.value })} /></label>{" "}
       <button onClick={() => loadHours()}>Show</button>{" "}
-      {hours && <a href={`/api/timeclock/payroll.csv?start=${hours.start}&end=${hours.end}`}>Download payroll CSV</a>}
+      {hours && <><a href={`/api/timeclock/payroll.csv?start=${hours.start}&end=${hours.end}`}>Download payroll CSV</a> | <a href={`/api/timeclock/payroll.csv?format=gusto&start=${hours.start}&end=${hours.end}`}>Download for Gusto (names and hours)</a></>}
       {hours && (
         <>
           <p>Overtime applies after {hours.overtime_after_hours} hours in a Monday to Sunday week. Total pay for this period: <strong>{money(hours.total_cents)}</strong>. {hours.missing_rate.length > 0 && <span className="error">No pay rate for: {hours.missing_rate.join(", ")}.</span>}</p>

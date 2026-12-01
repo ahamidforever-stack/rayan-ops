@@ -256,6 +256,10 @@ def test_overtime_is_counted_per_week_and_payroll_totals(demo, as_user):
         lines[0].startswith("Employee ID,First name,Last name,Job title,Period start")
         and len(lines) == 2
     )
+    slim = office.get(f"/api/timeclock/payroll.csv?format=gusto&start={MON}&end={MON + dt.timedelta(days=13)}").text.strip().splitlines()  # fmt: skip
+    assert slim[0] == "First name,Last name,Regular hours,Overtime hours" and slim[1].endswith(
+        "48.00,5.00"
+    )
     assert "48.00,5.00,20.00,1110.00" in lines[1]
     assert ",Demo,Assistant One," in lines[1] or "Demo Assistant,One" in lines[1]
     assert f",{MON + dt.timedelta(days=11)}," in lines[1]  # pay date = Friday of week two

@@ -1,0 +1,45 @@
+# Production stack (single server). Not run from this workspace: try it on the server per docs/RUNBOOK.md.
+# Usage: cp deploy/env.production.example .env ; edit it ; (cd frontend && npm ci && npm run build)
+#        docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rayan
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_DB: rayan_ops
+    volumes: [dbdata:/var/lib/postgresql/data]
+  api:
+    build: ../backend
+    restart: unless-stopped
+    env_file: [../.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://rayan:${DB_PASSWORD}@db:5432/rayan_ops
+      ENV: production
+      UPLOAD_DIR: /data/uploads
+    depends_on: [db]
+    volumes: [uploads:/data/uploads]
+    command: sh -c "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+  worker:
+    build: ../backend
+    restart: unless-stopped
+    env_file: [../.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://rayan:${DB_PASSWORD}@db:5432/rayan_ops
+      ENV: production
+      UPLOAD_DIR: /data/uploads
+    depends_on: [api]
+    volumes: [uploads:/data/uploads]
+    command: python -m app.worker
+  web:
+    image: nginx:1.27
+    restart: unless-stopped
+    ports: ["80:80"]  # put TLS in front (Caddy, a load balancer or certbot); see deploy/nginx.conf.example
+    volumes:
+      - ../frontend/dist:/usr/share/nginx/html:ro
+      - ./nginx.docker.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [api]
+volumes:
+  dbdata:
+  uploads:

@@ -68,3 +68,6 @@ Built but OFF. See `docs/SMS.md` for what must be true before it is switched on.
 
 ## 10. Who to ask
 Fill in: hosting provider and login owner, domain registrar, email provider account owner, the person who can restore a backup, the accountant, the Iowa HHS licensing consultant.
+
+## Docker on one server (optional)
+`deploy/docker-compose.prod.yml` runs the database, API (2 workers), worker and nginx. Steps: copy `deploy/env.production.example` to `.env` and fill it in, build the frontend (`cd frontend && npm ci && npm run build`), then `docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build`. Put HTTPS in front. This file has not been run end to end; try it on a staging copy first and report any problem.

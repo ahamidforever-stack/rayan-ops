@@ -344,7 +344,7 @@ def _safe(text: str) -> str:
 
 
 @router.get("/timeclock/payroll.csv")
-def payroll_csv(start: dt.date | None = None, end: dt.date | None = None, db: Session = Depends(get_db), actor: User = Depends(MANAGERS)) -> Response:  # fmt: skip
+def payroll_csv(start: dt.date | None = None, end: dt.date | None = None, format: str = "full", db: Session = Depends(get_db), actor: User = Depends(MANAGERS)) -> Response:  # fmt: skip
     s, e = _range(db, start, end)
     data = _hours_rows(db, s, e)
     out = io.StringIO()
@@ -352,7 +352,11 @@ def payroll_csv(start: dt.date | None = None, end: dt.date | None = None, db: Se
     pay_date = e - dt.timedelta(
         days=2
     )  # the Friday of the period's second week (period runs Monday to Sunday)
-    w.writerow(["Employee ID", "First name", "Last name", "Job title", "Period start", "Period end", "Pay date", "Regular hours", "Overtime hours", "Hourly rate", "Gross pay"])  # fmt: skip
+    gusto = format == "gusto"  # slim file for Gusto Smart Import, which matches columns by name
+    if gusto:
+        w.writerow(["First name", "Last name", "Regular hours", "Overtime hours"])
+    else:
+        w.writerow(["Employee ID", "First name", "Last name", "Job title", "Period start", "Period end", "Pay date", "Regular hours", "Overtime hours", "Hourly rate", "Gross pay"])  # fmt: skip
     for r in data["rows"]:
         if not r["total_hours"]:
             continue
@@ -361,6 +365,16 @@ def payroll_csv(start: dt.date | None = None, end: dt.date | None = None, db: Se
         first, _, last = str(r["name"]).strip().rpartition(" ")
         if not first:
             first, last = last, ""
+        if gusto:
+            w.writerow(
+                [
+                    _safe(first),
+                    _safe(last),
+                    f"{r['regular_hours']:.2f}",
+                    f"{r['overtime_hours']:.2f}",
+                ]
+            )
+            continue
         w.writerow([r["user_id"], _safe(first), _safe(last), r["job_title"], s.isoformat(), e.isoformat(), pay_date.isoformat(), f"{r['regular_hours']:.2f}", f"{r['overtime_hours']:.2f}", rate, gross])  # fmt: skip
     audit.log(db, actor, "export", "payroll", f"{s}..{e}")
     db.commit()
