@@ -1,21 +1,37 @@
 # Rayan Academy Operations Platform
 
-Leads and follow-up, staff scheduling, staffing forecast and training tracking for Rayan Academy.
+Leads and follow-up, staff scheduling, time clock and payroll hours, training tracking, staffing forecast, dashboard and reports for Rayan Academy (nonprofit licensed child care center, Coralville, Iowa).
 
-- Scope, rules and phases: `BUILD_PROMPT.md`
-- Current phase: **Phase 3 (scheduling)**, built on Phase 0 (foundation), Phase 1 (leads) and Phase 2 (staff and training). Demo scripts: `docs/DEMO_PHASE_0.md`, `docs/DEMO_PHASE_1.md`, `docs/DEMO_PHASE_2.md, docs/DEMO_PHASE_3.md, docs/DEMO_TIME_CLOCK.md`
-- Run: `cp .env.example .env && make dev`, then open http://localhost:5173
-- Test: `make test` (backend), `make e2e` (browser smoke tests), `make lint` (ruff and mypy)
-- Assumptions to confirm: `docs/ASSUMPTIONS.md`
+**Status:** all phases built and tested (0 to 5, plus the time clock). Not yet deployed. Start with `docs/HANDOVER.md`.
 
-Open questions for the director are listed at the end of `docs/ASSUMPTIONS.md`.
+- Scope, rules and phases (source of truth): `BUILD_PROMPT.md`
+- Working rules for contributors: `CLAUDE.md`
+- Developer handover: `docs/HANDOVER.md`
+- Deploying and running it: `docs/RUNBOOK.md`
+- Decisions and assumptions awaiting the director: `docs/ASSUMPTIONS.md`
 
-No real children, parents or staff data belongs in this repository. Demo data is fake.
+## Quick start
+```
+cp .env.example .env
+make dev            # API :8000, worker, PostgreSQL, frontend dev server :5173 (demo data, fake)
+make test           # backend tests with coverage (needs no database server: uses SQLite)
+make lint           # ruff + mypy
+make e2e            # Playwright browser tests (first: cd frontend && npm ci && npx playwright install chromium)
+make migrate        # alembic upgrade head
+make seed           # starting data (rooms, templates, settings, first accounts)
+make backup         # encrypted backup, see docs/RUNBOOK.md
+make loadtest       # 25 staff and 100 leads timing check
+```
 
-## Phase 4: forecast, alerts, dashboard, reports
+No real children, parents or staff data belongs in this repository. Demo data is fake. Outgoing email is in test mode by default and text messages are off.
 
-Dashboard (first screen for managers), 12-week staffing forecast with three scenarios, urgent shortage emails, overstaffing suggestions, a Reports section with CSV downloads, and the full Monday digest. See `docs/PHASE_4_PLAN.md`, `docs/DEMO_PHASE_4.md` and the Phase 4 section of `docs/ASSUMPTIONS.md`.
-
-## Phase 5: hardening and extras
-
-Security review with automated checks, encrypted backups with a restore drill, load test, accessibility pass, `docs/RUNBOOK.md`, a text-message module that is built but OFF (`docs/SMS.md`), and an Operations tab (live ratio, substitute call-outs, CCA board, waitlist offers). See `docs/PHASE_5_PLAN.md`, `docs/DEMO_PHASE_5.md`, `docs/SECURITY_REVIEW.md`, `docs/ACCESSIBILITY.md`.
+## Documents
+| Topic | File |
+|---|---|
+| Phase plans and demo scripts | `docs/PHASE_*_PLAN.md`, `docs/DEMO_*.md` |
+| Assumptions to confirm | `docs/ASSUMPTIONS.md` |
+| Email setup and go-live | `docs/EMAIL_SETUP.md` |
+| Text messages (off) | `docs/SMS.md` |
+| Security review | `docs/SECURITY_REVIEW.md` |
+| Accessibility | `docs/ACCESSIBILITY.md` |
+| Operations runbook | `docs/RUNBOOK.md` |

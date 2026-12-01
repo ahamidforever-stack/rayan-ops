@@ -11,13 +11,31 @@ jobs:
       - run: cd backend && ruff check . && ruff format --check .
       - run: cd backend && mypy app
       - run: cd backend && pytest -q --cov=app --cov-fail-under=80
+      - run: pip install pip-audit && cd backend && pip-audit -r requirements.txt
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: rayan, POSTGRES_PASSWORD: rayan, POSTGRES_DB: rayan_ops }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rayan" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://rayan:rayan@localhost:5432/rayan_ops
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements.txt
+      - run: cd backend && alembic upgrade head && alembic check && alembic downgrade base && alembic upgrade head && python -m app.seed
   frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: cd frontend && npm ci && npm run build
+      - run: cd frontend && npm ci && npm run build && npm audit --omit=dev
   e2e:
     runs-on: ubuntu-latest
     steps:

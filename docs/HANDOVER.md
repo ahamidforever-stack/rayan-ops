@@ -1,0 +1,56 @@
+# Developer handover
+
+## What this is
+A FastAPI + PostgreSQL backend, a React + TypeScript (strict) frontend and a background worker. Roles: admin, director, office assistant, teachers and other staff, substitutes, cook. Managers (admin, director, office) see everything; floor staff see their own schedule, requests, training and time.
+
+## Layout
+```
+backend/app/
+  main.py            app, security headers, router wiring, production start-up guard
+  config.py          environment settings (Config); production_problems()
+  models.py          all SQLAlchemy models
+  routers/           HTTP API by area: auth, admin, leads, messaging, staff, scheduling,
+                     children, timeclock, insights (dashboard, forecast, reports), calendar, sms, extras
+  services/          business logic (no HTTP): leads, followups, notifications, quiet_hours,
+                     requirements (ratios), scheduling (CP-SAT solver), forecast, metrics, reports,
+                     timeclock, training, waitlist, sms, calendar_feed, calendar_sync, extras, settings_service
+  worker.py          loop: follow-ups, email queue, training and staffing alerts, waitlist offers, calendar sync
+  backup.py          create / verify / restore / prune
+  loadtest.py        load test harness
+  seed*.py           starting data; demo data (fake) only outside production
+backend/alembic/     migrations 0001 to 0009 (named unique indexes; SQLite uses batch mode)
+backend/tests/       163 test functions (183 cases), SQLite in memory, fake clock via `now` arguments
+frontend/src/        one file per screen; api.ts handles CSRF
+frontend/e2e/        Playwright smoke tests and axe accessibility scans
+deploy/              nginx examples, production docker compose
+docs/                everything else
+```
+
+## Rules that must not be broken (from CLAUDE.md and BUILD_PROMPT.md)
+- Business numbers (ratios, hours, thresholds, weights, quiet hours) are rows in the settings table (`services/settings_service.py` DEFAULTS), never constants in code. Settings flagged `needs_director_confirmation` are guesses awaiting the director.
+- Test mode for outgoing messages is ON by default. Never send real email or text from dev or CI; real providers refuse to start outside production.
+- No real personal data in the repo. Seed data is fake.
+- Templates cannot send until the director approves them; a few (offers, rate quotes) are held for review on every send.
+- Text messages stay off (`SMS_ENABLED=false` and the `sms_enabled` setting) until approved; no text without recorded opt-in; STOP is always honored.
+- Alembic autogenerate for schema changes, then run `alembic check` on both PostgreSQL and SQLite.
+- Python: ruff and mypy clean, pytest. Frontend: TypeScript strict, Playwright.
+- One phase at a time, stop for approval.
+
+## Key design points
+- **Ratios and staffing:** `services/requirements.py` turns children's weekly schedules into required teachers per 30-minute block per room (youngest child sets the ratio in combined rooms). The scheduler and forecast both use it.
+- **Scheduler:** OR-tools CP-SAT in two passes (fewest uncovered blocks, then lowest cost). Weights are in the `solver_weights` setting. About 30 seconds for 25 staff; run API with at least 2 workers.
+- **Forecast:** 12 weeks, three scenarios (confirmed, expected, optimistic); leads weighted by status; seasonal factors scale leads only.
+- **Notifications:** `notifications.prepare()` decides queued, held, skipped or needs_review; `process_queue()` sends with retries. All idempotent by key.
+- **Time clock:** kiosk tablets with device token plus staff PIN; entries are never deleted, only voided; pay periods are bi-weekly from `payroll_period_anchor`.
+- **Security:** sessions in signed cookies with `iat`; password change signs out everywhere; CSRF header on every state-changing call; `tests/test_security.py` fails if any route is added without a login unless it is on the public list.
+
+## Environments
+Development: `make dev` (Docker) or run `uvicorn app.main:app --reload`, `python -m app.worker` and `npm run dev` yourself. CI: `.github/workflows/ci.yml` (lint, types, tests with 80% coverage floor, dependency audits, migration round trip on PostgreSQL, browser tests). Production: `docs/RUNBOOK.md`.
+
+## Known limitations and open items
+- Email provider (Postmark) and Google Calendar service account have not been exercised against the real services.
+- Gusto import: a names-and-hours CSV is provided; Gusto publishes no fixed employee column names (Smart Import matches by name). Try one import before the first payday.
+- No alert email for the live ratio; floaters with no room on their shift are not counted in a room's live ratio.
+- Frontend has no unit tests; coverage is by Playwright smoke and accessibility scans.
+- Run exactly one worker. On PostgreSQL a second worker exits at start-up (advisory lock); each worker job is isolated so one failure never stops email sending.
+- Settings and email wording marked "needs confirmation" in `docs/ASSUMPTIONS.md` are the director's decisions.
