@@ -9,7 +9,9 @@ Every automatic email. All start unapproved; the director approves each language
 | `cca_waiting` | family | ar, en, es | Checking in on your Child Care Assistance | child_name, director_name, parent_name |  | app/services/followups.py |
 | `change_request_decision` | staff | en | Your request was {{decision}} | decision, decision_note, director_name, request_summary, staff_name |  | app/routers/staff.py |
 | `change_request_submitted` | staff | en | New request from {{staff_name}} | request_summary, staff_name |  | app/routers/staff.py |
+| `daily_task_summary` | staff | en | Classroom tasks for {{summary_date}} | director_name, items, summary_date |  | app/services/classroom.py |
 | `interested_next_steps` | family | ar, en, es | Next steps to enroll | child_name, director_name, parent_name, start_date |  | app/services/followups.py |
+| `lead_thank_you` | family | ar, en, es | Thank you for contacting Rayan Academy | child_name, director_name, parent_name |  | app/services/followups.py |
 | `paperwork_missing` | family | ar, en, es | Paperwork still needed for {{child_name}} | child_name, director_name, missing_paperwork, parent_name |  | app/services/followups.py |
 | `paperwork_overdue_alert` | staff | en | Paperwork pending {{days_waiting}} days: {{parent_name}} | child_name, days_waiting, parent_name |  | app/services/followups.py |
 | `rate_sheet_expiring` | staff | en | Rates '{{rate_sheet_name}}' end {{end_date}} | end_date, rate_sheet_name |  | app/services/followups.py |

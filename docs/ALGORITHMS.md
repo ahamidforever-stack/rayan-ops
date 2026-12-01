@@ -55,3 +55,16 @@ OR-tools CP-SAT. Fixed (manual or locked) shifts stay; pattern and solver shifts
 
 ## 7. Leads and follow-up (`leads`, `followups`)
 Status transitions are rule-checked (a privately paying family skips `waiting_for_cca`). `run_followups` is state-driven and idempotent: for each lead it computes which emails should exist given the current status, tours and dates, and enqueues them with stable keys, so repeated runs create nothing new. The full table is in `BUILD_PROMPT.md` section 4 and the code locations per template are in `docs/reference/MESSAGES.md`.
+
+## Classroom task assignment (Phase 6)
+
+Code: `backend/app/services/classroom.py`. Inputs: the routine tasks (`routine_tasks`), published shifts, and the last `task_rotation_days` of assignments.
+
+For each open day with a published schedule and each active task in a room where someone is scheduled that day:
+1. **Eligible people:** staff holding a scheduled (not called-out) shift in that room whose time range includes the task time and whose break does not, and whose job title is in `task_eligible_titles`.
+2. **Keep what is already right:** finished parts stay; hand-set parts (manager or teacher take-over) stay; automatic parts stay while their person is still eligible. Everything else is (re)assigned.
+3. **Choose for each open part** the eligible person with the smallest tuple (parts of this task already held today, times given this task in the look-back window, tasks held so far today, rotating position `(index - day ordinal) mod n`). Counters update after each choice, so three diaper sets go to three people when three are present.
+4. **Shortage:** with fewer people than parts, extra parts go to the same people and are flagged `doubled_up`; with nobody eligible the part has no person and is flagged `no_teacher`.
+5. Rows for removed or switched-off tasks and for parts above the task's new part count are deleted if not done.
+
+The run is idempotent, so it is repeated by the worker each pass and whenever a task screen loads. Status of a part: `done`, `unstaffed`, `upcoming` (before its time), `due` (after its time, inside `task_overdue_minutes`), `overdue`.

@@ -101,7 +101,7 @@ def test_api_docs_are_available_outside_production(db, path):
 # What a teacher, cook or substitute may open. Everything else must refuse them.
 STAFF_ALLOWED = {
     "/api/auth/me", "/api/auth/status", "/api/auth/logout", "/api/auth/password", "/api/rooms", "/api/closed-days",
-    "/api/me/profile", "/api/me/schedule.ics", "/api/me/colleagues", "/api/swaps", "/api/me/time",
+    "/api/me/profile", "/api/me/schedule.ics", "/api/me/colleagues", "/api/swaps", "/api/me/time", "/api/tasks/me",
 }  # fmt: skip
 
 

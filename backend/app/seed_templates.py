@@ -257,3 +257,12 @@ STAFF.update(
         ),
     }
 )
+
+STAFF.update(
+    {
+        "daily_task_summary": (
+            "Classroom tasks for {{summary_date}}",
+            "Hello {{director_name}},\n\nHere is how today's classroom tasks went:\n\n{{items}}\n\nOpen Room tasks in the app to see who did what and when.",
+        ),
+    }
+)

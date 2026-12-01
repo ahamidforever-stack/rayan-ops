@@ -25,6 +25,7 @@ erDiagram
     users ||--o{ leads : "created_by_id"
     template_versions ||--o{ messages : "template_version_id"
     leads ||--o{ paperwork_items : "lead_id"
+    rooms ||--o{ routine_tasks : "room_id"
     users ||--o{ schedules : "published_by_id"
     shifts ||--o{ shift_swaps : "shift_id"
     users ||--o{ shift_swaps : "requester_id"
@@ -38,6 +39,9 @@ erDiagram
     users ||--o{ sms_consents : "recorded_by_id"
     users ||--o{ staff_profiles : "user_id"
     rooms ||--o{ staff_profiles : "home_room_id"
+    routine_tasks ||--o{ task_assignments : "task_id"
+    users ||--o{ task_assignments : "user_id"
+    users ||--o{ task_assignments : "done_by_id"
     message_templates ||--o{ template_versions : "template_id"
     users ||--o{ template_versions : "created_by_id"
     users ||--o{ template_versions : "approved_by_id"
@@ -296,6 +300,21 @@ Unique together: lead_id, item
 | max_group_size | INTEGER | yes |  |
 | sort_order | INTEGER | no | default 0 |
 
+## routine_tasks
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| room_id | INTEGER | no | FK rooms.id, index |
+| name | VARCHAR(120) | no |  |
+| time_of_day | TIME | no |  |
+| parts | INTEGER | no | default 1 |
+| part_label | VARCHAR(30) | yes |  |
+| notes | VARCHAR(300) | yes |  |
+| sort_order | INTEGER | no | default 0 |
+| active | BOOLEAN | no | default True |
+| confirmed | BOOLEAN | no | default False |
+
 ## schedules
 
 | Column | Type | Null | Notes |
@@ -390,6 +409,23 @@ Unique together: lead_id, item
 | pin_failed | INTEGER | no | default 0 |
 | pin_locked_until | DATETIME | yes |  |
 | badge_hash | VARCHAR(64) | yes | unique, index |
+
+## task_assignments
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| task_id | INTEGER | no | FK routine_tasks.id, index |
+| date | DATE | no | index |
+| part | INTEGER | no | default 1 |
+| user_id | INTEGER | yes | FK users.id, index |
+| assigned_by | VARCHAR(10) | no | default 'system' |
+| flag | VARCHAR(30) | yes |  |
+| done_at | DATETIME | yes |  |
+| done_by_id | INTEGER | yes | FK users.id |
+| note | VARCHAR(300) | yes |  |
+
+Unique together: task_id, date, part
 
 ## template_versions
 

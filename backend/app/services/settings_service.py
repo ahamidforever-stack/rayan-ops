@@ -501,3 +501,34 @@ DEFAULTS.update(
         ),
     }
 )
+
+
+# Phase 6: classroom routine tasks
+DEFAULTS.update(
+    {
+        "task_overdue_minutes": (
+            30,
+            "operations",
+            "Minutes after a task's time before it counts as overdue",
+            False,
+        ),
+        "task_summary_time": (
+            "18:30",
+            "operations",
+            "Local time the daily classroom task summary is emailed (director and office)",
+            False,
+        ),
+        "task_rotation_days": (
+            28,
+            "operations",
+            "Look-back days used to share each task fairly between teachers",
+            False,
+        ),
+        "task_eligible_titles": (
+            ["lead_teacher", "assistant_teacher"],
+            "operations",
+            "Job titles that receive classroom tasks (the room's own teachers)",
+            True,
+        ),
+    }
+)

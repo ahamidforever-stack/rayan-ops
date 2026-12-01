@@ -4,6 +4,7 @@ import { api } from "./api";
 type Ratio = { open: boolean; rooms: { room: string; children: number; required: number; teachers_in: number; status: string; ratio_limit: number }[] };
 type Cca = { follow_up_after_days: number; count: number; families: { lead_id: number; parent_name: string; child_name: string | null; status: string; days_in_status: number; needs_follow_up: boolean }[] };
 type Callouts = { count: number; open: { shift_id: number; date: string; start: string; end: string; room: string | null; called_out: string; substitutes_first: { user_id: number; name: string; job_title: string; hours_this_week: number; phone: string | null }[] }[] };
+type Attention = { overdue: number; unstaffed: number; items: { id: number; time: string; task: string; room: string; user: string | null; status: string }[] };
 type Sms = { switched_on: boolean; opted_in: number; opted_out: number };
 
 export default function Operations() {
@@ -11,12 +12,14 @@ export default function Operations() {
   const [cca, setCca] = useState<Cca | null>(null);
   const [calls, setCalls] = useState<Callouts | null>(null);
   const [sms, setSms] = useState<Sms | null>(null);
+  const [att, setAtt] = useState<Attention | null>(null);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
   const load = () => {
     api<Ratio>("/api/extras/live-ratio").then(setRatio).catch((e) => setError((e as Error).message));
     api<Cca>("/api/extras/cca").then(setCca).catch(() => undefined);
     api<Callouts>("/api/extras/callouts").then(setCalls).catch(() => undefined);
+    api<Attention>("/api/tasks/attention").then(setAtt).catch(() => undefined);
     api<Sms>("/api/sms/status").then(setSms).catch(() => undefined);
   };
   useEffect(load, []);
@@ -34,6 +37,18 @@ export default function Operations() {
             <thead><tr><th>Room</th><th className="num">Children expected</th><th className="num">Teachers needed</th><th className="num">Teachers clocked in</th><th>Status</th></tr></thead>
             <tbody>{ratio.rooms.map((r) => (
               <tr key={r.room} className={r.status === "short" ? "overdue" : ""}><td>{r.room}</td><td className="num">{r.children}</td><td className="num">{r.required}</td><td className="num">{r.teachers_in}</td><td>{r.status === "short" ? "Short" : r.status === "empty" ? "No children" : "OK"}</td></tr>
+            ))}</tbody>
+          </table>
+        )}
+      </section>
+      <section>
+        <h2>Classroom tasks needing attention</h2>
+        {att && att.overdue + att.unstaffed === 0 && <p>Nothing overdue. Every task so far today is done, upcoming or within its grace time.</p>}
+        {att && att.items.length > 0 && (
+          <table>
+            <thead><tr><th>Room</th><th>Time</th><th>Task</th><th>Assigned to</th><th>Status</th></tr></thead>
+            <tbody>{att.items.map((i) => (
+              <tr key={i.id} className="overdue"><td>{i.room}</td><td>{i.time}</td><td>{i.task}</td><td>{i.user ?? "Nobody scheduled"}</td><td>{i.status === "overdue" ? "Overdue" : "Nobody scheduled"}</td></tr>
             ))}</tbody>
           </table>
         )}

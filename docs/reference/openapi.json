@@ -290,6 +290,24 @@
     "title": "DecisionIn",
     "type": "object"
    },
+   "DoneIn": {
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "title": "DoneIn",
+    "type": "object"
+   },
    "EntryIn": {
     "properties": {
      "clock_in": {
@@ -1042,6 +1060,23 @@
     "title": "RateSheetIn",
     "type": "object"
    },
+   "ReassignIn": {
+    "properties": {
+     "user_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User Id"
+     }
+    },
+    "title": "ReassignIn",
+    "type": "object"
+   },
    "RecordIn": {
     "properties": {
      "completed_on": {
@@ -1303,6 +1338,68 @@
      }
     },
     "title": "RoomPatch",
+    "type": "object"
+   },
+   "RoutineIn": {
+    "properties": {
+     "active": {
+      "default": true,
+      "title": "Active",
+      "type": "boolean"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "part_label": {
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Part Label"
+     },
+     "parts": {
+      "default": 1,
+      "maximum": 8.0,
+      "minimum": 1.0,
+      "title": "Parts",
+      "type": "integer"
+     },
+     "room_id": {
+      "title": "Room Id",
+      "type": "integer"
+     },
+     "time_of_day": {
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "title": "Time Of Day",
+      "type": "string"
+     }
+    },
+    "required": [
+     "room_id",
+     "name",
+     "time_of_day"
+    ],
+    "title": "RoutineIn",
     "type": "object"
    },
    "ScheduleIn": {
@@ -6318,6 +6415,598 @@
     "summary": "List Tasks",
     "tags": [
      "leads"
+    ]
+   }
+  },
+  "/api/tasks/assignments/{assignment_id}/done": {
+   "post": {
+    "operationId": "done_api_tasks_assignments__assignment_id__done_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "assignment_id",
+      "required": true,
+      "schema": {
+       "title": "Assignment Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DoneIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Done Api Tasks Assignments  Assignment Id  Done Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Done",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/assignments/{assignment_id}/reassign": {
+   "post": {
+    "operationId": "reassign_api_tasks_assignments__assignment_id__reassign_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "assignment_id",
+      "required": true,
+      "schema": {
+       "title": "Assignment Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReassignIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Reassign Api Tasks Assignments  Assignment Id  Reassign Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reassign",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/assignments/{assignment_id}/take": {
+   "post": {
+    "operationId": "take_api_tasks_assignments__assignment_id__take_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "assignment_id",
+      "required": true,
+      "schema": {
+       "title": "Assignment Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Take Api Tasks Assignments  Assignment Id  Take Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Take",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/assignments/{assignment_id}/undo": {
+   "post": {
+    "operationId": "undo_api_tasks_assignments__assignment_id__undo_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "assignment_id",
+      "required": true,
+      "schema": {
+       "title": "Assignment Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Undo Api Tasks Assignments  Assignment Id  Undo Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Undo",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/attention": {
+   "get": {
+    "operationId": "attention_api_tasks_attention_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Attention Api Tasks Attention Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Attention",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/board": {
+   "get": {
+    "operationId": "board_api_tasks_board_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "date",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Board Api Tasks Board Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Board",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/me": {
+   "get": {
+    "operationId": "my_day_api_tasks_me_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "date",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response My Day Api Tasks Me Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "My Day",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/routines": {
+   "get": {
+    "operationId": "routines_api_tasks_routines_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Routines Api Tasks Routines Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Routines",
+    "tags": [
+     "classroom tasks"
+    ]
+   },
+   "post": {
+    "operationId": "add_routine_api_tasks_routines_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoutineIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Routine Api Tasks Routines Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Routine",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/routines/confirm-room/{room_id}": {
+   "post": {
+    "operationId": "confirm_room_api_tasks_routines_confirm_room__room_id__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "room_id",
+      "required": true,
+      "schema": {
+       "title": "Room Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Confirm Room Api Tasks Routines Confirm Room  Room Id  Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Confirm Room",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/routines/{task_id}": {
+   "delete": {
+    "operationId": "delete_routine_api_tasks_routines__task_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "task_id",
+      "required": true,
+      "schema": {
+       "title": "Task Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Routine",
+    "tags": [
+     "classroom tasks"
+    ]
+   },
+   "put": {
+    "operationId": "edit_routine_api_tasks_routines__task_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "task_id",
+      "required": true,
+      "schema": {
+       "title": "Task Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoutineIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Edit Routine Api Tasks Routines  Task Id  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edit Routine",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/routines/{task_id}/confirm": {
+   "post": {
+    "operationId": "confirm_routine_api_tasks_routines__task_id__confirm_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "task_id",
+      "required": true,
+      "schema": {
+       "title": "Task Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Confirm Routine Api Tasks Routines  Task Id  Confirm Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Confirm Routine",
+    "tags": [
+     "classroom tasks"
+    ]
+   }
+  },
+  "/api/tasks/staff": {
+   "get": {
+    "description": "People a manager may hand a task to.",
+    "operationId": "room_staff_api_tasks_staff_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Room Staff Api Tasks Staff Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Room Staff",
+    "tags": [
+     "classroom tasks"
     ]
    }
   },

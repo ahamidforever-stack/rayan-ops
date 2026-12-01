@@ -14,6 +14,7 @@ from .routers import (
     scheduling,
     sms,
     staff,
+    tasks,
     timeclock,
 )
 
@@ -65,6 +66,7 @@ app.include_router(timeclock.router, dependencies=[Depends(csrf_protect)])
 app.include_router(insights.router, dependencies=[Depends(csrf_protect)])
 app.include_router(timeclock.kiosk)  # tablet: device token instead of a session
 app.include_router(extras.router, dependencies=[Depends(csrf_protect)])
+app.include_router(tasks.router, dependencies=[Depends(csrf_protect)])
 app.include_router(sms.router, dependencies=[Depends(csrf_protect)])
 app.include_router(sms.public)  # provider replies use their own secret
 app.include_router(leads.public)  # webhook uses its own secret, not a session

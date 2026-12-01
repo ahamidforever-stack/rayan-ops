@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import seed_templates
+from . import seed, seed_templates
 from .db import Base
 from .main import app
 from .services import settings_service
@@ -147,16 +147,16 @@ def messages() -> str:
     sources = {
         p: p.read_text()
         for p in SRC.rglob("*.py")
-        if p.name not in ("seed_templates.py", "docgen.py", "settings_service.py")
+        if p.name not in ("seed_templates.py", "seed.py", "docgen.py", "settings_service.py")
     }
     out = [
         HEADER,
         '# Message catalogue\n\nEvery automatic email. All start unapproved; the director approves each language. "Held" = the director releases each send. The files in the last column hold the trigger and timing (the follow-up table in `BUILD_PROMPT.md` section 4 describes them in words).\n\n| Key | Audience | Languages | English subject | Placeholders | Held | Sent from |\n|---|---|---|---|---|---|---|\n',
     ]
-    catalogue = {**seed_templates.FAMILY, **seed_templates.STAFF}
+    catalogue = {**seed.TEMPLATES, **seed_templates.FAMILY, **seed_templates.STAFF}
     for key in sorted(catalogue):
         entry = catalogue[key]
-        audience = "family" if key in seed_templates.FAMILY else "staff"
+        audience = "staff" if key in seed_templates.STAFF else "family"
         langs = (
             entry if isinstance(entry, dict) else {"en": entry}
         )  # staff templates are English only

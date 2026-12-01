@@ -15,7 +15,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.sql import true
+from sqlalchemy.sql import false, true
 
 from .db import Base, UTCDateTime
 
@@ -612,3 +612,48 @@ class SmsConsent(Base):
     opted_in_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
     opted_out_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
     recorded_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+
+
+class RoutineTask(Base):
+    """One task in a room's daily routine, for example 'Diaper changes (morning)' at 09:00.
+
+    `parts` is how many people share it (three diaper sets means three parts). Sample
+    routines start with confirmed=False until the director confirms them.
+    """
+
+    __tablename__ = "routine_tasks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Mapped[int] = mapped_column(ForeignKey("rooms.id"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    time_of_day: Mapped[dt.time] = mapped_column(Time)
+    parts: Mapped[int] = mapped_column(Integer, default=1)
+    part_label: Mapped[str | None] = mapped_column(String(30), nullable=True)  # "set", "group"
+    notes: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    confirmed: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    room: Mapped[Room] = relationship(foreign_keys=[room_id])
+
+
+class TaskAssignment(Base):
+    """Who does one part of one task on one day, and whether it was done."""
+
+    __tablename__ = "task_assignments"
+    __table_args__ = (UniqueConstraint("task_id", "date", "part", name="uq_task_assignment_part"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    task_id: Mapped[int] = mapped_column(ForeignKey("routine_tasks.id"), index=True)
+    date: Mapped[dt.date] = mapped_column(Date, index=True)
+    part: Mapped[int] = mapped_column(Integer, default=1)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True, nullable=True)
+    assigned_by: Mapped[str] = mapped_column(String(10), default="system")  # system | manager
+    flag: Mapped[str | None] = mapped_column(
+        String(30), nullable=True
+    )  # doubled_up | no_teacher | not_in_room
+    done_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    done_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    task: Mapped[RoutineTask] = relationship(foreign_keys=[task_id])
+    user: Mapped[User | None] = relationship(foreign_keys=[user_id])
+    done_by: Mapped[User | None] = relationship(foreign_keys=[done_by_id])

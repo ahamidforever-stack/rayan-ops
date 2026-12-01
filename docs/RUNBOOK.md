@@ -19,7 +19,7 @@ Use at least 2 API workers: the schedule solver takes about 30 seconds and shoul
 ## 3. First deployment
 1. Create the database and user. Set `.env`.
 2. `alembic upgrade head`.
-3. `python -m app.seed` (rooms, ratios, statuses, templates, training types, the first director and office accounts). It never loads demo data in production.
+3. `python -m app.seed` (rooms, ratios, statuses, templates, training types, sample classroom routines, and the first director and office accounts from `FIRST_DIRECTOR_EMAIL` and `FIRST_OFFICE_EMAIL`, each with the temporary `SEED_PASSWORD`). It never loads demo data in production and is safe to run again; the Docker file runs it on every start.
 4. Start API and worker. Build and publish the frontend. Open `/healthz`: it should say `{"ok":true}`.
 5. Director signs in, changes the temporary password, scans the two-step code.
 6. Follow `docs/EMAIL_SETUP.md` before any real email. Test mode stays ON until the director has approved templates and read a test email.
@@ -71,3 +71,9 @@ Fill in: hosting provider and login owner, domain registrar, email provider acco
 
 ## Docker on one server (optional)
 `deploy/docker-compose.prod.yml` runs the database, API (2 workers), worker and nginx. Steps: copy `deploy/env.production.example` to `.env` and fill it in, build the frontend (`cd frontend && npm ci && npm run build`), then `docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build`. Put HTTPS in front. This file has not been run end to end; try it on a staging copy first and report any problem.
+
+## Upgrading an existing installation to Phase 6
+1. Back up first (section 4).
+2. `alembic upgrade head` (adds the classroom task tables), then `python -m app.seed` (adds the `daily_task_summary` template and the sample routines; nothing existing is changed).
+3. The director opens Room tasks, edits and confirms each room's routine, and approves the `daily_task_summary` template under Rooms and templates.
+4. Restart the API and the worker.

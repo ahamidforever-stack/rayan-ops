@@ -49,6 +49,7 @@ ALLOWED_FIELDS = {
     "request_summary",
     "decision",
     "decision_note",
+    "summary_date",
 }
 FIELD_RE = re.compile(r"\{\{\s*(\w+)\s*\}\}")
 MAX_ATTEMPTS = 5

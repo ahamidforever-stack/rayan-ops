@@ -62,3 +62,7 @@ fieldset { border: 1px solid #ccc; }
 td.num, th.num { text-align: right; }
 
 :focus-visible { outline: 3px solid #1565c0; outline-offset: 2px; }
+.badge.overdue, .badge.unstaffed { background: #8e0000; } .badge.due { background: #8a5300; } .badge.upcoming { background: #546e7a; }
+.badge.draft { background: #6a4c93; }
+.task-done td { color: #555; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

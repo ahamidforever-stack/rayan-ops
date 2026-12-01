@@ -78,6 +78,10 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `sms_webhook_secret` | `""` | system |  | Shared secret the text provider sends with replies (STOP and START) |
 | `solver_deterministic_seconds` | `10` | system |  | Search budget for the schedule solver (deterministic time) |
 | `solver_weights` | `{"ratio_gap": 10000, "adult_gap": 10000, "lead_gap": 3000, "substitute_hour": 40, "full_time_hour": 8, "part_time_hour": 10, "off_home_room": 6, "part_time_target_deviation": 2}` | operations | yes | How the schedule solver trades things off: gaps in ratio, two-adult and lead cover are penalised heavily; then cost per paid half-hour by staff type, moving someone out of their home room, and distance from a part-timer's target hours |
+| `task_eligible_titles` | `["lead_teacher", "assistant_teacher"]` | operations | yes | Job titles that receive classroom tasks (the room's own teachers) |
+| `task_overdue_minutes` | `30` | operations |  | Minutes after a task's time before it counts as overdue |
+| `task_rotation_days` | `28` | operations |  | Look-back days used to share each task fairly between teachers |
+| `task_summary_time` | `"18:30"` | operations |  | Local time the daily classroom task summary is emailed (director and office) |
 | `test_mode` | `true` | system |  | When on, every message goes only to test recipients |
 | `test_mode_recipients` | `[]` | system |  | Approved internal addresses used in test mode |
 | `test_mode_sms_recipients` | `[]` | system |  | In test mode every text goes only to these numbers |

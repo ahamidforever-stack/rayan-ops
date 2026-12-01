@@ -89,3 +89,26 @@ test("director can confirm a setting as is", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("Saved");
   await expect(page.getByRole("button", { name: "Confirm as is" })).toHaveCount(before - 1);
 });
+
+// ---- Phase 6: classroom routines and daily tasks
+test("teacher has a My day list that explains when there are no tasks", async ({ page }) => {
+  await signIn(page, "teacher@demo.example");
+  await page.getByRole("button", { name: "My day", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /My day/ })).toBeVisible();
+  await expect(page.getByText(/no classroom tasks today/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Room tasks" })).toHaveCount(0);
+});
+
+test("director sees sample routines for every room and can confirm one", async ({ page }) => {
+  await signInDirector(page);
+  await page.getByRole("button", { name: "Room tasks", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Room tasks" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit routines" }).click();
+  for (const room of ["Infant", "Toddler", "Preschool"]) await expect(page.getByRole("heading", { name: new RegExp(`^${room}`) , level: 3 })).toBeVisible();
+  await expect(page.getByLabel("Name of task Diaper changes (morning)")).toHaveCount(2); // infant and toddler
+  const confirm = page.getByRole("button", { name: /Confirm the whole Toddler routine/ });
+  await confirm.click();
+  await expect(page.getByText("Toddler routine confirmed.")).toBeVisible();
+  // only the Infant task is still waiting for confirmation (Toddler was just confirmed)
+  await expect(page.getByRole("button", { name: "Confirm: Diaper changes (morning)" })).toHaveCount(1);
+});

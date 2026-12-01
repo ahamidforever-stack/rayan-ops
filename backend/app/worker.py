@@ -13,7 +13,7 @@ import time
 from .config import get_config
 from .db import SessionLocal
 from .models import utcnow
-from .services import followups, forecast, notifications, sms, training
+from .services import classroom, followups, forecast, notifications, sms, training
 from .services.providers import get_provider
 from .services.settings_service import get_setting
 
@@ -72,6 +72,7 @@ def tick(provider, last_forecast: float) -> float:
 
     _step("follow-ups", run(followups.run_followups))
     _step("training alerts", run(training.run_training_alerts))
+    _step("classroom tasks", run(lambda db: classroom.run_classroom(db, utcnow())))
     with SessionLocal() as db:
         minutes = float(get_setting(db, "forecast_alert_minutes"))
     if time.monotonic() - last_forecast >= minutes * 60:

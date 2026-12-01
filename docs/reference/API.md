@@ -59,6 +59,25 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/children/transitions` | admin, director, office_assistant | days |  |
 | PUT | `/api/children/{child_id}` | admin, director, office_assistant |  | ChildIn |
 
+## classroom tasks
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| POST | `/api/tasks/assignments/{assignment_id}/done` | any signed-in user |  | DoneIn |
+| POST | `/api/tasks/assignments/{assignment_id}/reassign` | admin, director, office_assistant |  | ReassignIn |
+| POST | `/api/tasks/assignments/{assignment_id}/take` | any signed-in user |  |  |
+| POST | `/api/tasks/assignments/{assignment_id}/undo` | any signed-in user |  |  |
+| GET | `/api/tasks/attention` | admin, director, office_assistant |  |  |
+| GET | `/api/tasks/board` | admin, director, office_assistant | date |  |
+| GET | `/api/tasks/me` | any signed-in user | date |  |
+| GET | `/api/tasks/routines` | admin, director, office_assistant |  |  |
+| POST | `/api/tasks/routines` | admin, director, office_assistant |  | RoutineIn |
+| POST | `/api/tasks/routines/confirm-room/{room_id}` | admin, director |  |  |
+| DELETE | `/api/tasks/routines/{task_id}` | admin, director, office_assistant |  |  |
+| PUT | `/api/tasks/routines/{task_id}` | admin, director, office_assistant |  | RoutineIn |
+| POST | `/api/tasks/routines/{task_id}/confirm` | admin, director |  |  |
+| GET | `/api/tasks/staff` | admin, director, office_assistant |  |  |
+
 ## extras
 
 | Method | Path | Who | Query | Body |

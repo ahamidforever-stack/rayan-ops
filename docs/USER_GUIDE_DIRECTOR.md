@@ -31,7 +31,7 @@ Everything is built around two ideas:
 Director and office staff sign in with email and password, then a six-digit code from the authenticator app on their phone. The first time, you are asked to choose a new password. If you change your password, you are signed out everywhere else.
 
 ### Map of the screens (top menu)
-**Dashboard, Operations, Forecast, Leads, Tasks, Waitlist, Rate sheets, Reports, Children, Schedule, My schedule, Scheduling setup, Time clock, Email review, My calendar link, Staff, Training, Requests, My profile, Settings, Rooms and templates.**
+**Dashboard, Operations, Forecast, Leads, Tasks, Waitlist, Rate sheets, Reports, Children, Schedule, Room tasks, My schedule, Scheduling setup, Time clock, Email review, My calendar link, Staff, Training, Requests, My profile, Settings, Rooms and templates.**
 
 ---
 
@@ -100,7 +100,7 @@ Director and office staff sign in with email and password, then a six-digit code
 - Record a tour outcome: attended, no-show, cancelled. A no-show keeps the family open.
 - Use **Replied** when a parent answers, so automatic emails stop. Use **History only** for old records that should never get automatic email.
 - Write notes and tag a colleague.
-**Automatic emails (when approved and test mode is off):** thank-you and tour link when created, tour confirmation and 24-hour reminder, next-morning offer of a new time after a no-show, follow-ups after a tour (the second with the rate sheet), next steps when Interested, missing-paperwork lists every 3 days (and an alert to you after 10 days), CCA explanation every 7 days, welcome when Active, waitlist confirmation and a check-in every 30 days. The same message is never sent twice for the same event.
+**Automatic emails (when approved and test mode is off):** thank-you and tour link when created, tour confirmation and 24-hour reminder, next-morning offer of a new time after a no-show, follow-ups after a tour (the first one quotes the current rates and waits for your release; the second is a gentle check-in), next steps when Interested, missing-paperwork lists every 3 days (and an alert to you after 10 days), CCA explanation every 7 days, welcome when Active, waitlist confirmation and a check-in every 30 days. The same message is never sent twice for the same event.
 
 ### 3.5 Tasks
 **Purpose:** the to-do list that the system creates and you add to (for example "call this family within one business day").
@@ -195,6 +195,26 @@ System-level settings can be changed only by the admin.
 ### 3.20 My schedule and My profile
 Your own shifts (if you work shifts), hours this week, your own training, and your password.
 
+### 3.21 Room tasks and My day (classroom routines)
+**Purpose:** every room has a daily routine of timed tasks (for example, in the toddler room: diaper changes at 9, 11 and 1, lunch clean-up, nap-time preparation, nap-time clean-up, snack clean-up). The system gives each task to the teachers who are working in that room at that time, and each teacher ticks her tasks off on her own account. You can see who did what and when.
+
+**How the tasks are shared:**
+- A task can have several **parts**. Three diaper sets means three teachers each take one set. If only two teachers are in the room, one covers two sets and the screen says so.
+- Tasks **rotate**, so nobody always gets the same job. The system looks back four weeks and gives each task to whoever has done it least.
+- Only the room's own teachers (lead and assistant teachers by default) get tasks, and only if they are scheduled in that room at that time and not on break. Floaters, substitutes, the office and the cook do not.
+- Tasks appear once the week's schedule is **published**. If someone calls out or a shift changes, tasks not yet done move to someone else. Tasks already ticked stay as recorded.
+
+**Teacher (My day):** a checklist for today. She presses **Mark done** (optionally with a short note, for example a concern), and the time is recorded. She can undo a tick the same day.
+
+**You (Room tasks):**
+- See today (or any day) by room: assigned to, status, who ticked it and when, notes.
+- **Overdue** means more than 30 minutes past the task's time (changeable in Settings). Overdue tasks also show on **Operations**.
+- Use the **Change** list on a task to hand it to someone else by hand; your choice is kept.
+- **Edit routines** to change times, names, how many parts, switch tasks off, or add tasks. The routines that came with the system are **samples** (the toddler list follows your example; the infant and preschool lists are proposals). Press **Confirm** on a task, or **Confirm the whole routine** for a room, when it is right. If the office edits a task, it needs the director's confirmation again.
+- At 6:30 pm on open days, the director and office get a **daily summary email**: tasks done and not done in each room, with any notes. The wording needs the director's approval first like every other email.
+
+**Watch for:** "nobody scheduled" (no teacher in the room at that time: check the Schedule), and tasks marked "covering more than one part" (the room is short of hands).
+
 ---
 
 ## 4. The safety rules
@@ -217,13 +237,14 @@ Your own shifts (if you work shifts), hours this week, your own training, and yo
 | 1 | Sign in as director, set your password and authenticator | Sign-in |
 | 2 | Check rooms, capacity and license number | Rooms and templates |
 | 3 | Go through **Settings** with "needs confirmation" ticked | Settings |
-| 4 | Read and **Approve** each email template (family emails in all three languages) | Rooms and templates |
+| 4 | Read and **Approve** each email template (family emails in all three languages, and the daily task summary) | Rooms and templates |
 | 5 | Add staff, hours, availability, pay rates | Staff |
 | 6 | Enter enrolled children and their weekly schedules | Children |
 | 7 | Enter training dates and upload certificates | Training |
 | 8 | Add current rate sheet | Rate sheets |
 | 9 | Register the clock-in tablet, create staff PINs | Time clock |
 | 10 | Build and publish a first schedule | Schedule |
+| 10a | Read each room's sample routine, change it to match real life, then **Confirm** it | Room tasks, Edit routines |
 | 11 | With test mode on, create a test lead and watch the emails reach the test list | Leads, Email review |
 | 12 | Try one Gusto import with a sample period | Time clock, Hours and pay |
 | 13 | When satisfied, turn **test mode off** (routine emails begin; offers and rate quotes still wait for you) | Settings |

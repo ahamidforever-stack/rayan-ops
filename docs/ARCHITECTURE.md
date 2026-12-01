@@ -38,7 +38,7 @@ flowchart LR
 | React app (`frontend/`) | All screens. Talks only to `/api`. Signs requests with a CSRF header. No business rules. |
 | API (`backend/app/routers`) | Authentication, authorisation by role, validation. Thin: calls `services/`. |
 | Services (`backend/app/services`) | All business logic. No HTTP. Testable with a fake clock (`now` parameters). |
-| Worker (`backend/app/worker.py`) | Every minute: lead follow-ups, training alerts, then (every `forecast_alert_minutes`) staffing alerts, waitlist offers, calendar sync, and sending the email queue. Jobs are isolated; one failure never stops the rest. A PostgreSQL advisory lock prevents a second worker. |
+| Worker (`backend/app/worker.py`) | Every minute: lead follow-ups, training alerts, classroom tasks (refresh today and the next open day, daily summary email), then (every `forecast_alert_minutes`) staffing alerts, waitlist offers, calendar sync, and sending the email queue. Jobs are isolated; one failure never stops the rest. A PostgreSQL advisory lock prevents a second worker. |
 | Database | Single source of truth. Alembic migrations; all times stored in UTC, shown in the `timezone` setting. |
 | Providers (`services/providers.py`, `sms.py`, `calendar_sync.py`) | Email, text and calendar behind small interfaces with console/memory fakes. Real providers start only when `ENV=production`. |
 

@@ -17,6 +17,11 @@ class Config(BaseSettings):
     google_service_account_json: str = ""
     twilio_auth_token: str = ""
     seed_password: str = "ChangeMe!2026"
+    # production: the first accounts, created by `python -m app.seed` (they must change the password)
+    first_director_email: str = ""
+    first_director_name: str = "Director"
+    first_office_email: str = ""
+    first_office_name: str = "Office Assistant"
     session_hours: int = 12
     upload_dir: str = "uploads"
 

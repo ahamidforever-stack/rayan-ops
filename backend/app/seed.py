@@ -19,6 +19,7 @@ from .models import (
     User,
 )
 from .security import hash_password
+from .seed_routines import seed_routines
 from .seed_templates import FAMILY, STAFF, TRAINING_TYPES
 from .services.settings_service import ensure_defaults
 
@@ -64,14 +65,14 @@ TEMPLATES = {
 }
 
 
-def seed(db: Session) -> None:
+def seed(db: Session, demo_users: bool = True) -> None:
     ensure_defaults(db)
     for name, cap, amin, amax, ratio, mixed, order in ROOMS:
         if not db.query(Room).filter_by(name=name).first():
             db.add(Room(name=name, capacity=cap, age_min_months=amin, age_max_months=amax,
                         ratio_children=ratio, mixed_ratio_children=mixed, sort_order=order))  # fmt: skip
     password = get_config().seed_password
-    for email, name, role in DEMO_USERS:
+    for email, name, role in DEMO_USERS if demo_users else []:
         if not db.query(User).filter_by(email=email).first():
             db.add(User(email=email, name=name, role=role, password_hash=hash_password(password)))
     db.flush()
@@ -88,8 +89,9 @@ def seed(db: Session) -> None:
                 db.add(t)
                 db.flush()
                 db.add(TemplateVersion(template_id=t.id, version=1, subject=subject, body=body))
-    seed_staff(db)
+    seed_staff(db, demo_users)
     db.commit()
+    seed_routines(db)
 
 
 DEMO_PROFILES = {
@@ -100,7 +102,7 @@ DEMO_PROFILES = {
 }
 
 
-def seed_staff(db: Session) -> None:
+def seed_staff(db: Session, demo_users: bool = True) -> None:
     for i, (name, kind, months, due, hours, critical, roles) in enumerate(TRAINING_TYPES):
         if not db.query(TrainingType).filter_by(name=name).first():
             db.add(
@@ -110,7 +112,7 @@ def seed_staff(db: Session) -> None:
                     sort_order=i,
                 )
             )  # fmt: skip
-    for email, title in DEMO_PROFILES.items():
+    for email, title in DEMO_PROFILES.items() if demo_users else []:
         user = db.query(User).filter_by(email=email).first()
         if user and not db.query(StaffProfile).filter_by(user_id=user.id).first():
             db.add(
@@ -121,12 +123,44 @@ def seed_staff(db: Session) -> None:
             )  # fmt: skip
 
 
-if __name__ == "__main__":
-    if get_config().is_production:
-        raise SystemExit("refusing to seed demo users in production")
-    with SessionLocal() as session:
-        seed(session)
-        from .seed_demo import seed_demo_center
+def bootstrap_accounts(db: Session) -> list[str]:
+    """Production: create the first director and office accounts from the environment.
 
-        seed_demo_center(session)
-    print("seeded")
+    Each gets the temporary SEED_PASSWORD and must change it at first sign-in.
+    """
+    cfg = get_config()
+    made = []
+    for email, name, role, title in (
+        (cfg.first_director_email, cfg.first_director_name, Role.DIRECTOR, "director"),
+        (cfg.first_office_email, cfg.first_office_name, Role.OFFICE, "office_assistant"),
+    ):
+        email = email.strip().lower()
+        if not email or db.query(User).filter_by(email=email).first():
+            continue
+        user = User(
+            email=email, name=name, role=role, must_change_password=True,
+            password_hash=hash_password(cfg.seed_password),
+        )  # fmt: skip
+        db.add(user)
+        db.flush()
+        db.add(StaffProfile(user_id=user.id, job_title=title, clock_required=title != "director"))
+        made.append(email)
+    db.commit()
+    return made
+
+
+if __name__ == "__main__":
+    with SessionLocal() as session:
+        if get_config().is_production:
+            # reference data only (rooms, templates, settings, routines) and the first accounts
+            seed(session, demo_users=False)
+            made = bootstrap_accounts(session)
+            print("seeded reference data;", f"created accounts: {', '.join(made)}" if made else "no new accounts")  # fmt: skip
+            if not made and not session.query(User).first():
+                raise SystemExit("set FIRST_DIRECTOR_EMAIL so someone can sign in")
+        else:
+            seed(session)
+            from .seed_demo import seed_demo_center
+
+            seed_demo_center(session)
+            print("seeded")

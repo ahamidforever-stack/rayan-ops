@@ -27,7 +27,7 @@ test("teacher screens", async ({ page }) => {
   await signIn(page, "teacher@demo.example");
   await expect(page.getByRole("heading", { name: "Rooms" })).toBeVisible();
   await scan(page, "teacher home");
-  for (const tab of ["My schedule", "My training and requests"]) {
+  for (const tab of ["My day", "My schedule", "My training and requests"]) {
     await page.getByRole("button", { name: tab, exact: true }).click();
     await scan(page, `teacher ${tab}`);
   }
@@ -45,11 +45,16 @@ test("kiosk screens", async ({ page }) => {
 test("manager screens", async ({ page }) => {
   test.setTimeout(120_000);
   await signInDirector(page);
-  const tabs = ["Dashboard", "Operations", "Settings", "Forecast", "Leads", "Tasks", "Waitlist", "Rate sheets", "Reports", "Children", "Schedule",
+  const tabs = ["Dashboard", "Operations", "Room tasks", "Settings", "Forecast", "Leads", "Tasks", "Waitlist", "Rate sheets", "Reports", "Children", "Schedule",
     "My schedule", "Scheduling setup", "Time clock", "Email review", "My calendar link", "Staff", "Training", "Requests", "My profile", "Rooms and templates"];
   for (const tab of tabs) {
     await page.getByRole("button", { name: tab, exact: true }).click();
     await page.waitForLoadState("networkidle");
     await scan(page, `manager ${tab}`);
+    if (tab === "Room tasks") {
+      await page.getByRole("button", { name: "Edit routines" }).click();
+      await expect(page.getByRole("heading", { name: "Daily routines" })).toBeVisible();
+      await scan(page, "manager routine editor");
+    }
   }
 });
