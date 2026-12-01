@@ -76,3 +76,16 @@ test("director sees the dashboard, forecast and reports", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Time clock hours", level: 3 })).toBeVisible();
   await expect(page.getByRole("link", { name: /Download spreadsheet/ })).toBeVisible();
 });
+
+test("director can confirm a setting as is", async ({ page }) => {
+  await signInDirector(page);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await page.getByLabel(/Show only items that need confirmation/).check();
+  const first = page.getByRole("button", { name: "Confirm as is" }).first();
+  await expect(first).toBeVisible();
+  const before = await page.getByRole("button", { name: "Confirm as is" }).count();
+  await first.click();
+  await expect(page.getByRole("status")).toContainText("Saved");
+  await expect(page.getByRole("button", { name: "Confirm as is" })).toHaveCount(before - 1);
+});

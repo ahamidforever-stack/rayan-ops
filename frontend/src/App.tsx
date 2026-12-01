@@ -5,6 +5,7 @@ import Leads from "./Leads";
 import HomeDashboard from "./Dashboard";
 import Forecast from "./Forecast";
 import Operations from "./Operations";
+import Settings from "./Settings";
 import { RateSheets, Tasks, Waitlist } from "./Manage";
 import ReportsHub from "./Reports";
 import MySchedule from "./MySchedule";
@@ -83,7 +84,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
+  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "settings" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
 
   const load = () => {
@@ -132,7 +133,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           <button onClick={() => setTab("training")}>Training</button>{" "}
           <button onClick={() => setTab("requests")}>Requests</button>{" "}
           <button onClick={() => setTab("me")}>My profile</button>{" "}
-          <button onClick={() => setTab("home")}>Rooms and templates</button>
+          <button onClick={() => setTab("settings")}>Settings</button> <button onClick={() => setTab("home")}>Rooms and templates</button>
         </nav>
       )}
       {(manager || tab === "me" || tab === "mine") && tab !== "home" ? (
@@ -144,6 +145,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           {tab === "reports" && <ReportsHub />}
           {tab === "dashboard" && <HomeDashboard goto={setTab} />}
           {tab === "operations" && <Operations />}
+          {tab === "settings" && <Settings user={user} />}
           {tab === "forecast" && <Forecast />}
           {tab === "staff" && <Staff user={user} />}
           {tab === "training" && <Training user={user} />}

@@ -126,3 +126,26 @@ def test_floor_staff_cannot_reach_manager_routes(db, as_user, who):
         url = re.sub(r"\{[^}]+\}", "1", path)
         resp = c.http.request(method, url, headers=c._h(), json=None if method == "GET" else {})
         assert resp.status_code in (401, 403, 404, 405), f"{who} got {resp.status_code} from {method} {path}"  # fmt: skip
+
+
+def test_settings_can_be_confirmed_by_the_director_but_not_by_office_or_teachers(as_user):
+    d = as_user("director@demo.example")
+    rows = d.get("/api/settings").json()
+    key = next(
+        r["key"] for r in rows if r["needs_director_confirmation"] and r["scope"] != "system"
+    )
+    value = next(r["value"] for r in rows if r["key"] == key)
+    assert d.put(f"/api/settings/{key}", json={"value": value}).status_code == 200
+    after = next(r for r in d.get("/api/settings").json() if r["key"] == key)
+    assert after["needs_director_confirmation"] is False
+    sysrow = next(r for r in rows if r["scope"] == "system")
+    assert (
+        d.put(f"/api/settings/{sysrow['key']}", json={"value": sysrow["value"]}).status_code == 403
+    )
+    assert (
+        as_user("office@demo.example")
+        .put(f"/api/settings/{key}", json={"value": value})
+        .status_code
+        == 403
+    )
+    assert as_user("teacher@demo.example").get("/api/settings").status_code == 403

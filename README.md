@@ -29,6 +29,7 @@ No real children, parents or staff data belongs in this repository. Demo data is
 ## Documents
 | Topic | File |
 |---|---|
+| **User guide for the director and office** | `docs/USER_GUIDE_DIRECTOR.md` |
 | Architecture and algorithms | `docs/ARCHITECTURE.md`, `docs/ALGORITHMS.md` |
 | Data model, API, settings, messages (generated) | `docs/reference/` |
 | Phase plans and demo scripts | `docs/PHASE_*_PLAN.md`, `docs/DEMO_*.md` |

@@ -45,7 +45,7 @@ test("kiosk screens", async ({ page }) => {
 test("manager screens", async ({ page }) => {
   test.setTimeout(120_000);
   await signInDirector(page);
-  const tabs = ["Dashboard", "Operations", "Forecast", "Leads", "Tasks", "Waitlist", "Rate sheets", "Reports", "Children", "Schedule",
+  const tabs = ["Dashboard", "Operations", "Settings", "Forecast", "Leads", "Tasks", "Waitlist", "Rate sheets", "Reports", "Children", "Schedule",
     "My schedule", "Scheduling setup", "Time clock", "Email review", "My calendar link", "Staff", "Training", "Requests", "My profile", "Rooms and templates"];
   for (const tab of tabs) {
     await page.getByRole("button", { name: tab, exact: true }).click();
