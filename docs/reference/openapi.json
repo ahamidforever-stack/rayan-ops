@@ -1,6 +1,54 @@
 {
  "components": {
   "schemas": {
+   "BillingIn": {
+    "properties": {
+     "child_id": {
+      "title": "Child Id",
+      "type": "integer"
+     },
+     "effective_from": {
+      "format": "date",
+      "title": "Effective From",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "parent_weekly_cents": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Parent Weekly Cents",
+      "type": "integer"
+     },
+     "payer": {
+      "title": "Payer",
+      "type": "string"
+     },
+     "state_weekly_cents": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "State Weekly Cents",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "child_id",
+     "effective_from",
+     "payer"
+    ],
+    "title": "BillingIn",
+    "type": "object"
+   },
    "Body_upload_certificate_api_training_records__record_id__certificate_post": {
     "properties": {
      "file": {
@@ -344,6 +392,68 @@
      "reason"
     ],
     "title": "EntryIn",
+    "type": "object"
+   },
+   "ExpenseIn": {
+    "properties": {
+     "amount_cents": {
+      "title": "Amount Cents",
+      "type": "integer"
+     },
+     "category": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Category",
+      "type": "string"
+     },
+     "end_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End Date"
+     },
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "recurrence": {
+      "default": "none",
+      "title": "Recurrence",
+      "type": "string"
+     },
+     "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "category",
+     "amount_cents",
+     "start_date"
+    ],
+    "title": "ExpenseIn",
     "type": "object"
    },
    "HTTPValidationError": {
@@ -3024,6 +3134,465 @@
     "summary": "Run Offers",
     "tags": [
      "extras"
+    ]
+   }
+  },
+  "/api/finance/billing": {
+   "post": {
+    "operationId": "add_billing_api_finance_billing_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BillingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Billing Api Finance Billing Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Billing",
+    "tags": [
+     "finance"
+    ]
+   }
+  },
+  "/api/finance/billing/{billing_id}": {
+   "delete": {
+    "operationId": "void_billing_api_finance_billing__billing_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "billing_id",
+      "required": true,
+      "schema": {
+       "title": "Billing Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Billing",
+    "tags": [
+     "finance"
+    ]
+   },
+   "put": {
+    "operationId": "edit_billing_api_finance_billing__billing_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "billing_id",
+      "required": true,
+      "schema": {
+       "title": "Billing Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BillingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Edit Billing Api Finance Billing  Billing Id  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edit Billing",
+    "tags": [
+     "finance"
+    ]
+   }
+  },
+  "/api/finance/children": {
+   "get": {
+    "operationId": "children_api_finance_children_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "date",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Date"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Children Api Finance Children Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Children",
+    "tags": [
+     "finance"
+    ]
+   }
+  },
+  "/api/finance/children/{child_id}/billing": {
+   "get": {
+    "operationId": "history_api_finance_children__child_id__billing_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response History Api Finance Children  Child Id  Billing Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "History",
+    "tags": [
+     "finance"
+    ]
+   }
+  },
+  "/api/finance/expenses": {
+   "get": {
+    "operationId": "list_expenses_api_finance_expenses_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response List Expenses Api Finance Expenses Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Expenses",
+    "tags": [
+     "finance"
+    ]
+   },
+   "post": {
+    "operationId": "add_expense_api_finance_expenses_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExpenseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Expense Api Finance Expenses Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Expense",
+    "tags": [
+     "finance"
+    ]
+   }
+  },
+  "/api/finance/expenses/{expense_id}": {
+   "delete": {
+    "operationId": "void_expense_api_finance_expenses__expense_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "expense_id",
+      "required": true,
+      "schema": {
+       "title": "Expense Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Expense",
+    "tags": [
+     "finance"
+    ]
+   },
+   "put": {
+    "operationId": "edit_expense_api_finance_expenses__expense_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "expense_id",
+      "required": true,
+      "schema": {
+       "title": "Expense Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExpenseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Edit Expense Api Finance Expenses  Expense Id  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edit Expense",
+    "tags": [
+     "finance"
+    ]
+   }
+  },
+  "/api/finance/summary": {
+   "get": {
+    "operationId": "summary_api_finance_summary_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "preset",
+      "required": false,
+      "schema": {
+       "default": "month",
+       "title": "Preset",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Summary Api Finance Summary Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Summary",
+    "tags": [
+     "finance"
     ]
    }
   },

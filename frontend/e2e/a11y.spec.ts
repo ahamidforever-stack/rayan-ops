@@ -45,12 +45,16 @@ test("kiosk screens", async ({ page }) => {
 test("manager screens", async ({ page }) => {
   test.setTimeout(120_000);
   await signInDirector(page);
-  const tabs = ["Dashboard", "Operations", "Room tasks", "Settings", "Forecast", "Leads", "Tasks", "Waitlist", "Rate sheets", "Reports", "Children", "Schedule",
+  const tabs = ["Dashboard", "Operations", "Room tasks", "Finance", "Settings", "Forecast", "Leads", "Tasks", "Waitlist", "Rate sheets", "Reports", "Children", "Schedule",
     "My schedule", "Scheduling setup", "Time clock", "Email review", "My calendar link", "Staff", "Training", "Requests", "My profile", "Rooms and templates"];
   for (const tab of tabs) {
     await page.getByRole("button", { name: tab, exact: true }).click();
     await page.waitForLoadState("networkidle");
     await scan(page, `manager ${tab}`);
+    if (tab === "Finance") {
+      await page.getByRole("button", { name: /^Set amounts:/ }).first().click().catch(() => undefined);
+      await scan(page, "manager finance forms");
+    }
     if (tab === "Room tasks") {
       await page.getByRole("button", { name: "Edit routines" }).click();
       await expect(page.getByRole("heading", { name: "Daily routines" })).toBeVisible();

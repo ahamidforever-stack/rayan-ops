@@ -120,6 +120,8 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
         for wd in days:
             child.slots.append(ChildSlot(weekday=wd, start_time=_t(start), end_time=_t(end)))
         db.add(child)
+    db.flush()
+    seed_finance_demo(db, as_of)
     # demo PINs (fake people only): everyone who clocks in uses 123456
     for prof in db.query(StaffProfile).filter(StaffProfile.clock_required.is_(True)):
         if not prof.pin_hash:
@@ -128,3 +130,28 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
     if not db.query(KioskDevice).filter_by(name="Demo tablet").first():
         db.add(KioskDevice(name="Demo tablet", token_hash=_sha("demo-kiosk-token")))
     db.commit()
+
+
+def seed_finance_demo(db: Session, as_of: dt.date) -> None:
+    """Made-up billing amounts and overheads so the finance screens have something to show."""
+    from .models import ChildBilling, Expense
+
+    start = dt.date(2025, 1, 1)
+    for i, child in enumerate(db.query(Child).order_by(Child.id)):
+        if db.query(ChildBilling).filter_by(child_id=child.id).first():
+            continue
+        if i % 3 == 0:  # about a third of families use Child Care Assistance
+            db.add(ChildBilling(child_id=child.id, effective_from=start, payer="cca", state_weekly_cents=21000, parent_weekly_cents=3500, note="Demo amounts"))  # fmt: skip
+        else:
+            db.add(ChildBilling(child_id=child.id, effective_from=start, payer="private", parent_weekly_cents=30500, note="Demo amounts"))  # fmt: skip
+    if db.query(Expense).first():
+        return
+    for name, cat, cents, rec in [
+        ("Rent", "Rent or mortgage", 350000, "monthly"),
+        ("Electric, gas and water", "Utilities", 82000, "monthly"),
+        ("Groceries and kitchen", "Food and kitchen", 28000, "weekly"),
+        ("Classroom supplies", "Classroom supplies", 30000, "monthly"),
+        ("Liability insurance", "Insurance", 480000, "yearly"),
+        ("Director salary", "Salaries not on the time clock", 160000, "monthly"),
+    ]:
+        db.add(Expense(name=name, category=cat, amount_cents=cents, recurrence=rec, start_date=dt.date(2026, 1, 1), note="Demo amounts"))  # fmt: skip

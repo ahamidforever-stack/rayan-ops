@@ -657,3 +657,53 @@ class TaskAssignment(Base):
     task: Mapped[RoutineTask] = relationship(foreign_keys=[task_id])
     user: Mapped[User | None] = relationship(foreign_keys=[user_id])
     done_by: Mapped[User | None] = relationship(foreign_keys=[done_by_id])
+
+
+# ---------------------------------------------------------------- Phase 7: finance
+PAYERS = ("cca", "private")
+EXPENSE_RECURRENCE = ("none", "weekly", "monthly", "yearly")
+
+
+class ChildBilling(Base):
+    """What a child brings in each week, from a start date until the next record.
+
+    A CCA child has a state amount and a parent co-pay; a privately paying child has only
+    the parent amount (the tuition). Revenue = state + parent. Records are never edited in
+    place for a rate change: add a new record with a new start date so history stays right.
+    """
+
+    __tablename__ = "child_billing"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    effective_from: Mapped[dt.date] = mapped_column(Date, index=True)
+    payer: Mapped[str] = mapped_column(String(10))  # cca | private
+    state_weekly_cents: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    parent_weekly_cents: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    voided: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    child: Mapped[Child] = relationship(foreign_keys=[child_id])
+
+
+class Expense(Base):
+    """An overhead or other cost. Payroll from the time clock is worked out, not stored here.
+
+    A repeating expense (rent every month) is one row; a one-off has recurrence 'none' and
+    counts on start_date only. Rows are voided, never deleted.
+    """
+
+    __tablename__ = "expenses"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(60), index=True)
+    amount_cents: Mapped[int] = mapped_column(Integer)
+    recurrence: Mapped[str] = mapped_column(String(10), default="none")
+    start_date: Mapped[dt.date] = mapped_column(Date, index=True)
+    end_date: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    voided: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)

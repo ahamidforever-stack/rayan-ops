@@ -78,8 +78,11 @@ def test_combined_rooms_use_youngest_ratio_and_pool_teachers(demo, as_user):
 CTX = {"parent_name": "Demo Parent", "child_name": "Demo Child", "tour_date": "Dec 1", "director_name": "Director", "rate_sheet": "Infant $300/week", "start_date": "Jan 5"}  # fmt: skip
 
 
+TUESDAY_MORNING = dt.datetime(2026, 12, 8, 16, 0, tzinfo=dt.UTC)  # 10:00 local, never quiet hours
+
+
 def enqueue(db, key):
-    return notifications.enqueue(db, template_key=key, language="en", recipient_email="family@example.test", recipient_name="Demo Parent", context=CTX, now=dt.datetime.now(dt.UTC))  # fmt: skip
+    return notifications.enqueue(db, template_key=key, language="en", recipient_email="family@example.test", recipient_name="Demo Parent", context=CTX, now=TUESDAY_MORNING)  # fmt: skip
 
 
 def test_rate_quoting_and_offer_emails_wait_for_the_director(demo, as_user):
@@ -91,7 +94,7 @@ def test_rate_quoting_and_offer_emails_wait_for_the_director(demo, as_user):
     assert (rates.status, offer.status, plain.status) == ("needs_review", "needs_review", "queued")
     from app.services.providers import MemoryProvider
 
-    notifications.process_queue(demo, MemoryProvider(), dt.datetime.now(dt.UTC) + dt.timedelta(days=1))  # fmt: skip
+    notifications.process_queue(demo, MemoryProvider(), TUESDAY_MORNING + dt.timedelta(hours=1))  # fmt: skip
     demo.refresh(rates), demo.refresh(plain)
     assert rates.status == "needs_review" and plain.status == "sent"
     office = as_user("office@demo.example")
@@ -101,7 +104,7 @@ def test_rate_quoting_and_offer_emails_wait_for_the_director(demo, as_user):
     assert director.post(f"/api/messages/{rates.id}/release").json()["status"] == "queued"
     assert director.post(f"/api/messages/{rates.id}/release").status_code == 409
     assert director.post(f"/api/messages/{offer.id}/discard").json()["status"] == "skipped"
-    notifications.process_queue(demo, MemoryProvider(), dt.datetime.now(dt.UTC) + dt.timedelta(days=1))  # fmt: skip
+    notifications.process_queue(demo, MemoryProvider(), TUESDAY_MORNING + dt.timedelta(hours=1))  # fmt: skip
     demo.refresh(rates), demo.refresh(offer)
     assert rates.status == "sent" and offer.status == "skipped"
 

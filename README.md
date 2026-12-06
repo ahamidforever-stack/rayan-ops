@@ -2,7 +2,7 @@
 
 Leads and follow-up, staff scheduling, time clock and payroll hours, training tracking, staffing forecast, dashboard and reports for Rayan Academy (nonprofit licensed child care center, Coralville, Iowa).
 
-**Status:** all phases (0 to 6) and the time clock are built, tested and approved. About 88% of the planned system is built; see `docs/STATUS_AND_REMAINING_WORK.md`. Not yet deployed. Start with `docs/HANDOVER.md`.
+**Status:** phases 0 to 6 and the time clock are built, tested and approved. Phase 7 (finance: revenue by child, expenses, payroll, net income) is built and waiting for approval. About 88% of the planned system is built; see `docs/STATUS_AND_REMAINING_WORK.md`. Not yet deployed. Start with `docs/HANDOVER.md`.
 
 - Scope, rules and phases (source of truth): `BUILD_PROMPT.md`
 - Working rules for contributors: `CLAUDE.md`

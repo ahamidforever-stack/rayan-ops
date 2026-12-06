@@ -13,6 +13,7 @@ from app.models import (
     MessageTemplate,
     RateSheet,
     Setting,
+    Tour,
     User,
 )
 from app.services import followups
@@ -185,6 +186,8 @@ def test_tour_confirmation_and_reminder(ready):
 
     lead = mk(ready)
     _schedule_tour(ready, lead, days(5))
+    for tour in ready.query(Tour):
+        tour.created_at = T0  # booked on the test clock, not the real one
     ready.commit()
     run(ready, T0)
     assert len(keys(ready, "confirm")) == 1 and not keys(ready, "remind")

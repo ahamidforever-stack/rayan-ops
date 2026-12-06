@@ -22,6 +22,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `combined_room_ratio_rule` | `"youngest_child"` | operations | yes | Ratio used when rooms are combined at opening or closing |
 | `digest_weekday` | `0` | operations |  | Weekday for the director digest (0 = Monday) |
 | `director_display_name` | `"The Rayan Academy team"` | operations | yes | Name used to sign family emails |
+| `expense_categories` | `["Rent or mortgage", "Utilities", "Food and kitchen", "Classroom supplies", "Cleaning and maintenance", "Insurance", "Curriculum and training", "Software and phone", "Licensing and fees", "Salaries not on the time clock", "Other"]` | operations |  | Categories offered when entering an expense or overhead |
 | `expiry_alert_days` | `[60, 30, 7]` | operations |  | Days before expiry to alert |
 | `followup_cca_checkin_days` | `7` | operations | yes | Check in every N days while waiting for CCA |
 | `followup_paperwork_alert_days` | `10` | operations | yes | Alert the director after N days pending |
@@ -56,6 +57,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `overtime_after_hours` | `40` | operations | yes | Hours in a Monday to Sunday week after which overtime pay applies |
 | `overtime_multiplier` | `1.5` | operations | yes | Overtime pay multiplier |
 | `part_time_target_hours` | `20` | operations |  | Target weekly hours for part-time staff |
+| `payroll_employer_cost_pct` | `7.65` | operations | yes | Employer payroll costs added on top of wages in finance reports, in percent (7.65 = Social Security and Medicare only; ask your accountant about unemployment tax and workers' compensation) |
 | `payroll_period_anchor` | `"2026-11-30"` | operations | yes | A Monday that starts a pay period (periods repeat every 14 days; Nov 30 2026 = the Monday after the 27 Nov payday) |
 | `payroll_period_days` | `14` | operations | yes | Length of a pay period in days (14 = bi-weekly) |
 | `pin_lock_minutes` | `5` | system |  | Minutes a person is locked out after too many wrong PINs |

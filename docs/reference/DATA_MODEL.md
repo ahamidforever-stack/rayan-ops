@@ -13,9 +13,12 @@ erDiagram
     users ||--o{ availability_windows : "user_id"
     users ||--o{ change_requests : "user_id"
     users ||--o{ change_requests : "decided_by_id"
+    children ||--o{ child_billing : "child_id"
+    users ||--o{ child_billing : "created_by_id"
     children ||--o{ child_slots : "child_id"
     rooms ||--o{ children : "room_override_id"
     leads ||--o{ children : "lead_id"
+    users ||--o{ expenses : "created_by_id"
     leads ||--o{ lead_notes : "lead_id"
     users ||--o{ lead_notes : "author_id"
     users ||--o{ lead_notes : "mentioned_user_id"
@@ -107,6 +110,21 @@ erDiagram
 | decided_at | DATETIME | yes |  |
 | decision_note | VARCHAR(500) | yes |  |
 
+## child_billing
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| effective_from | DATE | no | index |
+| payer | VARCHAR(10) | no |  |
+| state_weekly_cents | INTEGER | no | default 0 |
+| parent_weekly_cents | INTEGER | no | default 0 |
+| note | VARCHAR(300) | yes |  |
+| voided | BOOLEAN | no | default False |
+| created_by_id | INTEGER | yes | FK users.id |
+| created_at | DATETIME | no |  |
+
 ## child_slots
 
 | Column | Type | Null | Notes |
@@ -138,6 +156,22 @@ erDiagram
 | id | INTEGER | no | primary key |
 | date | DATE | no | unique |
 | reason | VARCHAR(200) | no | default '' |
+
+## expenses
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| name | VARCHAR(200) | no |  |
+| category | VARCHAR(60) | no | index |
+| amount_cents | INTEGER | no |  |
+| recurrence | VARCHAR(10) | no | default 'none' |
+| start_date | DATE | no | index |
+| end_date | DATE | yes |  |
+| note | VARCHAR(300) | yes |  |
+| voided | BOOLEAN | no | default False |
+| created_by_id | INTEGER | yes | FK users.id |
+| created_at | DATETIME | no |  |
 
 ## kiosk_devices
 

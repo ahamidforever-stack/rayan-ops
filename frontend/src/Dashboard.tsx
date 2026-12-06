@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
 import { Badge, label } from "./Common";
+import { FinanceCards } from "./Finance";
 
 type Alert = { kind: string; severity: string; title: string; detail: string; suggestions?: { action: string; text: string }[] };
 type Data = {
@@ -50,7 +51,7 @@ export function AlertList({ alerts }: { alerts: Alert[] }) {
   );
 }
 
-export default function Dashboard({ goto }: { goto: (tab: "forecast" | "reports" | "requests" | "training" | "schedule" | "timeclock" | "review") => void }) {
+export default function Dashboard({ goto, showMoney = false }: { goto: (tab: "forecast" | "reports" | "requests" | "training" | "schedule" | "timeclock" | "review" | "finance") => void; showMoney?: boolean }) {
   const [d, setD] = useState<Data | null>(null);
   const [error, setError] = useState("");
   useEffect(() => { api<Data>("/api/dashboard").then(setD).catch((e) => setError((e as Error).message)); }, []);
@@ -74,6 +75,13 @@ export default function Dashboard({ goto }: { goto: (tab: "forecast" | "reports"
           <div className="tile"><b>{d.clock.clocked_in_now}</b><span>clocked in now</span></div>
         </div>
       </section>
+
+      {showMoney && (
+        <>
+          <FinanceCards />
+          <p><button onClick={() => goto("finance")}>Open finance: revenue by child, expenses and payroll</button></p>
+        </>
+      )}
 
       <section>
         <h2>Staffing alerts <button onClick={() => goto("forecast")}>Open forecast</button></h2>

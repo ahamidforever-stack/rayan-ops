@@ -68,3 +68,11 @@ For each open day with a published schedule and each active task in a room where
 5. Rows for removed or switched-off tasks and for parts above the task's new part count are deleted if not done.
 
 The run is idempotent, so it is repeated by the worker each pass and whenever a task screen loads. Status of a part: `done`, `unstaffed`, `upcoming` (before its time), `due` (after its time, inside `task_overdue_minutes`), `overdue`.
+
+## Finance (Phase 7, `finance.summary`)
+1. **Period and cut-off.** A preset or custom range is resolved, then cut off at today; nothing in the future is counted.
+2. **Revenue.** Each child's billing records become segments (record start to the next record's start, limited to the child's enrolled-from and last day). Revenue in a range = sum over segments of weekly amount x overlapping days / 7, kept separately for state CCA, co-pays and private tuition.
+3. **Overheads.** Each expense expands to its dates in the range (one-off, weekly every 7 days, monthly or yearly on the same day, clamped to the month's last day); amounts are grouped by category.
+4. **Payroll.** One pass of the time-clock hours over whole Monday-to-Sunday weeks gives each person's hours per week; wages = regular hours x rate + overtime hours x rate x multiplier; employer cost = wages x percentage. A week partly inside the range counts by its days.
+5. **Buckets.** The range is split into weeks (months when longer than about four months); each bucket is rounded to cents component by component, and every total is the sum of those rounded parts, so the table always adds up to the cards. Net income = revenue - (payroll + overheads).
+

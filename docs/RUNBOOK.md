@@ -77,3 +77,10 @@ Fill in: hosting provider and login owner, domain registrar, email provider acco
 2. `alembic upgrade head` (adds the classroom task tables), then `python -m app.seed` (adds the `daily_task_summary` template and the sample routines; nothing existing is changed).
 3. The director opens Room tasks, edits and confirms each room's routine, and approves the `daily_task_summary` template under Rooms and templates.
 4. Restart the API and the worker.
+
+## Upgrading an existing installation to Phase 7
+1. Back up first (section 4).
+2. `alembic upgrade head` (adds `child_billing` and `expenses`), then `python -m app.seed` (adds the two new settings; nothing existing is changed).
+3. The director sets the weekly amounts for each enrolled child (Finance, Revenue by child), enters overheads and the director's salary, confirms the employer-cost percentage in Settings, and checks that every clocked person has an hourly rate.
+4. Restart the API.
+

@@ -112,3 +112,29 @@ test("director sees sample routines for every room and can confirm one", async (
   // only the Infant task is still waiting for confirmation (Toddler was just confirmed)
   await expect(page.getByRole("button", { name: "Confirm: Diaper changes (morning)" })).toHaveCount(1);
 });
+
+test("director sees the money cards and can add and remove an expense", async ({ page }) => {
+  await signInDirector(page);
+  await expect(page.getByLabel("Total revenue")).toBeVisible();
+  await expect(page.getByLabel("Total expenses")).toBeVisible();
+  await expect(page.getByLabel("Net income")).toBeVisible();
+  await page.getByLabel("Period").selectOption("six_months");
+  await expect(page.getByLabel("Total revenue")).toContainText("total revenue");
+  await page.getByRole("button", { name: "Finance", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Expenses and overheads" })).toBeVisible();
+  await page.getByLabel("What").fill("E2E test rent");
+  await page.getByLabel(/^Amount/).fill("1234.50");
+  await page.getByLabel("Repeats").selectOption("none");
+  await page.getByRole("button", { name: "Add expense" }).click();
+  await expect(page.getByText("Expense added")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "E2E test rent", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Remove E2E test rent" }).click();
+  await expect(page.getByText("Removed E2E test rent")).toBeVisible();
+});
+
+test("teacher has no finance screen", async ({ page }) => {
+  await signIn(page, "teacher@demo.example");
+  await expect(page.getByRole("button", { name: "Finance" })).toHaveCount(0);
+  const r = await page.request.get("/api/finance/summary");
+  expect(r.status()).toBe(403);
+});

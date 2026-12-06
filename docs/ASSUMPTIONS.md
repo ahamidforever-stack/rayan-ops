@@ -163,3 +163,20 @@ Starting guesses for the director to confirm or change:
 - **Edits:** an edit by the office needs the director's confirmation again; a director edit is confirmed at once. Deleting a task that has history only switches it off.
 - **Not built:** combined rooms use each room's own routine; no photos or per-child diaper logs; no parent visibility; routines do not differ by day of week or season; no push or text reminders to teachers; floaters cannot be given tasks automatically.
 - **Found and fixed during this phase:** in production, `python -m app.seed` refused to run, so the app could not start from the Docker file. It now seeds reference data and creates the first director and office accounts from `FIRST_DIRECTOR_EMAIL` and `FIRST_OFFICE_EMAIL` (temporary password `SEED_PASSWORD`, changed at first sign-in), and never creates demo users in production. Also fixed: the message catalogue left out the first family email (`lead_thank_you`).
+
+## Phase 7: finance
+
+Confirmed by the president (Hady, 2026-12-05): amounts are entered per child; payroll is estimated from the time clock; director and admin only; the "new income" card is net income (revenue minus all expenses including payroll).
+
+Starting guesses to confirm:
+- **Revenue is expected, not cash received.** It is what the children's records say they bring in each week. It does not know about late or missed payments, discounts applied once, or registration fees. Add those later if wanted.
+- **Counted by the day.** A weekly amount is spread over 7 calendar days (one seventh a day, weekends and closed days included), so a child who starts on Wednesday counts for part of that week. A child counts from their enrolled-from date to their last day. A child marked not active with no last day on file is left out.
+- **Change of amounts = new record with a start date.** The earlier record keeps counting until the new one starts.
+- **Payroll estimate:** clocked hours (with the rounding setting) times the hourly rate on the staff profile, overtime at the overtime multiplier above the weekly limit, plus `payroll_employer_cost_pct` (7.65, Social Security and Medicare only; needs your accountant, since unemployment tax and workers' compensation are extra). A week that straddles the period edge counts by its days. It will not match Gusto to the cent (taxes withheld, bonuses, unpaid breaks policy).
+- **People not on the clock** (the director) are not in payroll; enter the salary as an overhead in "Salaries not on the time clock".
+- **Only up to today.** Future days are never counted, so "this month" is month to date.
+- **Repeating expenses:** a monthly expense on the 31st falls on the last day of shorter months; yearly on 29 February falls on 28 February in other years; weekly keeps the same weekday.
+- **Safety limits on input:** a weekly amount over $3,000 is refused as a probable typing error.
+- **Not built:** invoices, payments received, taxes, accounting or bank links, budgets, per-room profit, exports to a spreadsheet.
+- **Found and fixed during this phase:** two earlier tests depended on the real date and failed on a Saturday (they now use a fixed test clock). No product code was affected.
+

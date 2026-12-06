@@ -31,7 +31,7 @@ Everything is built around two ideas:
 Director and office staff sign in with email and password, then a six-digit code from the authenticator app on their phone. The first time, you are asked to choose a new password. If you change your password, you are signed out everywhere else.
 
 ### Map of the screens (top menu)
-**Dashboard, Operations, Forecast, Leads, Tasks, Waitlist, Rate sheets, Reports, Children, Schedule, Room tasks, My schedule, Scheduling setup, Time clock, Email review, My calendar link, Staff, Training, Requests, My profile, Settings, Rooms and templates.**
+**Dashboard, Operations, Forecast, Leads, Tasks, Waitlist, Rate sheets, Reports, Children, Schedule, Room tasks, Finance (director and admin only), My schedule, Scheduling setup, Time clock, Email review, My calendar link, Staff, Training, Requests, My profile, Settings, Rooms and templates.**
 
 ---
 
@@ -58,6 +58,7 @@ Director and office staff sign in with email and password, then a six-digit code
 **Every month**
 
 - **Reports:** enrollment, leads, labor, training. **Rate sheets:** are rates about to expire?
+- **Finance:** last month's revenue, expenses and net income; update amounts for any child whose rate changed.
 
 ---
 
@@ -214,6 +215,19 @@ Your own shifts (if you work shifts), hours this week, your own training, and yo
 - At 6:30 pm on open days, the director and office get a **daily summary email**: tasks done and not done in each room, with any notes. The wording needs the director's approval first like every other email.
 
 **Watch for:** "nobody scheduled" (no teacher in the room at that time: check the Schedule), and tasks marked "covering more than one part" (the room is short of hands).
+
+### 3.22 Finance (director and admin only)
+**Purpose:** see what the center earns and spends, week by week, without a spreadsheet. The office assistant and the teachers never see money.
+
+**The cards (Dashboard and Finance):** Total revenue (split into state CCA, parent co-pays and private tuition), Total expenses (payroll and overheads), Net income (revenue minus all expenses including payroll), and what the enrolled children bring in per week now. Pick the period: this week, last week, this month, last month, last 6 months, this year or your own dates. Figures run up to today only.
+
+**Revenue by child:** press **Set amounts** next to a child. Choose *Child Care Assistance* (enter the state weekly amount and the parent's co-pay) or *Private tuition* (enter the weekly tuition). Pick the date it starts. When rates change, add a new record with the new start date; older weeks keep the old amounts. Children with no amounts are flagged, because their revenue is missing from the totals.
+
+**Expenses and overheads:** add rent, utilities, food, supplies, insurance and so on, once or repeating (weekly, monthly, yearly). Remember to add the director's own salary under "Salaries not on the time clock", because payroll below only covers people who clock in.
+
+**Payroll:** worked out from the time clock (hours times hourly rate, overtime at time and a half after 40 hours, plus the employer-cost percentage in Settings). It is an estimate, not the Gusto total. A person without an hourly rate is flagged.
+
+**Watch for:** revenue is what children are *expected* to bring in, not money received; and an empty overheads list makes net income look better than it is.
 
 ---
 

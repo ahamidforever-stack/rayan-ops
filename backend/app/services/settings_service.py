@@ -532,3 +532,32 @@ DEFAULTS.update(
         ),
     }
 )
+
+DEFAULTS.update(
+    {
+        "payroll_employer_cost_pct": (
+            7.65,
+            "operations",
+            "Employer payroll costs added on top of wages in finance reports, in percent (7.65 = Social Security and Medicare only; ask your accountant about unemployment tax and workers' compensation)",
+            True,
+        ),
+        "expense_categories": (
+            [
+                "Rent or mortgage",
+                "Utilities",
+                "Food and kitchen",
+                "Classroom supplies",
+                "Cleaning and maintenance",
+                "Insurance",
+                "Curriculum and training",
+                "Software and phone",
+                "Licensing and fees",
+                "Salaries not on the time clock",
+                "Other",
+            ],
+            "operations",
+            "Categories offered when entering an expense or overhead",
+            False,
+        ),
+    }
+)

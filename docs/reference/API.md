@@ -88,6 +88,21 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/extras/live-ratio` | admin, director, office_assistant |  |  |
 | POST | `/api/extras/waitlist-offers/run` | admin, director, office_assistant |  |  |
 
+## finance
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| POST | `/api/finance/billing` | admin, director |  | BillingIn |
+| DELETE | `/api/finance/billing/{billing_id}` | admin, director |  |  |
+| PUT | `/api/finance/billing/{billing_id}` | admin, director |  | BillingIn |
+| GET | `/api/finance/children` | admin, director | date |  |
+| GET | `/api/finance/children/{child_id}/billing` | admin, director |  |  |
+| GET | `/api/finance/expenses` | admin, director |  |  |
+| POST | `/api/finance/expenses` | admin, director |  | ExpenseIn |
+| DELETE | `/api/finance/expenses/{expense_id}` | admin, director |  |  |
+| PUT | `/api/finance/expenses/{expense_id}` | admin, director |  | ExpenseIn |
+| GET | `/api/finance/summary` | admin, director | preset, start, end |  |
+
 ## insights
 
 | Method | Path | Who | Query | Body |
