@@ -173,3 +173,5 @@ Required trainings per role; exact toddler transition rule; combined-room hours;
 ## 8. Later requirements
 
 Requirements added after this file was written (time clock, Phase 6 classroom routines, Phase 7 finance, and decisions confirmed along the way) are in `docs/BUILD_PROMPT_ADDENDUM.md`. Read it together with this file.
+
+The full original specification is `docs/SPECIFICATIONS.md`, and per-module prompts are in `docs/prompts/`.

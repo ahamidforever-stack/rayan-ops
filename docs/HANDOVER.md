@@ -1,6 +1,8 @@
 # Developer handover
 
 ## Start here
+Also: `docs/SPECIFICATIONS.md` (original specification), `BUILD_PROMPT.md` plus `docs/BUILD_PROMPT_ADDENDUM.md` (build prompts), and `docs/prompts/` (one reusable prompt per module).
+
 0. `docs/BUSINESS_SCOPE_AND_PROCESS.md`: the business behind every module and the full cycle of each process. Read this first to understand what the system is for.
 1. `docs/STATUS_AND_REMAINING_WORK.md`: what is finished (about 88%), how that was measured, and your prioritized backlog with estimates.
 2. `docs/RUNBOOK.md`: deploy and operate.
