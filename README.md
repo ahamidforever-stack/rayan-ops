@@ -29,6 +29,7 @@ No real children, parents or staff data belongs in this repository. Demo data is
 ## Documents
 | Topic | File |
 |---|---|
+| **Business scope and process guide (for developers)** | `docs/BUSINESS_SCOPE_AND_PROCESS.md` |
 | **User guide for the director and office** | `docs/USER_GUIDE_DIRECTOR.md` |
 | Architecture and algorithms | `docs/ARCHITECTURE.md`, `docs/ALGORITHMS.md` |
 | Data model, API, settings, messages (generated) | `docs/reference/` |

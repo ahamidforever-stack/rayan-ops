@@ -1,6 +1,7 @@
 # Developer handover
 
 ## Start here
+0. `docs/BUSINESS_SCOPE_AND_PROCESS.md`: the business behind every module and the full cycle of each process. Read this first to understand what the system is for.
 1. `docs/STATUS_AND_REMAINING_WORK.md`: what is finished (about 88%), how that was measured, and your prioritized backlog with estimates.
 2. `docs/RUNBOOK.md`: deploy and operate.
 3. `docs/DIRECTOR_GO_LIVE_PACK.md`: what the director will do and decide, so you know what to wait for.
