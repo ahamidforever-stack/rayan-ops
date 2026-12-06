@@ -169,3 +169,7 @@ Backups and restore test, security review, load test for 25 staff and 100 leads,
 ## 7. Open items the build must tolerate
 
 Required trainings per role; exact toddler transition rule; combined-room hours; when children move rooms; max group size; budget and hosting account; booking plugin and calendar app; sender domain details, logo and signature; text-message date and consent wording; current rate sheets; MailSuite replacement. Each is a setting or seed value, not a blocker.
+
+## 8. Later requirements
+
+Requirements added after this file was written (time clock, Phase 6 classroom routines, Phase 7 finance, and decisions confirmed along the way) are in `docs/BUILD_PROMPT_ADDENDUM.md`. Read it together with this file.
