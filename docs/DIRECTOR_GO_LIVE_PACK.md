@@ -73,6 +73,11 @@ The payroll in the system starts fresh on the Monday after the 30 November 2026 
 | Document | For |
 |---|---|
 | `USER_GUIDE_DIRECTOR.pdf` | Every screen explained, with the go-live checklist |
-| `Email_Templates_for_Director.pdf` | All 28 emails and their full wording, to read before approving |
+| `Email_Templates_for_Director.pdf` | All 35 family emails and 15 staff alerts, with full wording, to read before approving |
 | `DIRECTOR_GO_LIVE_PACK.pdf` | This summary |
 | `docs/DEMO_PHASE_*.md` | Short walk-throughs of each phase |
+
+## 10. Added since this pack was written (Phases 7 to 11)
+- **Do:** approve the new email wording (agreement ready, daily update, incident shared, invoice ready, payment received, payment failed); set `center_legal_name` (now "Rayan Academy"); confirm the CACFP meal settings with your sponsor; choose weekly or monthly billing for each child; have an attorney review the enrollment agreement and auto-pay wording.
+- **Stripe:** online payments stay off until the developer connects Stripe's test mode and you turn on `payments_enabled`. Live payments are a separate decision.
+- **Walk-throughs:** `docs/DEMO_PHASE_7.md` to `DEMO_PHASE_11.md`.

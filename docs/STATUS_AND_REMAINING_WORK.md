@@ -1,4 +1,19 @@
-# Status and remaining work (final QA, 1 December 2026)
+# Status and remaining work (updated 9 December 2026)
+
+## Update, 9 December 2026: Phases 7 to 11 added and approved
+Since the 1 December review the following were built, tested, documented and approved by the president (see each `docs/PHASE_n_PLAN.md` and `DEMO_PHASE_n.md`): Phase 7 finance; Phase 8 parent portal, check-in board, health records, primary caregivers; Phase 9 incidents, daily care and CACFP meals, parent updates and messages, photos with consent, room-wide entries, safety audits; Phase 10 enrollment agreements with built-in e-sign; Phase 11 invoices (weekly or monthly per child), payments received, Stripe hosted pages (test mode only), auto-pay and refunds. Migrations now run to 0017.
+
+Measured on 9 December 2026:
+- **337 backend tests pass; coverage 89% overall.** Lowest: `payment_providers.py` 69% (the real Stripe branches), `providers.py` 64%.
+- **28 browser tests pass**, including accessibility scans on the new screens.
+- Lint, format, type checks and `alembic check` clean; `pip-audit` and `npm audit` report no known vulnerabilities; GitHub CI green on the Phase 11 commit.
+
+**Still only tried against a fake (needs a real-service test):** Stripe checkout, webhook and auto-pay charges (practice provider plus signed sample events only; Stripe was unreachable from the build environment), real email and text delivery, Google Calendar.
+**Not done:** the Odoo-menu comparison (needs a browser), phone and cross-browser testing (desktop Chrome only), a pilot with real users, a restore drill, attorney review of the agreement and auto-pay wording, native review of Spanish and Arabic text, director approval of the email templates (35 family emails and 15 staff alerts in `docs/Email_Templates_for_Director.pdf`).
+**Not built, by choice:** Stripe live mode (refused until `STRIPE_ALLOW_LIVE`), late fees, payment plans, card-fee pass-through, invoice PDFs, state-payment import, native mobile apps and push notifications, Arabic text in agreement PDFs, a friendlier Settings screen (sections, toggles, units, a setup checklist).
+**Developer's first steps for the new phases:** `docs/RUNBOOK.md` sections "Upgrading to Phase 8" to "Upgrading to Phase 11", then add Stripe test-mode keys and run one real test payment and one auto-pay charge.
+
+The tables below are the 1 December review and have not been recounted; the percentages do not yet include Phases 8 to 11.
 
 Read with `docs/HANDOVER.md`. This is the honest picture of what is finished, how it was measured, and what is left.
 

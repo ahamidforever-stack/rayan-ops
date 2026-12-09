@@ -2,7 +2,7 @@
 
 Leads and follow-up, staff scheduling, time clock and payroll hours, training tracking, staffing forecast, dashboard and reports for Rayan Academy (nonprofit licensed child care center, Coralville, Iowa).
 
-**Status:** phases 0 to 6 and the time clock are built, tested and approved. Phase 7 (finance: revenue by child, expenses, payroll, net income) is built and waiting for approval. About 88% of the planned system is built; see `docs/STATUS_AND_REMAINING_WORK.md`. Not yet deployed. Start with `docs/HANDOVER.md`.
+**Status:** all planned phases (0 to 11) and the time clock are built, tested and approved by the president: leads, scheduling, time clock and payroll hours, training, forecast, finance, parent portal with check-in, health records, incidents, daily care and CACFP meals, safety audits, enrollment agreements with e-sign, and invoices, payments and auto-pay (Stripe hosted pages, test mode only). Not yet deployed, and Stripe has not yet been run against a real test account. See `docs/STATUS_AND_REMAINING_WORK.md` for what is proven and what is left. Start with `docs/HANDOVER.md`.
 
 - Scope, rules and phases (source of truth): `BUILD_PROMPT.md`
 - Working rules for contributors: `CLAUDE.md`

@@ -496,3 +496,8 @@ Referrals enrolled 4 of 5, while Care.com and Daycare.com together enrolled 1 of
 | No longer needed | Not enrolled, reason "no longer needed" |
 
 The 5% discount flag (42 leads), notes and last contact date come across as they are, and the free-text notes become each lead's first note. Each lead has a "history only" switch. Leads copied in from the tracker are marked history only, so no automatic email goes to those 262 families, and automation starts only from status changes made after entry. The 76 addresses on the email sheet are not carried over.
+
+
+---
+## Addendum, 9 December 2026: what was built after this document
+The build went beyond the five phases described in section 13. Phases 7 to 11 were added at the president's request after the Odoo menu review: finance, parent portal with check-in and health records, incidents and daily care with CACFP meals, safety audits, enrollment agreements with e-sign, and invoices, payments and auto-pay with Stripe-hosted pages in test mode. Details and decisions are in `docs/PHASE_7_PLAN.md` to `docs/PHASE_11_PLAN.md`, `docs/BUILD_PROMPT_ADDENDUM.md` and `docs/ASSUMPTIONS.md`. Where this document and those files differ, the newer files win.
