@@ -86,3 +86,6 @@ Incidents, daily care and CACFP, parent updates and messages, safety audits. Mig
 
 ## Phase 10 (pending approval)
 Enrollment agreements with e-sign. Migration 0015. Service `contracts.py`, router `contracts`, parent routes under `/api/parent/children/{id}/contracts`. See `docs/PHASE_10_PLAN.md`.
+
+## Phase 11 (pending approval)
+Invoices, payments, Stripe hosted pages (test mode) and auto-pay. Migration 0016. Services: `billing.py` (invoices, balances, desk payments), `payments.py` (checkout, webhook events, auto-pay run, refunds), `payment_providers.py` (fake and Stripe). Routers: `billing` (director and admin) and the public `/api/webhooks/stripe`, plus `/api/parent/invoices`, `/autopay`, `/checkout`. Worker step "auto-pay". See `docs/PHASE_11_PLAN.md`.

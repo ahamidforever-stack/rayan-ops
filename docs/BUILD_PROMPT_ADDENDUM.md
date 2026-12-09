@@ -52,3 +52,7 @@ Confirmed with the president: parents get daily updates and two-way messages in 
 ## H. Phase 10 details
 
 Confirmed with the president: built-in signing (typed name, no outside service); the director approves wording; families sign in the portal; the center signs last. See `docs/PHASE_10_PLAN.md`.
+
+## I. Phase 11 details
+
+Confirmed with the president: Stripe-hosted pages in test mode, an auto-pay option, invoices for parents, payments received recorded by the office. Billing is director and admin only. See `docs/PHASE_11_PLAN.md`.

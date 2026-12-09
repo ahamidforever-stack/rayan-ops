@@ -22,6 +22,12 @@ class Config(BaseSettings):
     first_director_name: str = "Director"
     first_office_email: str = ""
     first_office_name: str = "Office Assistant"
+    # payments: "fake" never talks to Stripe (development and tests); "stripe" uses the real API
+    payments_provider: str = "fake"
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+    stripe_allow_live: bool = False  # live keys are refused unless this is deliberately set
+    public_base_url: str = "http://localhost:5173"  # where Stripe sends people back to
     session_hours: int = 12
     upload_dir: str = "uploads"
 
@@ -40,6 +46,20 @@ class Config(BaseSettings):
             problems.append("DATABASE_URL must be PostgreSQL in production")
         if self.email_provider not in ("postmark", "console"):
             problems.append("EMAIL_PROVIDER must be postmark (or console while testing)")
+        if self.payments_provider not in ("fake", "stripe"):
+            problems.append("PAYMENTS_PROVIDER must be fake or stripe")
+        if self.payments_provider == "stripe":
+            if not self.stripe_secret_key:
+                problems.append("STRIPE_SECRET_KEY is needed when PAYMENTS_PROVIDER=stripe")
+            if not self.stripe_webhook_secret:
+                problems.append("STRIPE_WEBHOOK_SECRET is needed when PAYMENTS_PROVIDER=stripe")
+            if (
+                self.stripe_secret_key.startswith(("sk_live_", "rk_live_"))
+                and not self.stripe_allow_live
+            ):
+                problems.append("a live Stripe key was given but STRIPE_ALLOW_LIVE is not set (test mode only until approved)")  # fmt: skip
+            if not self.public_base_url.startswith("https://"):
+                problems.append("PUBLIC_BASE_URL must be an https address in production")
         return problems
 
 

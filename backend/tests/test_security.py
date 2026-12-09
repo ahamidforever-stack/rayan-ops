@@ -20,6 +20,7 @@ PUBLIC = {
     ("GET", "/api/kiosk/staff"),  # tablet device token
     ("POST", "/api/kiosk/punch"),
     ("POST", "/api/auth/set-password"),  # parent portal invitation link
+    ("POST", "/api/webhooks/stripe"),  # Stripe signature; 404 unless the stripe provider is on
 }
 OPEN_PREFIXES: tuple[str, ...] = ()
 

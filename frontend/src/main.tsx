@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import FakeCheckout from "./FakeCheckout";
 import Kiosk from "./Kiosk";
 import "./style.css";
 
-createRoot(document.getElementById("root")!).render(window.location.pathname.startsWith("/kiosk") ? <Kiosk /> : <App />);
+const path = window.location.pathname;
+createRoot(document.getElementById("root")!).render(path.startsWith("/kiosk") ? <Kiosk /> : path.startsWith("/fake-checkout") ? <FakeCheckout /> : <App />);

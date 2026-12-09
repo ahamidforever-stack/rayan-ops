@@ -47,6 +47,27 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/auth/totp/confirm` | sign-in step two |  | TotpConfirm |
 | POST | `/api/auth/totp/setup` | sign-in step two |  |  |
 
+## billing
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/billing/autopay` | admin, director |  |  |
+| POST | `/api/billing/generate` | admin, director |  | GenerateIn |
+| GET | `/api/billing/invoices` | admin, director | status, child_id |  |
+| POST | `/api/billing/invoices` | admin, director |  | ManualIn |
+| GET | `/api/billing/invoices/{invoice_id}` | admin, director |  |  |
+| POST | `/api/billing/invoices/{invoice_id}/issue` | admin, director |  |  |
+| POST | `/api/billing/invoices/{invoice_id}/lines` | admin, director |  | LineIn |
+| DELETE | `/api/billing/invoices/{invoice_id}/lines/{line_id}` | admin, director |  |  |
+| POST | `/api/billing/invoices/{invoice_id}/payments` | admin, director |  | PayIn |
+| POST | `/api/billing/invoices/{invoice_id}/void` | admin, director |  | ReasonIn |
+| POST | `/api/billing/issue-all` | admin, director |  |  |
+| GET | `/api/billing/needs-review` | admin, director |  |  |
+| POST | `/api/billing/payments/{payment_id}/clear-review` | admin, director |  |  |
+| POST | `/api/billing/payments/{payment_id}/refund` | admin, director |  | RefundIn |
+| POST | `/api/billing/payments/{payment_id}/void` | admin, director |  | ReasonIn |
+| GET | `/api/billing/summary` | admin, director |  |  |
+
 ## calendar
 
 | Method | Path | Who | Query | Body |
@@ -271,6 +292,10 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
+| GET | `/api/parent/autopay` | parent_user |  |  |
+| POST | `/api/parent/autopay/off` | parent_user |  |  |
+| POST | `/api/parent/autopay/setup` | parent_user |  | AutoPayIn |
+| POST | `/api/parent/checkout/{session_id}/sync` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/attendance` | parent_user | days |  |
 | POST | `/api/parent/children/{child_id}/check-in` | parent_user |  |  |
 | POST | `/api/parent/children/{child_id}/check-out` | parent_user |  |  |
@@ -289,6 +314,10 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/parent/children/{child_id}/photos/{photo_id}` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/pickups` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/updates` | parent_user | days |  |
+| POST | `/api/parent/dev/fake-complete` | parent_user |  | FakeIn |
+| GET | `/api/parent/invoices` | parent_user |  |  |
+| GET | `/api/parent/invoices/{invoice_id}` | parent_user |  |  |
+| POST | `/api/parent/invoices/{invoice_id}/pay` | parent_user |  |  |
 | GET | `/api/parent/me` | parent_user |  |  |
 
 ## public
@@ -394,3 +423,9 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/timeclock/entries/{eid}/void` | director, office_assistant |  | app__routers__timeclock__VoidIn |
 | GET | `/api/timeclock/hours` | admin, director, office_assistant | start, end |  |
 | GET | `/api/timeclock/payroll.csv` | admin, director, office_assistant | start, end, format |  |
+
+## webhooks
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| POST | `/api/webhooks/stripe` | public (own secret, token or device code) |  |  |

@@ -16,3 +16,4 @@ pillow
 cryptography>=43
 ortools>=9.10
 reportlab>=4.0
+stripe==11.0.0

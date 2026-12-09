@@ -16,6 +16,8 @@ erDiagram
     users ||--o{ audit_entries : "user_id"
     children ||--o{ authorized_pickups : "child_id"
     users ||--o{ authorized_pickups : "created_by_id"
+    guardians ||--o{ autopay : "guardian_id"
+    invoices ||--o{ autopay_attempts : "invoice_id"
     users ||--o{ availability_exceptions : "user_id"
     users ||--o{ availability_windows : "user_id"
     children ||--o{ care_entries : "child_id"
@@ -57,6 +59,10 @@ erDiagram
     users ||--o{ incidents : "parent_notified_by_id"
     users ||--o{ incidents : "parent_ack_by_id"
     users ||--o{ incidents : "closed_by_id"
+    invoices ||--o{ invoice_lines : "invoice_id"
+    children ||--o{ invoices : "child_id"
+    guardians ||--o{ invoices : "guardian_id"
+    users ||--o{ invoices : "created_by_id"
     leads ||--o{ lead_notes : "lead_id"
     users ||--o{ lead_notes : "author_id"
     users ||--o{ lead_notes : "mentioned_user_id"
@@ -70,6 +76,11 @@ erDiagram
     leads ||--o{ paperwork_items : "lead_id"
     children ||--o{ parent_messages : "child_id"
     users ||--o{ parent_messages : "sender_user_id"
+    guardians ||--o{ payment_sessions : "guardian_id"
+    invoices ||--o{ payment_sessions : "invoice_id"
+    invoices ||--o{ payments : "invoice_id"
+    payments ||--o{ payments : "refunds_payment_id"
+    users ||--o{ payments : "recorded_by_id"
     children ||--o{ primary_caregivers : "child_id"
     users ||--o{ primary_caregivers : "user_id"
     users ||--o{ primary_caregivers : "created_by_id"
@@ -151,6 +162,40 @@ erDiagram
 | active | BOOLEAN | no | default True |
 | created_by_id | INTEGER | yes | FK users.id |
 | created_at | DATETIME | no |  |
+
+## autopay
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| guardian_id | INTEGER | no | FK guardians.id, unique |
+| customer_id | VARCHAR(80) | yes |  |
+| payment_method_id | VARCHAR(80) | yes |  |
+| brand | VARCHAR(30) | yes |  |
+| last4 | VARCHAR(4) | yes |  |
+| exp_month | INTEGER | yes |  |
+| exp_year | INTEGER | yes |  |
+| enabled | BOOLEAN | no | default False |
+| consented_at | DATETIME | yes |  |
+| consent_hash | VARCHAR(64) | yes |  |
+| consent_ip | VARCHAR(64) | yes |  |
+| disabled_at | DATETIME | yes |  |
+| created_at | DATETIME | no |  |
+
+## autopay_attempts
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| invoice_id | INTEGER | no | FK invoices.id, index |
+| attempt_on | DATE | no |  |
+| amount_cents | INTEGER | no |  |
+| status | VARCHAR(10) | no |  |
+| provider_ref | VARCHAR(100) | yes |  |
+| error | VARCHAR(200) | yes |  |
+| created_at | DATETIME | no |  |
+
+Unique together: invoice_id, attempt_on
 
 ## availability_exceptions
 
@@ -456,6 +501,34 @@ Unique together: child_id, day
 | void_reason | VARCHAR(250) | yes |  |
 | created_at | DATETIME | no |  |
 
+## invoice_lines
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| invoice_id | INTEGER | no | FK invoices.id, index |
+| description | VARCHAR(200) | no |  |
+| amount_cents | INTEGER | no |  |
+| payer | VARCHAR(6) | no | default 'family' |
+
+## invoices
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| number | VARCHAR(30) | yes |  |
+| child_id | INTEGER | no | FK children.id, index |
+| guardian_id | INTEGER | no | FK guardians.id, index |
+| period_start | DATE | yes |  |
+| period_end | DATE | yes |  |
+| due_date | DATE | no |  |
+| status | VARCHAR(8) | no | index, default 'draft' |
+| memo | VARCHAR(300) | yes |  |
+| created_by_id | INTEGER | yes | FK users.id |
+| created_at | DATETIME | no |  |
+| issued_at | DATETIME | yes |  |
+| void_reason | VARCHAR(250) | yes |  |
+
 ## kiosk_devices
 
 | Column | Type | Null | Notes |
@@ -609,6 +682,39 @@ Unique together: lead_id, item
 | body | VARCHAR(2000) | no |  |
 | created_at | DATETIME | no | index |
 | read_at | DATETIME | yes |  |
+
+## payment_sessions
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | VARCHAR(120) | no | primary key |
+| kind | VARCHAR(8) | no |  |
+| guardian_id | INTEGER | no | FK guardians.id, index |
+| invoice_id | INTEGER | yes | FK invoices.id |
+| amount_cents | INTEGER | yes |  |
+| created_at | DATETIME | no |  |
+| completed_at | DATETIME | yes |  |
+
+## payments
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| invoice_id | INTEGER | no | FK invoices.id, index |
+| kind | VARCHAR(7) | no | default 'payment' |
+| payer | VARCHAR(6) | no | default 'family' |
+| amount_cents | INTEGER | no |  |
+| method | VARCHAR(10) | no |  |
+| received_on | DATE | no |  |
+| reference | VARCHAR(100) | yes |  |
+| provider_ref | VARCHAR(100) | yes |  |
+| refunds_payment_id | INTEGER | yes | FK payments.id |
+| note | VARCHAR(250) | yes |  |
+| needs_review | BOOLEAN | no | default False |
+| voided | BOOLEAN | no | default False |
+| void_reason | VARCHAR(250) | yes |  |
+| recorded_by_id | INTEGER | yes | FK users.id |
+| created_at | DATETIME | no |  |
 
 ## primary_caregivers
 
@@ -911,3 +1017,11 @@ Unique together: template_id, version
 | position | INTEGER | no |  |
 | added_at | DATETIME | no |  |
 | offer_sent_at | DATETIME | yes |  |
+
+## webhook_events
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| event_id | VARCHAR(120) | no | primary key |
+| type | VARCHAR(80) | no |  |
+| received_at | DATETIME | no |  |

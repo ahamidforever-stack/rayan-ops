@@ -17,7 +17,10 @@ Every automatic email. All start unapproved; the director approves each language
 | `parent_contract_ready` | family | ar, en, es | An enrollment agreement for {{child_name}} is ready to sign | child_name, director_name, parent_name |  | app/services/contracts.py |
 | `parent_daily_update` | family | ar, en, es | {{child_name}}'s day is ready to read | child_name, director_name, parent_name |  | app/services/daily_care.py |
 | `parent_incident_notice` | family | ar, en, es | An incident report for {{child_name}} | child_name, director_name, parent_name |  | app/services/incidents.py |
+| `parent_invoice_ready` | family | ar, en, es | A new invoice for {{child_name}} is ready | child_name, director_name, parent_name |  | app/services/billing.py |
 | `parent_new_message` | family | ar, en, es | New message about {{child_name}} | child_name, director_name, parent_name |  | app/services/parent_messages.py |
+| `parent_payment_failed` | family | ar, en, es | Your payment for {{child_name}} did not go through | child_name, director_name, parent_name |  | app/services/payments.py |
+| `parent_payment_received` | family | ar, en, es | We received your payment for {{child_name}} | child_name, director_name, parent_name |  | app/services/billing.py, app/services/payments.py |
 | `rate_sheet_expiring` | staff | en | Rates '{{rate_sheet_name}}' end {{end_date}} | end_date, rate_sheet_name |  | app/services/followups.py |
 | `schedule_published` | staff | en | Your schedule for {{week_label}} | director_name, shift_list, staff_name, week_label |  | app/routers/scheduling.py |
 | `staffing_shortfall_urgent` | staff | en | Urgent: not enough teachers from {{start_date}} | director_name, items, start_date |  | app/services/forecast.py |

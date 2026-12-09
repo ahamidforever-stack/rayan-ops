@@ -94,3 +94,11 @@ Phase 9 add-on (photos, room-wide entries): `make migrate` also applies migratio
 
 ## Upgrading to Phase 10
 `make migrate` (migration 0015), then `make seed` for the sample wording and the "agreement ready" email template. Have an attorney review the wording, approve it as director, and set `center_legal_name` in Settings.
+
+## Upgrading to Phase 11
+1. Back up. `make migrate` (migration 0016), then `make seed` for three new email templates (invoice ready, payment received, payment failed). Approve them in Email review.
+2. Stay in practice mode (`PAYMENTS_PROVIDER=fake`) until you are ready to test with Stripe.
+3. **Stripe test mode:** create a Stripe account, copy the test secret key (`sk_test_...`), create a webhook endpoint at `https://YOUR-HOST/api/webhooks/stripe` for the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `payment_intent.succeeded` and `payment_intent.payment_failed`, copy its signing secret, and set `PAYMENTS_PROVIDER=stripe`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `PUBLIC_BASE_URL` (https). Restart the API and worker. Pay one invoice with Stripe's test card 4242 4242 4242 4242 and confirm it shows as paid.
+4. Turn on `payments_enabled` in Settings (it asks for director confirmation).
+5. **Auto-pay run:** the worker's "auto-pay" step runs on every tick and charges only after `autopay_charge_hour`. If a charge looks wrong, turn `payments_enabled` off; the step then does nothing.
+6. **Going live** is a separate decision: a live key is refused until `STRIPE_ALLOW_LIVE=true`. Do it only after the director's approval, an attorney's review of the auto-pay wording, and a fee review.

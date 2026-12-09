@@ -30,6 +30,10 @@ def local_date(db: Session, when: dt.datetime) -> dt.date:
     return when.astimezone(tz(db)).date()
 
 
+def local_hour(db: Session, when: dt.datetime) -> int:
+    return when.astimezone(tz(db)).hour
+
+
 def monday_of(day: dt.date) -> dt.date:
     return day - dt.timedelta(days=day.weekday())
 

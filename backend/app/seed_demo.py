@@ -126,6 +126,7 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
     seed_families_demo(db, as_of)
     seed_phase9_demo(db)
     seed_contracts_demo(db, as_of)
+    seed_billing_demo(db, as_of)
     # demo PINs (fake people only): everyone who clocks in uses 123456
     for prof in db.query(StaffProfile).filter(StaffProfile.clock_required.is_(True)):
         if not prof.pin_hash:
@@ -158,6 +159,23 @@ def seed_contracts_demo(db: Session, as_of: dt.date) -> None:
     except cs.ContractError:
         db.rollback()  # no tuition on file for this child: skip the sample
         return
+    db.commit()
+
+
+def seed_billing_demo(db: Session, as_of: dt.date) -> None:
+    """This week's weekly invoices, issued, with practice online payments switched on (demo only)."""
+    from .models import Invoice, Setting, utcnow
+    from .services import billing
+    from .services import timeclock as tc
+
+    director = db.query(User).filter_by(email="director@demo.example").first()
+    if director is None or db.query(Invoice).count():
+        return
+    db.merge(Setting(key="payments_enabled", value=True, scope="operations"))
+    now = utcnow()
+    billing.generate(db, director, now, tc.monday_of(as_of))
+    for inv in db.query(Invoice).filter(Invoice.status == "draft"):
+        billing.issue(db, inv, now)
     db.commit()
 
 

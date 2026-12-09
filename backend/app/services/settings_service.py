@@ -583,6 +583,42 @@ DEFAULTS.update(
             "Legal name printed in enrollment agreements.",
             True,
         ),
+        "payments_enabled": (
+            False,
+            "operations",
+            "Switch on online payments and auto-pay for families. Keep off until Stripe is set up and tested.",
+            True,
+        ),
+        "invoice_frequency": (
+            "weekly",
+            "operations",
+            "How often tuition invoices cover: weekly (Monday to Sunday) or monthly.",
+            True,
+        ),
+        "invoice_due_offset_days": (
+            0,
+            "operations",
+            "Days after the start of the period that an invoice is due (0 = due on the first day).",
+            True,
+        ),
+        "autopay_charge_hour": (
+            9,
+            "operations",
+            "Hour of day (center time, 0 to 23) when auto-pay charges are made.",
+            True,
+        ),
+        "autopay_notice_days": (
+            2,
+            "operations",
+            "Days between an invoice being issued and auto-pay charging it, so families get notice first.",
+            True,
+        ),
+        "autopay_max_attempts": (
+            3,
+            "operations",
+            "Times auto-pay will try one invoice (one try a day) before leaving it for the office.",
+            True,
+        ),
         "portal_invite_days": (
             7,
             "operations",

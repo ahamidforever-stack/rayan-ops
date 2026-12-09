@@ -209,6 +209,42 @@ FAMILY = {
             "ar": "عقد التسجيل الخاص بـ {{child_name}} جاهز في بوابة العائلة. يرجى تسجيل الدخول وقراءته وتوقيعه هناك. اتصلوا بنا إن كانت لديكم أسئلة قبل التوقيع.",
         },
     ),
+    "parent_invoice_ready": _t(
+        {
+            "en": "A new invoice for {{child_name}} is ready",
+            "es": "Hay una nueva factura para {{child_name}}",
+            "ar": "فاتورة جديدة لـ {{child_name}} جاهزة",
+        },
+        {
+            "en": "A new tuition invoice for {{child_name}} is ready in the family portal. Please sign in to see the amount and due date. If you use auto-pay, your saved payment method will be charged on the due date.",
+            "es": "Hay una nueva factura de matrícula para {{child_name}} en el portal familiar. Inicie sesión para ver el monto y la fecha de vencimiento. Si usa el pago automático, se cobrará su método de pago guardado en la fecha de vencimiento.",
+            "ar": "فاتورة رسوم جديدة لـ {{child_name}} جاهزة في بوابة العائلة. يرجى تسجيل الدخول لمعرفة المبلغ وتاريخ الاستحقاق. إذا كنتم تستخدمون الدفع التلقائي فسيتم خصم المبلغ من وسيلة الدفع المحفوظة في تاريخ الاستحقاق.",
+        },
+    ),
+    "parent_payment_received": _t(
+        {
+            "en": "We received your payment for {{child_name}}",
+            "es": "Recibimos su pago por {{child_name}}",
+            "ar": "استلمنا دفعتكم عن {{child_name}}",
+        },
+        {
+            "en": "Thank you. We received your payment for {{child_name}}. You can see the receipt in the family portal.",
+            "es": "Gracias. Recibimos su pago por {{child_name}}. Puede ver el recibo en el portal familiar.",
+            "ar": "شكرًا لكم. استلمنا دفعتكم عن {{child_name}}. يمكنكم رؤية الإيصال في بوابة العائلة.",
+        },
+    ),
+    "parent_payment_failed": _t(
+        {
+            "en": "Your payment for {{child_name}} did not go through",
+            "es": "Su pago por {{child_name}} no se procesó",
+            "ar": "لم تتم دفعتكم عن {{child_name}}",
+        },
+        {
+            "en": "We could not collect the payment for {{child_name}}. Please sign in to the family portal to pay or to update your payment method, or call the front desk.",
+            "es": "No pudimos cobrar el pago de {{child_name}}. Inicie sesión en el portal familiar para pagar o actualizar su método de pago, o llame a la recepción.",
+            "ar": "لم نتمكن من تحصيل الدفعة الخاصة بـ {{child_name}}. يرجى تسجيل الدخول إلى بوابة العائلة للدفع أو لتحديث وسيلة الدفع، أو الاتصال بمكتب الاستقبال.",
+        },
+    ),
 }
 
 STAFF = {

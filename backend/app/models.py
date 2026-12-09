@@ -1054,3 +1054,123 @@ class ContractSigner(Base):
     user_agent: Mapped[str | None] = mapped_column(String(300), nullable=True)
     decline_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
     contract: Mapped[Contract] = relationship(back_populates="signers")
+
+
+class Invoice(Base):
+    """A tuition or fee invoice for one child, billed to one parent. Never deleted, only voided."""
+
+    __tablename__ = "invoices"
+    __table_args__ = (UniqueConstraint("number", name="uq_invoice_number"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    number: Mapped[str | None] = mapped_column(String(30), nullable=True)  # assigned when issued
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    guardian_id: Mapped[int] = mapped_column(ForeignKey("guardians.id"), index=True)
+    period_start: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    period_end: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    due_date: Mapped[dt.date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(
+        String(8), default="draft", index=True
+    )  # draft | open | void
+    memo: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    issued_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    void_reason: Mapped[str | None] = mapped_column(String(250), nullable=True)
+    lines: Mapped[list[InvoiceLine]] = relationship(
+        back_populates="invoice", cascade="all, delete-orphan", order_by="InvoiceLine.id"
+    )
+    payments: Mapped[list[Payment]] = relationship(back_populates="invoice", order_by="Payment.id")
+
+
+class InvoiceLine(Base):
+    __tablename__ = "invoice_lines"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("invoices.id"), index=True)
+    description: Mapped[str] = mapped_column(String(200))
+    amount_cents: Mapped[int] = mapped_column(Integer)  # negative for credits
+    payer: Mapped[str] = mapped_column(String(6), default="family")  # family | state
+    invoice: Mapped[Invoice] = relationship(back_populates="lines")
+
+
+class Payment(Base):
+    """Money received (or given back) against an invoice. Voided, never deleted."""
+
+    __tablename__ = "payments"
+    __table_args__ = (UniqueConstraint("provider_ref", name="uq_payment_provider_ref"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("invoices.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(7), default="payment")  # payment | refund
+    payer: Mapped[str] = mapped_column(String(6), default="family")  # family | state
+    amount_cents: Mapped[int] = mapped_column(Integer)  # refunds are negative
+    method: Mapped[str] = mapped_column(String(10))  # card | bank | cash | check | other | state
+    received_on: Mapped[dt.date] = mapped_column(Date)
+    reference: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    provider_ref: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    refunds_payment_id: Mapped[int | None] = mapped_column(ForeignKey("payments.id"), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(250), nullable=True)
+    needs_review: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    voided: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    void_reason: Mapped[str | None] = mapped_column(String(250), nullable=True)
+    recorded_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    invoice: Mapped[Invoice] = relationship(back_populates="payments")
+
+
+class AutoPay(Base):
+    """A parent's saved payment method and their permission to charge it on due dates."""
+
+    __tablename__ = "autopay"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    guardian_id: Mapped[int] = mapped_column(ForeignKey("guardians.id"), unique=True)
+    customer_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    payment_method_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    brand: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    last4: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    exp_month: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    exp_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    consented_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    consent_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    consent_ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    disabled_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class AutoPayAttempt(Base):
+    __tablename__ = "autopay_attempts"
+    __table_args__ = (UniqueConstraint("invoice_id", "attempt_on", name="uq_autopay_inv_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = mapped_column(ForeignKey("invoices.id"), index=True)
+    attempt_on: Mapped[dt.date] = mapped_column(Date)
+    amount_cents: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10))  # processing | succeeded | failed
+    provider_ref: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    error: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class PaymentSession(Base):
+    """A hosted checkout we started. The webhook trusts this record, never the metadata."""
+
+    __tablename__ = "payment_sessions"
+
+    id: Mapped[str] = mapped_column(String(120), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8))  # payment | setup
+    guardian_id: Mapped[int] = mapped_column(ForeignKey("guardians.id"), index=True)
+    invoice_id: Mapped[int | None] = mapped_column(ForeignKey("invoices.id"), nullable=True)
+    amount_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    completed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class WebhookEvent(Base):
+    __tablename__ = "webhook_events"
+
+    event_id: Mapped[str] = mapped_column(String(120), primary_key=True)
+    type: Mapped[str] = mapped_column(String(80))
+    received_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)

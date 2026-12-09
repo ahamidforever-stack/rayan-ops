@@ -54,3 +54,12 @@ Scope: the whole app as of Phase 5. Method: read the code paths that handle sign
 
 ## Phase 10: e-sign
 - Text frozen and SHA-256 fingerprinted when sent; signing re-checks it. Signing needs the password again with throttling. Only named signers can see or sign. Center signing limited to director and admin. Audit entries carry ids and actions only. PDFs are served with no-store caching. Tests cover tampering, expiry, wrong family, non-signers and role limits.
+
+## Phase 11: payments
+- Card and bank details never touch this system (Stripe-hosted pages). We store Stripe ids, brand, last four, expiry.
+- Webhook: public but signature-verified; 404 unless Stripe is on; events recorded once by id; unknown checkout sessions ignored (we never trust metadata); payment recorded once per Stripe payment id (unique).
+- Auto-pay: consent text hashed and stored with time and network address; idempotency key per invoice and day plus a unique (invoice, day) row as a lock; retry limit; parent can turn off any time.
+- Live Stripe keys refused unless `STRIPE_ALLOW_LIVE`; production checks fail on a missing key or webhook secret, a non-https return address, or a live key without the flag; the fake provider is refused whenever it is used in production.
+- The practice payment endpoint exists only for the fake provider outside production and only for the signed-in parent's own sessions.
+- Money screens are director and admin only (route sweep tests). Parents see only their own invoices; another family's invoice answers "not found".
+- Audit entries carry ids, actions and counts, never card data, amounts of other families, or Stripe ids (tests check).

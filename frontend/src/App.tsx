@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, Room, Template, User } from "./api";
 import Attendance from "./Attendance";
 import Children from "./Children";
+import Billing from "./Billing";
 import Contracts from "./Contracts";
 import DailyCare from "./DailyCare";
 import Incidents from "./Incidents";
@@ -94,7 +95,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "settings" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me" | "myday" | "roomtasks" | "finance" | "attendance" | "families" | "health" | "contracts" | "care" | "incidents" | "meals" | "safety">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
+  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "settings" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me" | "myday" | "roomtasks" | "finance" | "attendance" | "families" | "health" | "contracts" | "billing" | "care" | "incidents" | "meals" | "safety">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
   const floor = ["teacher", "substitute"].includes(user.role); // may run the check-in board
   const money = ["admin", "director"].includes(user.role); // revenue, payroll and costs: director and admin only
@@ -128,7 +129,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
       )}
       {manager && (
         <nav>
-          <button onClick={() => setTab("dashboard")}>Dashboard</button> <button onClick={() => setTab("attendance")}>Check-in</button> <button onClick={() => setTab("care")}>Daily care</button> <button onClick={() => setTab("incidents")}>Incidents</button> <button onClick={() => setTab("meals")}>Meals</button> <button onClick={() => setTab("safety")}>Safety checks</button> <button onClick={() => setTab("operations")}>Operations</button> <button onClick={() => setTab("roomtasks")}>Room tasks</button> {money && <button onClick={() => setTab("finance")}>Finance</button>} <button onClick={() => setTab("forecast")}>Forecast</button>{" "}
+          <button onClick={() => setTab("dashboard")}>Dashboard</button> <button onClick={() => setTab("attendance")}>Check-in</button> <button onClick={() => setTab("care")}>Daily care</button> <button onClick={() => setTab("incidents")}>Incidents</button> <button onClick={() => setTab("meals")}>Meals</button> <button onClick={() => setTab("safety")}>Safety checks</button> <button onClick={() => setTab("operations")}>Operations</button> <button onClick={() => setTab("roomtasks")}>Room tasks</button> {money && <button onClick={() => setTab("finance")}>Finance</button>} {money && <button onClick={() => setTab("billing")}>Billing</button>} <button onClick={() => setTab("forecast")}>Forecast</button>{" "}
           <button onClick={() => setTab("leads")}>Leads</button>{" "}
           <button onClick={() => setTab("tasks")}>Tasks</button>{" "}
           <button onClick={() => setTab("waitlist")}>Waitlist</button>{" "}
@@ -160,6 +161,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           {tab === "reports" && <ReportsHub />}
           {tab === "dashboard" && <HomeDashboard goto={setTab} showMoney={money} />}
           {tab === "finance" && money && <Finance />}
+          {tab === "billing" && money && <Billing />}
           {tab === "attendance" && (manager || floor) && <Attendance user={user} />}
           {tab === "care" && (manager || floor) && <DailyCare user={user} />}
           {tab === "incidents" && (manager || floor) && <Incidents user={user} />}

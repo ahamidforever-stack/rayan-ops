@@ -6,6 +6,7 @@ from .routers import (
     admin,
     attendance,
     auth,
+    billing,
     calendar,
     care,
     children,
@@ -84,6 +85,8 @@ app.include_router(parent.router, dependencies=[Depends(csrf_protect)])
 app.include_router(incidents.router, dependencies=[Depends(csrf_protect)])
 app.include_router(care.router, dependencies=[Depends(csrf_protect)])
 app.include_router(contracts.router, dependencies=[Depends(csrf_protect)])
+app.include_router(billing.router, dependencies=[Depends(csrf_protect)])
+app.include_router(billing.public)  # Stripe signs its own requests
 app.include_router(safety.router, dependencies=[Depends(csrf_protect)])
 app.include_router(sms.router, dependencies=[Depends(csrf_protect)])
 app.include_router(sms.public)  # provider replies use their own secret

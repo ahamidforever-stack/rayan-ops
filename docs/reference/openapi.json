@@ -121,6 +121,19 @@
     "title": "AssignIn",
     "type": "object"
    },
+   "AutoPayIn": {
+    "properties": {
+     "agree": {
+      "title": "Agree",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "agree"
+    ],
+    "title": "AutoPayIn",
+    "type": "object"
+   },
    "BillingIn": {
     "properties": {
      "child_id": {
@@ -796,6 +809,39 @@
     "title": "ExpenseIn",
     "type": "object"
    },
+   "FakeIn": {
+    "properties": {
+     "paid": {
+      "default": true,
+      "title": "Paid",
+      "type": "boolean"
+     },
+     "session_id": {
+      "maxLength": 120,
+      "title": "Session Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "session_id"
+    ],
+    "title": "FakeIn",
+    "type": "object"
+   },
+   "GenerateIn": {
+    "properties": {
+     "period_start": {
+      "format": "date",
+      "title": "Period Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "period_start"
+    ],
+    "title": "GenerateIn",
+    "type": "object"
+   },
    "GuardianIn": {
     "properties": {
      "email": {
@@ -1449,6 +1495,31 @@
     "title": "LeadPatch",
     "type": "object"
    },
+   "LineIn": {
+    "properties": {
+     "amount_cents": {
+      "title": "Amount Cents",
+      "type": "integer"
+     },
+     "description": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+     },
+     "payer": {
+      "default": "family",
+      "title": "Payer",
+      "type": "string"
+     }
+    },
+    "required": [
+     "description",
+     "amount_cents"
+    ],
+    "title": "LineIn",
+    "type": "object"
+   },
    "LinkIn": {
     "properties": {
      "can_pickup": {
@@ -1505,6 +1576,62 @@
      "password"
     ],
     "title": "LoginIn",
+    "type": "object"
+   },
+   "ManualIn": {
+    "properties": {
+     "child_id": {
+      "title": "Child Id",
+      "type": "integer"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "guardian_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Guardian Id"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/LineIn"
+      },
+      "title": "Lines",
+      "type": "array"
+     },
+     "memo": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Memo"
+     }
+    },
+    "required": [
+     "child_id",
+     "lines"
+    ],
+    "title": "ManualIn",
     "type": "object"
    },
    "MealIn": {
@@ -1760,6 +1887,60 @@
     "title": "PatternIn",
     "type": "object"
    },
+   "PayIn": {
+    "properties": {
+     "amount_cents": {
+      "title": "Amount Cents",
+      "type": "integer"
+     },
+     "method": {
+      "title": "Method",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 250,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "received_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Received On"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "maxLength": 100,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     }
+    },
+    "required": [
+     "amount_cents",
+     "method"
+    ],
+    "title": "PayIn",
+    "type": "object"
+   },
    "PickupIn": {
     "properties": {
      "name": {
@@ -1940,6 +2121,21 @@
     "title": "RateSheetIn",
     "type": "object"
    },
+   "ReasonIn": {
+    "properties": {
+     "reason": {
+      "maxLength": 250,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "ReasonIn",
+    "type": "object"
+   },
    "ReassignIn": {
     "properties": {
      "user_id": {
@@ -2028,6 +2224,31 @@
      "completed_on"
     ],
     "title": "RecordIn",
+    "type": "object"
+   },
+   "RefundIn": {
+    "properties": {
+     "amount_cents": {
+      "title": "Amount Cents",
+      "type": "integer"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 250,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "amount_cents"
+    ],
+    "title": "RefundIn",
     "type": "object"
    },
    "RepliedIn": {
@@ -4315,6 +4536,713 @@
     "summary": "Delete Exception",
     "tags": [
      "staff"
+    ]
+   }
+  },
+  "/api/billing/autopay": {
+   "get": {
+    "operationId": "autopay_list_api_billing_autopay_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Autopay List Api Billing Autopay Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Autopay List",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/generate": {
+   "post": {
+    "operationId": "generate_api_billing_generate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GenerateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Generate Api Billing Generate Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Generate",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/invoices": {
+   "get": {
+    "operationId": "invoices_api_billing_invoices_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "child_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Child Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Invoices Api Billing Invoices Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Invoices",
+    "tags": [
+     "billing"
+    ]
+   },
+   "post": {
+    "operationId": "create_manual_api_billing_invoices_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ManualIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Create Manual Api Billing Invoices Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Manual",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/invoices/{invoice_id}": {
+   "get": {
+    "operationId": "invoice_api_billing_invoices__invoice_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "title": "Invoice Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Invoice Api Billing Invoices  Invoice Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Invoice",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/invoices/{invoice_id}/issue": {
+   "post": {
+    "operationId": "issue_api_billing_invoices__invoice_id__issue_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "title": "Invoice Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Issue Api Billing Invoices  Invoice Id  Issue Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Issue",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/invoices/{invoice_id}/lines": {
+   "post": {
+    "operationId": "add_line_api_billing_invoices__invoice_id__lines_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "title": "Invoice Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LineIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Line Api Billing Invoices  Invoice Id  Lines Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Line",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/invoices/{invoice_id}/lines/{line_id}": {
+   "delete": {
+    "operationId": "remove_line_api_billing_invoices__invoice_id__lines__line_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "title": "Invoice Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "line_id",
+      "required": true,
+      "schema": {
+       "title": "Line Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Remove Line Api Billing Invoices  Invoice Id  Lines  Line Id  Delete",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove Line",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/invoices/{invoice_id}/payments": {
+   "post": {
+    "operationId": "record_api_billing_invoices__invoice_id__payments_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "title": "Invoice Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PayIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Record Api Billing Invoices  Invoice Id  Payments Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Record",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/invoices/{invoice_id}/void": {
+   "post": {
+    "operationId": "void_api_billing_invoices__invoice_id__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "title": "Invoice Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Void Api Billing Invoices  Invoice Id  Void Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/issue-all": {
+   "post": {
+    "operationId": "issue_all_api_billing_issue_all_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Issue All Api Billing Issue All Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Issue All",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/needs-review": {
+   "get": {
+    "operationId": "needs_review_api_billing_needs_review_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Needs Review Api Billing Needs Review Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Needs Review",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/payments/{payment_id}/clear-review": {
+   "post": {
+    "operationId": "clear_review_api_billing_payments__payment_id__clear_review_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "payment_id",
+      "required": true,
+      "schema": {
+       "title": "Payment Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Clear Review Api Billing Payments  Payment Id  Clear Review Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Clear Review",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/payments/{payment_id}/refund": {
+   "post": {
+    "operationId": "refund_api_billing_payments__payment_id__refund_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "payment_id",
+      "required": true,
+      "schema": {
+       "title": "Payment Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefundIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Refund Api Billing Payments  Payment Id  Refund Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Refund",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/payments/{payment_id}/void": {
+   "post": {
+    "operationId": "void_payment_api_billing_payments__payment_id__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "payment_id",
+      "required": true,
+      "schema": {
+       "title": "Payment Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Void Payment Api Billing Payments  Payment Id  Void Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Payment",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/summary": {
+   "get": {
+    "operationId": "summary_api_billing_summary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Summary Api Billing Summary Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Summary",
+    "tags": [
+     "billing"
     ]
    }
   },
@@ -9250,6 +10178,139 @@
     ]
    }
   },
+  "/api/parent/autopay": {
+   "get": {
+    "operationId": "my_autopay_api_parent_autopay_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response My Autopay Api Parent Autopay Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "My Autopay",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/autopay/off": {
+   "post": {
+    "operationId": "autopay_off_api_parent_autopay_off_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Autopay Off Api Parent Autopay Off Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Autopay Off",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/autopay/setup": {
+   "post": {
+    "operationId": "autopay_setup_api_parent_autopay_setup_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AutoPayIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Autopay Setup Api Parent Autopay Setup Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Autopay Setup",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/checkout/{session_id}/sync": {
+   "post": {
+    "operationId": "sync_checkout_api_parent_checkout__session_id__sync_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Sync Checkout Api Parent Checkout  Session Id  Sync Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sync Checkout",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
   "/api/parent/children/{child_id}/attendance": {
    "get": {
     "operationId": "history_api_parent_children__child_id__attendance_get",
@@ -10169,6 +11230,164 @@
      }
     },
     "summary": "Updates",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/dev/fake-complete": {
+   "post": {
+    "description": "Stands in for the hosted payment page. Exists only for the fake provider outside production.",
+    "operationId": "fake_complete_api_parent_dev_fake_complete_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FakeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Fake Complete Api Parent Dev Fake Complete Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Fake Complete",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/invoices": {
+   "get": {
+    "operationId": "my_invoices_api_parent_invoices_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response My Invoices Api Parent Invoices Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "My Invoices",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/invoices/{invoice_id}": {
+   "get": {
+    "operationId": "my_invoice_api_parent_invoices__invoice_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "title": "Invoice Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response My Invoice Api Parent Invoices  Invoice Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "My Invoice",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/invoices/{invoice_id}/pay": {
+   "post": {
+    "operationId": "pay_invoice_api_parent_invoices__invoice_id__pay_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "invoice_id",
+      "required": true,
+      "schema": {
+       "title": "Invoice Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Pay Invoice Api Parent Invoices  Invoice Id  Pay Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pay Invoice",
     "tags": [
      "parent"
     ]
@@ -14474,6 +15693,29 @@
     "summary": "Inbound",
     "tags": [
      "sms"
+    ]
+   }
+  },
+  "/api/webhooks/stripe": {
+   "post": {
+    "operationId": "stripe_webhook_api_webhooks_stripe_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Stripe Webhook Api Webhooks Stripe Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Stripe Webhook",
+    "tags": [
+     "webhooks"
     ]
    }
   },

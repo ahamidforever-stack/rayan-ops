@@ -164,6 +164,102 @@ function Messages({ childId, name, onRead }: { childId: number; name: string; on
   );
 }
 
+type Inv = { id: number; number: string; child: string; status: string; period_start: string | null; period_end: string | null; due_date: string; family_total: number; family_paid: number; family_balance: number; lines?: { description: string; amount_cents: number; payer: string }[]; payments?: { amount_cents: number; kind: string; method: string; received_on: string }[] };
+type Auto = { available: boolean; enabled: boolean; brand: string | null; last4: string | null; exp_month: number | null; exp_year: number | null; consent_text: string };
+const usd = (c: number) => `${c < 0 ? "-" : ""}$${(Math.abs(c) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const dueDay = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+const INV_SAY: Record<string, string> = { open: "Due", partial: "Partly paid", overdue: "Past due", paid: "Paid" };
+
+function Invoices({ onNote }: { onNote: (m: string) => void }) {
+  const [rows, setRows] = useState<Inv[] | null>(null);
+  const [auto, setAuto] = useState<Auto | null>(null);
+  const [open, setOpen] = useState<Inv | null>(null);
+  const [agree, setAgree] = useState(false);
+  const [showSetup, setShowSetup] = useState(false);
+  const [error, setError] = useState("");
+  const load = () => {
+    api<Inv[]>("/api/parent/invoices").then(setRows).catch((e) => setError((e as Error).message));
+    api<Auto>("/api/parent/autopay").then(setAuto).catch(() => undefined);
+  };
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const sid = q.get("session_id"); const result = q.get("pay");
+    if (result) window.history.replaceState({}, "", "/");
+    if (result === "done" && sid) {
+      api<{ result: string }>(`/api/parent/checkout/${encodeURIComponent(sid)}/sync`, "POST")
+        .then((r) => onNote(r.result === "not finished" ? "Your payment is still being confirmed. It will show here shortly." : "Thank you. Your payment was received."))
+        .catch((e) => setError((e as Error).message)).finally(load);
+    } else {
+      if (result === "cancelled") onNote("No payment was made.");
+      load();
+    }
+  }, []);
+  async function go(path: string, body?: unknown) {
+    setError("");
+    try { const r = await api<{ url: string }>(path, "POST", body); window.location.href = r.url; } catch (e) { setError((e as Error).message); }
+  }
+  async function show(id: number) { setOpen(await api<Inv>(`/api/parent/invoices/${id}`)); }
+  async function off() {
+    setError("");
+    try { setAuto(await api<Auto>("/api/parent/autopay/off", "POST")); onNote("Auto-pay is off. Nothing more will be charged automatically."); } catch (e) { setError((e as Error).message); }
+  }
+  if (!rows) return <p>Loading...</p>;
+  return (
+    <section aria-label="Invoices and payments">
+      <h2>Invoices and payments</h2>
+      <p className="error" role="alert">{error}</p>
+      {rows.length === 0 && <p>You have no invoices right now.</p>}
+      {rows.length > 0 && (
+        <table aria-label="Your invoices">
+          <thead><tr><th>Invoice</th><th>Child</th><th>Status</th><th>Due</th><th>You owe</th><th></th></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={r.id}>
+              <td>{r.number}</td><td>{r.child}</td><td>{INV_SAY[r.status] ?? r.status}</td><td>{dueDay(r.due_date)}</td><td>{usd(r.family_balance)}</td>
+              <td>
+                <button onClick={() => show(r.id)} aria-label={`Details for invoice ${r.number}`}>Details</button>{" "}
+                {r.family_balance > 0 && auto?.available && <button onClick={() => go(`/api/parent/invoices/${r.id}/pay`)} aria-label={`Pay ${usd(r.family_balance)} for invoice ${r.number}`}>Pay {usd(r.family_balance)}</button>}
+              </td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+      {rows.length > 0 && !auto?.available && <p><small>To pay, please see the front desk. Online payment is not turned on yet.</small></p>}
+      {open && (
+        <div aria-label={`Invoice ${open.number}`}>
+          <h3>Invoice {open.number}</h3>
+          <ul>{open.lines?.filter((l) => l.payer === "family").map((l, i) => <li key={i}>{l.description}: {usd(l.amount_cents)}</li>)}</ul>
+          {open.lines?.some((l) => l.payer === "state") && <p><small>The state's Child Care Assistance covers its part separately. You are only asked to pay the amounts above.</small></p>}
+          {open.payments && open.payments.length > 0 && <ul>{open.payments.map((p, i) => <li key={i}>{p.kind === "refund" ? "Refund" : "Payment"} {usd(p.amount_cents)} on {dueDay(p.received_on)}</li>)}</ul>}
+          <button onClick={() => setOpen(null)}>Close details</button>
+        </div>
+      )}
+      {auto?.available && (
+        <div aria-label="Auto-pay">
+          <h3>Auto-pay</h3>
+          {auto.enabled ? (
+            <>
+              <p>Auto-pay is on, using {auto.brand} ending in {auto.last4}. Each invoice is charged on its due date.</p>
+              <button onClick={off}>Turn off auto-pay</button>
+            </>
+          ) : (
+            <>
+              <p>Auto-pay is off.</p>
+              {!showSetup && <button onClick={() => setShowSetup(true)}>Set up auto-pay</button>}
+              {showSetup && (
+                <>
+                  <p>{auto.consent_text}</p>
+                  <p><label><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> I agree to auto-pay as described above</label></p>
+                  <button onClick={() => go("/api/parent/autopay/setup", { agree })}>Continue to the secure payment page</button>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Portal({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState(""); const [note, setNote] = useState("");
@@ -186,6 +282,7 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
       <main className="portal">
         <h1>Welcome{me ? `, ${me.guardian.name}` : ""}</h1>
         <p className="ok" role="status">{note}</p><p className="error" role="alert">{error}</p>
+        {me && <Invoices onNote={setNote} />}
         {me && me.children.length === 0 && <p>No children are linked to your account yet. Please ask the front desk.</p>}
         {me?.children.map((c) => (
           <section key={c.id} aria-label={c.name}>

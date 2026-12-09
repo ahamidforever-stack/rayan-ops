@@ -7,6 +7,9 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | Key | Default | Scope | Confirm | What it does |
 |---|---|---|---|---|
 | `alert_scenario` | `"expected"` | operations | yes | Scenario that triggers the urgent shortfall email: confirmed, expected or optimistic |
+| `autopay_charge_hour` | `9` | operations | yes | Hour of day (center time, 0 to 23) when auto-pay charges are made. |
+| `autopay_max_attempts` | `3` | operations | yes | Times auto-pay will try one invoice (one try a day) before leaving it for the office. |
+| `autopay_notice_days` | `2` | operations | yes | Days between an invoice being issued and auto-pay charging it, so families get notice first. |
 | `backup_keep_days` | `30` | system | yes | Days every daily backup is kept |
 | `backup_keep_months` | `12` | system | yes | Months the first backup of each month is kept |
 | `block_minutes` | `30` | operations |  | Length of a ratio-check block |
@@ -46,6 +49,8 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `google_calendar_id` | `""` | system |  | Id of the separate Rayan Ops Google calendar |
 | `hiring_lead_days` | `21` | operations | yes | Days to recruit and onboard a teacher; a shortfall starting sooner is urgent |
 | `incident_notify_minutes` | `60` | operations | yes | Minutes after an incident within which the parent should be told. Later is flagged. |
+| `invoice_due_offset_days` | `0` | operations | yes | Days after the start of the period that an invoice is due (0 = due on the first day). |
+| `invoice_frequency` | `"weekly"` | operations | yes | How often tuition invoices cover: weekly (Monday to Sunday) or monthly. |
 | `kiosk_allowed_ips` | `[]` | system |  | If set, the clock-in screen only works from these IP addresses (the center's wifi) |
 | `late_grace_minutes` | `5` | operations |  | Minutes after the shift start before someone counts as late |
 | `lead_teacher_coverage` | `"daily"` | operations | yes | daily = a lead teacher in each room at some point each day; all_blocks = in every block with children |
@@ -64,6 +69,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `parent_checkin_enabled` | `true` | operations | yes | Parents may check their own child in and out from the portal. |
 | `parent_message_max_per_day` | `20` | operations |  | Most messages one parent may send in a day (stops runaway use). |
 | `part_time_target_hours` | `20` | operations |  | Target weekly hours for part-time staff |
+| `payments_enabled` | `false` | operations | yes | Switch on online payments and auto-pay for families. Keep off until Stripe is set up and tested. |
 | `payroll_employer_cost_pct` | `7.65` | operations | yes | Employer payroll costs added on top of wages in finance reports, in percent (7.65 = Social Security and Medicare only; ask your accountant about unemployment tax and workers' compensation) |
 | `payroll_period_anchor` | `"2026-11-30"` | operations | yes | A Monday that starts a pay period (periods repeat every 14 days; Nov 30 2026 = the Monday after the 27 Nov payday) |
 | `payroll_period_days` | `14` | operations | yes | Length of a pay period in days (14 = bi-weekly) |

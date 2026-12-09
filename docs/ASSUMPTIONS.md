@@ -215,3 +215,14 @@ Starting guesses to confirm:
 - **Spanish and Arabic wording** can be written and signed on screen; the PDF copy supports Latin letters only for now.
 - **Parents without a portal login** cannot be chosen as signers; create their login in Families first.
 - **Email wording** for "agreement ready" starts unapproved like the others.
+
+## Phase 11: billing and payments
+- **Test mode only.** Real Stripe test keys are needed to try the real hosted pages. Nothing here has contacted Stripe from the build environment, so the Stripe code is tested against a practice provider and signed sample events only. A real test-mode run is the first thing to do after approval.
+- **Billing is for director and admin**, not the office assistant, matching Finance.
+- **Weekly invoices by default**, Monday to Sunday, due on the first day. Part weeks are prorated by scheduled days from the child's enrollment dates. Change `invoice_frequency` for monthly.
+- **Billed to the primary parent** (the first linked parent marked primary). Other parents see nothing unless they are the one billed.
+- **State portion** is tracked as expected from the state and recorded by the office when the state pays. Parents are never asked for it.
+- **Auto-pay** charges the full family balance on the due date (after notice days) at the set hour, one try a day, up to three tries, then leaves it for the office.
+- **Bank (ACH) payments** can be slow; a bank charge stays "processing" until Stripe confirms. Return and dispute handling is manual in Stripe's dashboard for now.
+- **Card fees** are paid by the center (not passed on). Late fees and payment plans are not built.
+- **The permission wording** for auto-pay is a plain-language draft; have an attorney review it with the enrollment agreement.

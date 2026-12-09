@@ -292,3 +292,6 @@ Walk-through in `docs/DEMO_PHASE_9.md`. Watch for the red notice on Incidents wh
 
 ## Agreements and e-sign (Phase 10)
 Walk-through in `docs/DEMO_PHASE_10.md`. You approve the wording, the office drafts and sends, parents sign in the portal, and you sign last for the center.
+
+## Invoices, payments and auto-pay (Phase 11)
+Walk-through in `docs/DEMO_PHASE_11.md`. Billing is yours and the admin's only. Make draft invoices for a week, read what was skipped and why, issue them, then record checks and state payments as they arrive. Families can pay in the portal and can set up auto-pay. Watch "Payments to check" for money that arrived after an invoice was closed.

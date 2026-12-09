@@ -73,6 +73,17 @@ def tick(provider, last_forecast: float) -> float:
     _step("follow-ups", run(followups.run_followups))
     _step("training alerts", run(training.run_training_alerts))
     _step("classroom tasks", run(lambda db: classroom.run_classroom(db, utcnow())))
+
+    def autopay(db):
+        from .config import get_config
+        from .services import payments
+        from .services.payment_providers import get_payment_provider
+
+        if not get_setting(db, "payments_enabled"):
+            return  # nothing to do, and no provider needed, while online payments are off
+        payments.run_autopay(db, get_payment_provider(get_config()), utcnow())
+
+    _step("auto-pay", run(autopay))
     with SessionLocal() as db:
         minutes = float(get_setting(db, "forecast_alert_minutes"))
     if time.monotonic() - last_forecast >= minutes * 60:

@@ -7,6 +7,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
+from ..config import get_config
 from ..db import get_db
 from ..deps import parent_user
 from ..models import (
@@ -19,16 +20,20 @@ from ..models import (
     DailyReport,
     Guardian,
     Incident,
+    Invoice,
+    PaymentSession,
     User,
     utcnow,
 )
 from ..services import attendance as att
-from ..services import audit, daily_care, families
+from ..services import audit, billing, daily_care, families, payments
 from ..services import contracts as cs
 from ..services import health as hs
 from ..services import incidents as inc_svc
 from ..services import parent_messages as pm
 from ..services import timeclock as tc
+from ..services.billing import BillingError
+from ..services.payment_providers import FakeProvider, PaymentProviderError, get_payment_provider
 from ..services.settings_service import get_setting
 
 router = APIRouter(prefix="/api/parent", tags=["parent"])
@@ -392,3 +397,105 @@ def contract_pdf(child_id: int, contract_id: int, db: Session = Depends(get_db),
     audit.log(db, user, "download", "contract", k.id)
     db.commit()
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="agreement-{k.id}.pdf"', "Cache-Control": "private, no-store"})  # fmt: skip
+
+
+# ---------------------------------------------------------------- invoices and auto-pay
+class AutoPayIn(BaseModel):
+    agree: bool
+
+
+class FakeIn(BaseModel):
+    session_id: str = Field(max_length=120)
+    paid: bool = True
+
+
+def _billing(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except BillingError as e:
+        raise HTTPException(409, str(e)) from e
+    except PaymentProviderError as e:
+        raise HTTPException(503, str(e)) from e
+
+
+def _my_invoice(db: Session, g: Guardian, invoice_id: int) -> Invoice:
+    inv = db.get(Invoice, invoice_id)
+    if inv is None or inv.guardian_id != g.id or inv.status != "open":
+        raise HTTPException(404, "invoice not found")
+    return inv
+
+
+@router.get("/invoices")
+def my_invoices(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> list[dict]:
+    g = _guardian(db, user)
+    today = tc.local_date(db, utcnow())
+    rows = db.query(Invoice).filter(Invoice.guardian_id == g.id, Invoice.status == "open").order_by(Invoice.id.desc()).all()  # fmt: skip
+    return [billing.parent_row(db, i, today) for i in rows]
+
+
+@router.get("/invoices/{invoice_id}")
+def my_invoice(invoice_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    g = _guardian(db, user)
+    return billing.parent_row(db, _my_invoice(db, g, invoice_id), tc.local_date(db, utcnow()), detail=True)  # fmt: skip
+
+
+@router.post("/invoices/{invoice_id}/pay")
+def pay_invoice(invoice_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    g = _guardian(db, user)
+    inv = _my_invoice(db, g, invoice_id)
+    provider = _billing(get_payment_provider, get_config())
+    url = _billing(payments.start_checkout, db, provider, get_config(), g, inv)
+    audit.log(db, user, "billing.checkout_started", "invoice", inv.id)
+    db.commit()
+    return {"url": url}
+
+
+@router.get("/autopay")
+def my_autopay(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:
+    return payments.autopay_view(db, _guardian(db, user))
+
+
+@router.post("/autopay/setup")
+def autopay_setup(body: AutoPayIn, request: Request, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    g = _guardian(db, user)
+    provider = _billing(get_payment_provider, get_config())
+    ip = request.client.host if request.client else None
+    url = _billing(payments.start_autopay_setup, db, provider, get_config(), g, body.agree, ip, utcnow())  # fmt: skip
+    audit.log(db, user, "billing.autopay_setup_started", "guardian", g.id)
+    db.commit()
+    return {"url": url}
+
+
+@router.post("/autopay/off")
+def autopay_off(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:
+    g = _guardian(db, user)
+    _billing(payments.disable_autopay, db, g, utcnow())
+    audit.log(db, user, "billing.autopay_off", "guardian", g.id)
+    db.commit()
+    return payments.autopay_view(db, g)
+
+
+@router.post("/checkout/{session_id}/sync")
+def sync_checkout(session_id: str, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    g = _guardian(db, user)
+    provider = _billing(get_payment_provider, get_config())
+    result = _billing(payments.sync_session, db, provider, g, session_id, utcnow())
+    db.commit()
+    return {"result": result}
+
+
+@router.post("/dev/fake-complete")
+def fake_complete(body: FakeIn, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    """Stands in for the hosted payment page. Exists only for the fake provider outside production."""
+    cfg = get_config()
+    provider = _billing(get_payment_provider, cfg)
+    if not isinstance(provider, FakeProvider) or cfg.is_production:
+        raise HTTPException(404, "not found")
+    g = _guardian(db, user)
+    ps = db.get(PaymentSession, body.session_id)
+    if ps is None or ps.guardian_id != g.id:
+        raise HTTPException(404, "checkout not found")
+    ev = _billing(provider.complete, body.session_id, paid=body.paid)
+    result = _billing(payments.handle_event, db, provider, ev, utcnow())
+    db.commit()
+    return {"result": result}
