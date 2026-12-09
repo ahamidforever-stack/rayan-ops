@@ -15,6 +15,8 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `break_unpaid_threshold_minutes` | `20` | operations |  | Breaks longer than this are unpaid |
 | `break_window_end_hours` | `5` | operations | yes | Latest a break may start, hours after shift start |
 | `break_window_start_hours` | `3` | operations | yes | Earliest a break may start, hours after shift start |
+| `cacfp_meals` | `"breakfast,am_snack,lunch,pm_snack"` | operations | yes | Meals and snacks served each day, in order (breakfast, am_snack, lunch, pm_snack, supper). |
+| `cacfp_pattern` | `"breakfast=milk+fruit_veg+grain;lunch=milk+fruit_veg+grain+protein;supper=milk+fruit_veg+grain+protein;snack=2of4"` | operations | yes | Required meal components. 'snack=2of4' means any two of milk, fruit_veg, grain, protein. Check against your state CACFP rules before relying on it. |
 | `calendar_two_way` | `false` | system | yes | Read changes made on the Rayan Ops Google calendar back into the app |
 | `cca_followup_days` | `7` | operations | yes | A family waiting on Child Care Assistance this many days needs a follow-up |
 | `certificate_max_mb` | `10` | system |  | Largest certificate upload in MB |
@@ -41,6 +43,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `full_time_shift_hours` | `8` | operations |  | Standard full-time shift length |
 | `google_calendar_id` | `""` | system |  | Id of the separate Rayan Ops Google calendar |
 | `hiring_lead_days` | `21` | operations | yes | Days to recruit and onboard a teacher; a shortfall starting sooner is urgent |
+| `incident_notify_minutes` | `60` | operations | yes | Minutes after an incident within which the parent should be told. Later is flagged. |
 | `kiosk_allowed_ips` | `[]` | system |  | If set, the clock-in screen only works from these IP addresses (the center's wifi) |
 | `late_grace_minutes` | `5` | operations |  | Minutes after the shift start before someone counts as late |
 | `lead_teacher_coverage` | `"daily"` | operations | yes | daily = a lead teacher in each room at some point each day; all_blocks = in every block with children |
@@ -57,6 +60,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `overtime_after_hours` | `40` | operations | yes | Hours in a Monday to Sunday week after which overtime pay applies |
 | `overtime_multiplier` | `1.5` | operations | yes | Overtime pay multiplier |
 | `parent_checkin_enabled` | `true` | operations | yes | Parents may check their own child in and out from the portal. |
+| `parent_message_max_per_day` | `20` | operations |  | Most messages one parent may send in a day (stops runaway use). |
 | `part_time_target_hours` | `20` | operations |  | Target weekly hours for part-time staff |
 | `payroll_employer_cost_pct` | `7.65` | operations | yes | Employer payroll costs added on top of wages in finance reports, in percent (7.65 = Social Security and Medicare only; ask your accountant about unemployment tax and workers' compensation) |
 | `payroll_period_anchor` | `"2026-11-30"` | operations | yes | A Monday that starts a pay period (periods repeat every 14 days; Nov 30 2026 = the Monday after the 27 Nov payday) |

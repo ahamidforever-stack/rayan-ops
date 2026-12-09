@@ -8,10 +8,12 @@ from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import parent_user
-from ..models import Attendance, Child, ChildGuardian, Guardian, User, utcnow
+from ..models import Attendance, Child, ChildGuardian, DailyReport, Guardian, Incident, User, utcnow
 from ..services import attendance as att
-from ..services import audit, families
+from ..services import audit, daily_care, families
 from ..services import health as hs
+from ..services import incidents as inc_svc
+from ..services import parent_messages as pm
 from ..services import timeclock as tc
 from ..services.settings_service import get_setting
 
@@ -75,7 +77,7 @@ def me(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict
         link = db.query(ChildGuardian).filter_by(child_id=c.id, guardian_id=g.id, active=True).one()
         kids.append({
             "id": c.id, "name": c.name, "can_pickup": link.can_pickup,
-            "today": att.parent_status(db, c, now),
+            "today": att.parent_status(db, c, now), "unread_messages": pm.unread_for_parent(db, c.id),
         })  # fmt: skip
     return {"guardian": {"id": g.id, "name": g.name, "language": g.language}, "children": kids,
             "checkin_enabled": bool(get_setting(db, "parent_checkin_enabled"))}  # fmt: skip
@@ -168,3 +170,94 @@ def pickups(
     g = _guardian(db, user)
     c = _own_child(db, g, child_id)
     return families.pickup_options(db, c.id)
+
+
+class MessageIn(BaseModel):
+    body: str = Field(max_length=2000)
+
+
+@router.get("/children/{child_id}/updates")
+def updates(
+    child_id: int, days: int = 14, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> list[dict]:
+    """Daily reports the teachers have sent. Drafts are never shown."""
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    since = tc.local_date(db, utcnow()) - dt.timedelta(days=max(1, min(days, 90)))
+    reps = (
+        db.query(DailyReport)
+        .filter(
+            DailyReport.child_id == c.id,
+            DailyReport.day >= since,
+            DailyReport.published_at.is_not(None),
+        )
+        .order_by(DailyReport.day.desc())
+    )
+    return [daily_care.parent_report(db, r) for r in reps]
+
+
+@router.get("/children/{child_id}/incidents")
+def incidents(
+    child_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> list[dict]:
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    rows = (
+        db.query(Incident)
+        .filter(
+            Incident.child_id == c.id,
+            Incident.shared_with_parent.is_(True),
+            Incident.voided.is_(False),
+        )
+        .order_by(Incident.occurred_at.desc())
+    )
+    audit.log(db, user, "view", "incident_list", c.id)
+    db.commit()
+    return [inc_svc.parent_row(i) for i in rows]
+
+
+@router.post("/children/{child_id}/incidents/{incident_id}/acknowledge")
+def acknowledge(
+    child_id: int,
+    incident_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(parent_user),
+) -> dict:
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    i = db.get(Incident, incident_id)
+    if i is None or i.child_id != c.id:
+        raise HTTPException(404, "report not found")
+    try:
+        inc_svc.acknowledge(i, user, utcnow())
+    except inc_svc.IncidentError as e:
+        raise HTTPException(404, "report not found") from e
+    audit.log(db, user, "acknowledge", "incident", i.id)
+    db.commit()
+    return {"ok": True}
+
+
+@router.get("/children/{child_id}/messages")
+def get_messages(
+    child_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> list[dict]:
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    pm.mark_read(db, c.id, utcnow(), reader_is_parent=True)
+    db.commit()
+    return [pm.msg_dict(db, m) for m in pm.thread(db, c.id)]
+
+
+@router.post("/children/{child_id}/messages", status_code=201)
+def post_message(
+    child_id: int, body: MessageIn, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> dict:
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    try:
+        m = pm.send(db, c, user, utcnow(), body.body, from_parent=True)
+    except pm.MessageError as e:
+        raise HTTPException(422, str(e)) from e
+    audit.log(db, user, "create", "parent_message", m.id, after={"child_id": c.id})
+    db.commit()
+    return {"id": m.id}

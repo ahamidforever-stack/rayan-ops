@@ -134,6 +134,7 @@ test("director sees the money cards and can add and remove an expense", async ({
 
 test("teacher has no finance screen", async ({ page }) => {
   await signIn(page, "teacher@demo.example");
+  await expect(page.getByRole("heading", { name: "Rooms" })).toBeVisible(); // wait until signed in
   await expect(page.getByRole("button", { name: "Finance" })).toHaveCount(0);
   const r = await page.request.get("/api/finance/summary");
   expect(r.status()).toBe(403);

@@ -80,3 +80,6 @@ Development: `make dev` (Docker) or run `uvicorn app.main:app --reload`, `python
 
 ## Phase 8 (pending approval)
 Parent portal, attendance board, health records, primary caregivers. See `docs/PHASE_8_PLAN.md`, `docs/ASSUMPTIONS.md`. Migration 0012. New roles: parent. Dependencies: `any_user`, `current_user` (staff only), `parent_user` in `app/deps.py`.
+
+## Phase 9 (pending approval)
+Incidents, daily care and CACFP, parent updates and messages, safety audits. Migration 0013. Services: `incidents.py`, `daily_care.py`, `parent_messages.py`, `safety.py`. Routers: `incidents`, `care`, `safety`, plus new `/api/parent/children/{id}/updates|incidents|messages`. See `docs/PHASE_9_PLAN.md`.

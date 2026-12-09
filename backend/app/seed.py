@@ -92,6 +92,10 @@ def seed(db: Session, demo_users: bool = True) -> None:
     seed_staff(db, demo_users)
     db.commit()
     seed_routines(db)
+    from .services import safety as _safety
+
+    _safety.seed_defaults(db)
+    db.commit()
 
 
 DEMO_PROFILES = {

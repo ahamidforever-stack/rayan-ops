@@ -75,6 +75,20 @@ def guardian_for(db: Session, user: User) -> Guardian | None:
     return db.query(Guardian).filter_by(user_id=user.id, active=True).one_or_none()
 
 
+def guardians_of(db: Session, child: Child) -> list[Guardian]:
+    """Active guardians linked to a child (for notices)."""
+    return list(
+        db.query(Guardian)
+        .join(ChildGuardian, ChildGuardian.guardian_id == Guardian.id)
+        .filter(
+            ChildGuardian.child_id == child.id,
+            ChildGuardian.active.is_(True),
+            Guardian.active.is_(True),
+        )
+        .order_by(Guardian.id)
+    )
+
+
 def children_of(db: Session, guardian: Guardian) -> list[Child]:
     """The only children a parent may ever see."""
     return list(

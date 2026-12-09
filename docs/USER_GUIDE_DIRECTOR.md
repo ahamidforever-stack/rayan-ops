@@ -286,3 +286,6 @@ The payroll in the system starts fresh on the Monday after payday, 30 November 2
 
 ## Families, check-in and health (Phase 8)
 See `docs/DEMO_PHASE_8.md` for a walk-through. Families: link guardians, create a portal link, add authorized pickups. Check-in: daily board with who is here. Health: managers only; parents can update their child's record and you review it.
+
+## Daily care, incidents, meals and safety checks (Phase 9)
+Walk-through in `docs/DEMO_PHASE_9.md`. Watch for the red notice on Incidents when a parent has not been told. Meals: rows turn red when a part of the meal is missing. Safety checks: failed items become a fix list you can assign.

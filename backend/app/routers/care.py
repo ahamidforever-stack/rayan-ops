@@ -1,0 +1,184 @@
+"""Daily care entries, parent daily reports, CACFP meal records, and parent messages (staff side)."""
+
+import datetime as dt
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
+
+from ..db import get_db
+from ..deps import require_roles
+from ..models import CareEntry, Child, Role, User, utcnow
+from ..services import audit, daily_care, parent_messages
+from ..services import timeclock as tc
+
+router = APIRouter(prefix="/api/care", tags=["care"])
+FLOOR = require_roles(*Role.FLOOR)
+MEALS = require_roles(*Role.MEALS)
+MANAGERS = require_roles(*Role.MANAGERS)
+
+
+class EntryIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: str
+    detail: str | None = Field(default=None, max_length=300)
+    minutes: int | None = None
+    at: dt.datetime | None = None
+
+
+class PublishIn(BaseModel):
+    day: dt.date | None = None
+    summary: str | None = Field(default=None, max_length=1000)
+
+
+class MealIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    day: dt.date | None = None
+    meal: str
+    room_id: int
+    menu: str = Field(max_length=500)
+    components: list[str] = []
+    children_served: int | None = None
+    note: str | None = Field(default=None, max_length=300)
+
+
+class MessageIn(BaseModel):
+    body: str = Field(max_length=2000)
+
+
+def _child(db: Session, cid: int) -> Child:
+    c = db.get(Child, cid)
+    if c is None or not c.active:
+        raise HTTPException(404, "child not found")
+    return c
+
+
+def _run(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except (daily_care.CareError, parent_messages.MessageError) as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@router.get("/day")
+def day_overview(
+    day: dt.date | None = None,
+    room_id: int | None = None,
+    db: Session = Depends(get_db),
+    _: User = Depends(FLOOR),
+) -> dict:
+    now = utcnow()
+    d = day or tc.local_date(db, now)
+    return {"day": d, "children": daily_care.room_sheet(db, room_id, d, now)}
+
+
+@router.get("/children/{cid}")
+def child_day(
+    cid: int, day: dt.date | None = None, db: Session = Depends(get_db), _: User = Depends(FLOOR)
+) -> dict:
+    c = _child(db, cid)
+    d = day or tc.local_date(db, utcnow())
+    rep = daily_care.report_for(db, c.id, d)
+    return {
+        "child": c.name, "day": d,
+        "entries": [daily_care.entry_dict(e) for e in daily_care.entries(db, c.id, d)],
+        "summary": rep.summary if rep else None, "published": bool(rep and rep.published_at),
+    }  # fmt: skip
+
+
+@router.post("/children/{cid}/entries", status_code=201)
+def add_entry(
+    cid: int, body: EntryIn, db: Session = Depends(get_db), user: User = Depends(FLOOR)
+) -> dict:
+    c = _child(db, cid)
+    e = _run(
+        daily_care.add_entry, db, c, user, utcnow(), body.kind, body.detail, body.minutes, body.at
+    )
+    audit.log(db, user, "create", "care_entry", e.id, after={"child_id": c.id, "kind": e.kind})
+    db.commit()
+    return {"id": e.id}
+
+
+@router.post("/entries/{eid}/void")
+def void_entry(eid: int, db: Session = Depends(get_db), user: User = Depends(FLOOR)) -> dict:
+    e = db.get(CareEntry, eid)
+    if e is None:
+        raise HTTPException(404, "entry not found")
+    rep = daily_care.report_for(db, e.child_id, e.day)
+    if rep is not None and rep.published_at is not None:
+        raise HTTPException(422, "this day was already sent to the family")
+    e.voided = True
+    audit.log(db, user, "void", "care_entry", e.id)
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/children/{cid}/publish")
+def publish(
+    cid: int, body: PublishIn, db: Session = Depends(get_db), user: User = Depends(FLOOR)
+) -> dict:
+    c = _child(db, cid)
+    now = utcnow()
+    d = body.day or tc.local_date(db, now)
+    rep = _run(daily_care.publish, db, c, user, now, d, body.summary)
+    audit.log(db, user, "publish", "daily_report", rep.id, after={"child_id": c.id})
+    db.commit()
+    return {"id": rep.id}
+
+
+# ---------- meals / CACFP ----------
+@router.get("/meals")
+def meals(
+    day: dt.date | None = None, db: Session = Depends(get_db), _: User = Depends(MEALS)
+) -> dict:
+    d = day or tc.local_date(db, utcnow())
+    return {
+        "day": d,
+        "rows": daily_care.day_sheet(db, d),
+        "pattern_note": "Components needed come from Settings (cacfp_pattern).",
+    }
+
+
+@router.post("/meals", status_code=201)
+def record_meal(body: MealIn, db: Session = Depends(get_db), user: User = Depends(MEALS)) -> dict:
+    now = utcnow()
+    d = body.day or tc.local_date(db, now)
+    rec = _run(daily_care.record_meal, db, user, now, d, body.meal, body.room_id, body.menu, body.components, body.children_served, body.note)  # fmt: skip
+    audit.log(db, user, "record", "meal", rec.id, after={"day": d.isoformat(), "meal": rec.meal})
+    db.commit()
+    missing = daily_care.missing_components(db, rec.meal, list(rec.components))
+    return {"id": rec.id, "children_served": rec.children_served, "missing_components": missing}
+
+
+@router.get("/meals/month")
+def meals_month(
+    year: int, month: int, db: Session = Depends(get_db), _: User = Depends(MANAGERS)
+) -> dict:
+    if not (2000 <= year <= 2100 and 1 <= month <= 12):
+        raise HTTPException(422, "check the month")
+    return daily_care.month_summary(db, year, month)
+
+
+# ---------- messages (staff side) ----------
+@router.get("/messages/inbox")
+def inbox(db: Session = Depends(get_db), _: User = Depends(FLOOR)) -> list[dict]:
+    return parent_messages.inbox(db)
+
+
+@router.get("/messages/{cid}")
+def read_thread(cid: int, db: Session = Depends(get_db), user: User = Depends(FLOOR)) -> list[dict]:
+    c = _child(db, cid)
+    parent_messages.mark_read(db, c.id, utcnow(), reader_is_parent=False)
+    db.commit()
+    return [parent_messages.msg_dict(db, m) for m in parent_messages.thread(db, c.id)]
+
+
+@router.post("/messages/{cid}", status_code=201)
+def send_message(
+    cid: int, body: MessageIn, db: Session = Depends(get_db), user: User = Depends(FLOOR)
+) -> dict:
+    c = _child(db, cid)
+    m = _run(parent_messages.send, db, c, user, utcnow(), body.body, from_parent=False)
+    audit.log(db, user, "create", "parent_message", m.id, after={"child_id": c.id})  # no text
+    db.commit()
+    return {"id": m.id}

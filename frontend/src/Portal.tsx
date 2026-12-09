@@ -2,7 +2,10 @@ import { FormEvent, useEffect, useState } from "react";
 import { api, User } from "./api";
 
 type Today = { status: "not_here_yet" | "here" | "picked_up" | "absent"; checked_in_at: string | null; checked_out_at: string | null; picked_up_by: string | null };
-type Me = { guardian: { id: number; name: string }; checkin_enabled: boolean; children: { id: number; name: string; can_pickup: boolean; today: Today }[] };
+type Me = { guardian: { id: number; name: string }; checkin_enabled: boolean; children: { id: number; name: string; can_pickup: boolean; unread_messages: number; today: Today }[] };
+type Update = { day: string; summary: string | null; entries: { at: string; kind: string; detail: string | null; minutes: number | null }[] };
+type Inc = { id: number; occurred_at: string; location: string | null; category: string; severity: string; description: string; action_taken: string | null; medical_attention: boolean; acknowledged: boolean };
+type Msg = { id: number; from_parent: boolean; sender: string; body: string; created_at: string };
 type Hist = { day: string; status: string; checked_in_at: string | null; checked_out_at: string | null; dropped_off_by: string | null; picked_up_by: string | null };
 type Health = Record<string, string | boolean | null | undefined> & { needs_review?: boolean };
 
@@ -42,10 +45,73 @@ function HealthForm({ childId, name }: { childId: number; name: string }) {
   );
 }
 
+function Updates({ childId, name }: { childId: number; name: string }) {
+  const [rows, setRows] = useState<Update[] | null>(null);
+  useEffect(() => { api<Update[]>(`/api/parent/children/${childId}/updates`).then(setRows); }, [childId]);
+  if (!rows) return <p>Loading...</p>;
+  if (rows.length === 0) return <p>No daily updates for {name} yet.</p>;
+  return (
+    <div aria-label={`Daily updates for ${name}`}>
+      {rows.map((r) => (
+        <article key={r.day}>
+          <h3>{new Date(r.day + "T12:00:00").toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}</h3>
+          {r.summary && <p>{r.summary}</p>}
+          <ul>{r.entries.map((e, i) => <li key={i}>{time(e.at)} · {e.kind}{e.minutes ? ` ${e.minutes} min` : ""}{e.detail ? `: ${e.detail}` : ""}</li>)}</ul>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function Incidents({ childId, name }: { childId: number; name: string }) {
+  const [rows, setRows] = useState<Inc[] | null>(null);
+  const [error, setError] = useState("");
+  const load = () => api<Inc[]>(`/api/parent/children/${childId}/incidents`).then(setRows);
+  useEffect(() => { load(); }, [childId]);
+  async function ack(id: number) {
+    try { await api(`/api/parent/children/${childId}/incidents/${id}/acknowledge`, "POST"); load(); } catch (e) { setError((e as Error).message); }
+  }
+  if (!rows) return <p>Loading...</p>;
+  if (rows.length === 0) return <p>No incident reports for {name}.</p>;
+  return (
+    <div aria-label={`Incident reports for ${name}`}>
+      {rows.map((r) => (
+        <article key={r.id}>
+          <h3>{new Date(r.occurred_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}: {r.category}</h3>
+          <p>{r.description}</p>
+          {r.action_taken && <p><strong>What we did:</strong> {r.action_taken}</p>}
+          {r.acknowledged ? <p><small>You confirmed you have read this.</small></p> : <button onClick={() => ack(r.id)}>I have read this report</button>}
+        </article>
+      ))}
+      <p className="error" role="alert">{error}</p>
+    </div>
+  );
+}
+
+function Messages({ childId, name, onRead }: { childId: number; name: string; onRead: () => void }) {
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [body, setBody] = useState(""); const [error, setError] = useState("");
+  const load = () => api<Msg[]>(`/api/parent/children/${childId}/messages`).then((m) => { setMsgs(m); onRead(); });
+  useEffect(() => { load(); }, [childId]);
+  async function send() {
+    setError("");
+    try { await api(`/api/parent/children/${childId}/messages`, "POST", { body }); setBody(""); load(); } catch (e) { setError((e as Error).message); }
+  }
+  return (
+    <div aria-label={`Messages about ${name}`}>
+      {msgs.length === 0 && <p>No messages yet. Write to {name}'s teachers below.</p>}
+      <ul>{msgs.map((m) => <li key={m.id}><strong>{m.from_parent ? "You" : m.sender}</strong> <small>{time(m.created_at)}</small><br />{m.body}</li>)}</ul>
+      <textarea aria-label="Your message" rows={3} style={{ width: "100%" }} value={body} onChange={(e) => setBody(e.target.value)} />
+      <button onClick={send} disabled={!body.trim()}>Send message</button>
+      <p className="error" role="alert">{error}</p>
+    </div>
+  );
+}
+
 export default function Portal({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState(""); const [note, setNote] = useState("");
-  const [open, setOpen] = useState<{ id: number; what: "history" | "health" } | null>(null);
+  const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "messages" | "incidents" } | null>(null);
   const [hist, setHist] = useState<Hist[]>([]);
   const load = () => api<Me>("/api/parent/me").then(setMe).catch((e) => setError((e as Error).message));
   useEffect(() => { load(); }, []);
@@ -76,6 +142,9 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
             {!me.checkin_enabled && <p><small>Please check in and out at the front desk.</small></p>}
             <p>
               <button onClick={() => showHistory(c.id)}>Recent days for {c.name}</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "updates" })}>Daily updates for {c.name}</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "messages" })}>Messages about {c.name}{c.unread_messages ? ` (${c.unread_messages} new)` : ""}</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "incidents" })}>Incident reports for {c.name}</button>{" "}
               <button onClick={() => setOpen({ id: c.id, what: "health" })}>Health information for {c.name}</button>
             </p>
             {open?.id === c.id && open.what === "history" && (
@@ -86,6 +155,9 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
                 </table>
               )
             )}
+            {open?.id === c.id && open.what === "updates" && <Updates childId={c.id} name={c.name} />}
+            {open?.id === c.id && open.what === "incidents" && <Incidents childId={c.id} name={c.name} />}
+            {open?.id === c.id && open.what === "messages" && <Messages childId={c.id} name={c.name} onRead={load} />}
             {open?.id === c.id && open.what === "health" && <HealthForm childId={c.id} name={c.name} />}
           </section>
         ))}

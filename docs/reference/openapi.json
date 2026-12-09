@@ -26,6 +26,101 @@
     "title": "AbsentIn",
     "type": "object"
    },
+   "AmendIn": {
+    "additionalProperties": false,
+    "properties": {
+     "action_taken": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Action Taken"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "maxLength": 1500,
+        "minLength": 5,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "follow_up": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Follow Up"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "medical_attention": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Medical Attention"
+     }
+    },
+    "title": "AmendIn",
+    "type": "object"
+   },
+   "AssignIn": {
+    "properties": {
+     "assigned_to_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assigned To Id"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     }
+    },
+    "title": "AssignIn",
+    "type": "object"
+   },
    "BillingIn": {
     "properties": {
      "child_id": {
@@ -135,6 +230,41 @@
     "title": "CaregiverIn",
     "type": "object"
    },
+   "ChecklistIn": {
+    "additionalProperties": false,
+    "properties": {
+     "active": {
+      "default": true,
+      "title": "Active",
+      "type": "boolean"
+     },
+     "frequency": {
+      "title": "Frequency",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 40,
+      "title": "Items",
+      "type": "array"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "frequency",
+     "items"
+    ],
+    "title": "ChecklistIn",
+    "type": "object"
+   },
    "ChildIn": {
     "properties": {
      "active": {
@@ -224,6 +354,24 @@
      "dob"
     ],
     "title": "ChildIn",
+    "type": "object"
+   },
+   "CloseIn": {
+    "properties": {
+     "follow_up": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Follow Up"
+     }
+    },
+    "title": "CloseIn",
     "type": "object"
    },
    "ClosedDayIn": {
@@ -427,44 +575,6 @@
      }
     },
     "title": "EndIn",
-    "type": "object"
-   },
-   "EntryIn": {
-    "properties": {
-     "clock_in": {
-      "format": "date-time",
-      "title": "Clock In",
-      "type": "string"
-     },
-     "clock_out": {
-      "anyOf": [
-       {
-        "format": "date-time",
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Clock Out"
-     },
-     "reason": {
-      "maxLength": 300,
-      "minLength": 3,
-      "title": "Reason",
-      "type": "string"
-     },
-     "user_id": {
-      "title": "User Id",
-      "type": "integer"
-     }
-    },
-    "required": [
-     "user_id",
-     "clock_in",
-     "reason"
-    ],
-    "title": "EntryIn",
     "type": "object"
    },
    "ExpenseIn": {
@@ -694,6 +804,78 @@
      "child_id"
     ],
     "title": "InIn",
+    "type": "object"
+   },
+   "IncidentIn": {
+    "additionalProperties": false,
+    "properties": {
+     "action_taken": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Action Taken"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "child_id": {
+      "title": "Child Id",
+      "type": "integer"
+     },
+     "description": {
+      "maxLength": 1500,
+      "minLength": 5,
+      "title": "Description",
+      "type": "string"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "medical_attention": {
+      "default": false,
+      "title": "Medical Attention",
+      "type": "boolean"
+     },
+     "occurred_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Occurred At"
+     },
+     "severity": {
+      "title": "Severity",
+      "type": "string"
+     }
+    },
+    "required": [
+     "child_id",
+     "category",
+     "severity",
+     "description"
+    ],
+    "title": "IncidentIn",
     "type": "object"
    },
    "KioskIn": {
@@ -1168,6 +1350,88 @@
     "title": "LoginIn",
     "type": "object"
    },
+   "MealIn": {
+    "additionalProperties": false,
+    "properties": {
+     "children_served": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Children Served"
+     },
+     "components": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Components",
+      "type": "array"
+     },
+     "day": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Day"
+     },
+     "meal": {
+      "title": "Meal",
+      "type": "string"
+     },
+     "menu": {
+      "maxLength": 500,
+      "title": "Menu",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "room_id": {
+      "title": "Room Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "meal",
+     "room_id",
+     "menu"
+    ],
+    "title": "MealIn",
+    "type": "object"
+   },
+   "MessageIn": {
+    "properties": {
+     "body": {
+      "maxLength": 2000,
+      "title": "Body",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "title": "MessageIn",
+    "type": "object"
+   },
    "NoteIn": {
     "properties": {
      "body": {
@@ -1203,6 +1467,24 @@
      "body"
     ],
     "title": "NoteIn",
+    "type": "object"
+   },
+   "NoticeIn": {
+    "properties": {
+     "how": {
+      "title": "How",
+      "type": "string"
+     },
+     "share": {
+      "default": true,
+      "title": "Share",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "how"
+    ],
+    "title": "NoticeIn",
     "type": "object"
    },
    "OutIn": {
@@ -1411,17 +1693,6 @@
      }
     },
     "title": "PreviewIn",
-    "type": "object"
-   },
-   "PublishIn": {
-    "properties": {
-     "acknowledge_errors": {
-      "default": false,
-      "title": "Acknowledge Errors",
-      "type": "boolean"
-     }
-    },
-    "title": "PublishIn",
     "type": "object"
    },
    "PunchIn": {
@@ -1713,6 +1984,31 @@
     "title": "RequiredIn",
     "type": "object"
    },
+   "Result": {
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "title": "Result",
+    "type": "object"
+   },
    "RoomPatch": {
     "properties": {
      "age_max_months": {
@@ -1852,6 +2148,33 @@
      "time_of_day"
     ],
     "title": "RoutineIn",
+    "type": "object"
+   },
+   "RunIn": {
+    "properties": {
+     "assignee_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assignee Id"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/Result"
+      },
+      "title": "Results",
+      "type": "array"
+     }
+    },
+    "required": [
+     "results"
+    ],
+    "title": "RunIn",
     "type": "object"
    },
    "ScheduleIn": {
@@ -2727,6 +3050,85 @@
     "title": "VoidIn",
     "type": "object"
    },
+   "app__routers__care__EntryIn": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "At"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "EntryIn",
+    "type": "object"
+   },
+   "app__routers__care__PublishIn": {
+    "properties": {
+     "day": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Day"
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "maxLength": 1000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Summary"
+     }
+    },
+    "title": "PublishIn",
+    "type": "object"
+   },
    "app__routers__health__HealthIn": {
     "properties": {
      "allergies": {
@@ -2848,6 +3250,21 @@
     "title": "HealthIn",
     "type": "object"
    },
+   "app__routers__incidents__VoidIn": {
+    "properties": {
+     "reason": {
+      "maxLength": 250,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "VoidIn",
+    "type": "object"
+   },
    "app__routers__parent__HealthIn": {
     "additionalProperties": false,
     "properties": {
@@ -2942,6 +3359,55 @@
      }
     },
     "title": "HealthIn",
+    "type": "object"
+   },
+   "app__routers__scheduling__PublishIn": {
+    "properties": {
+     "acknowledge_errors": {
+      "default": false,
+      "title": "Acknowledge Errors",
+      "type": "boolean"
+     }
+    },
+    "title": "PublishIn",
+    "type": "object"
+   },
+   "app__routers__timeclock__EntryIn": {
+    "properties": {
+     "clock_in": {
+      "format": "date-time",
+      "title": "Clock In",
+      "type": "string"
+     },
+     "clock_out": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Clock Out"
+     },
+     "reason": {
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     },
+     "user_id": {
+      "title": "User Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "user_id",
+     "clock_in",
+     "reason"
+    ],
+    "title": "EntryIn",
     "type": "object"
    },
    "app__routers__timeclock__VoidIn": {
@@ -3547,6 +4013,558 @@
     "summary": "Delete Exception",
     "tags": [
      "staff"
+    ]
+   }
+  },
+  "/api/care/children/{cid}": {
+   "get": {
+    "operationId": "child_day_api_care_children__cid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "day",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Child Day Api Care Children  Cid  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Child Day",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/children/{cid}/entries": {
+   "post": {
+    "operationId": "add_entry_api_care_children__cid__entries_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__care__EntryIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Entry Api Care Children  Cid  Entries Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Entry",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/children/{cid}/publish": {
+   "post": {
+    "operationId": "publish_api_care_children__cid__publish_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__care__PublishIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Publish Api Care Children  Cid  Publish Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Publish",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/day": {
+   "get": {
+    "operationId": "day_overview_api_care_day_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "day",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day"
+      }
+     },
+     {
+      "in": "query",
+      "name": "room_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Room Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Day Overview Api Care Day Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Day Overview",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/entries/{eid}/void": {
+   "post": {
+    "operationId": "void_entry_api_care_entries__eid__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "eid",
+      "required": true,
+      "schema": {
+       "title": "Eid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Void Entry Api Care Entries  Eid  Void Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Entry",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/meals": {
+   "get": {
+    "operationId": "meals_api_care_meals_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "day",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Meals Api Care Meals Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Meals",
+    "tags": [
+     "care"
+    ]
+   },
+   "post": {
+    "operationId": "record_meal_api_care_meals_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MealIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Record Meal Api Care Meals Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Record Meal",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/meals/month": {
+   "get": {
+    "operationId": "meals_month_api_care_meals_month_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "year",
+      "required": true,
+      "schema": {
+       "title": "Year",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "month",
+      "required": true,
+      "schema": {
+       "title": "Month",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Meals Month Api Care Meals Month Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Meals Month",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/messages/inbox": {
+   "get": {
+    "operationId": "inbox_api_care_messages_inbox_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Inbox Api Care Messages Inbox Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Inbox",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/messages/{cid}": {
+   "get": {
+    "operationId": "read_thread_api_care_messages__cid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Read Thread Api Care Messages  Cid  Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Read Thread",
+    "tags": [
+     "care"
+    ]
+   },
+   "post": {
+    "operationId": "send_message_api_care_messages__cid__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Send Message Api Care Messages  Cid  Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Send Message",
+    "tags": [
+     "care"
     ]
    }
   },
@@ -5344,6 +6362,392 @@
     ]
    }
   },
+  "/api/incidents": {
+   "get": {
+    "operationId": "list_incidents_api_incidents_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Incidents Api Incidents Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Incidents",
+    "tags": [
+     "incidents"
+    ]
+   },
+   "post": {
+    "operationId": "create_api_incidents_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IncidentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Create Api Incidents Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create",
+    "tags": [
+     "incidents"
+    ]
+   }
+  },
+  "/api/incidents/attention": {
+   "get": {
+    "operationId": "attention_api_incidents_attention_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Attention Api Incidents Attention Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Attention",
+    "tags": [
+     "incidents"
+    ]
+   }
+  },
+  "/api/incidents/{iid}": {
+   "get": {
+    "operationId": "get_one_api_incidents__iid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "iid",
+      "required": true,
+      "schema": {
+       "title": "Iid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get One Api Incidents  Iid  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get One",
+    "tags": [
+     "incidents"
+    ]
+   },
+   "patch": {
+    "operationId": "amend_api_incidents__iid__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "iid",
+      "required": true,
+      "schema": {
+       "title": "Iid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AmendIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Amend Api Incidents  Iid  Patch",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Amend",
+    "tags": [
+     "incidents"
+    ]
+   }
+  },
+  "/api/incidents/{iid}/close": {
+   "post": {
+    "operationId": "close_api_incidents__iid__close_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "iid",
+      "required": true,
+      "schema": {
+       "title": "Iid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CloseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Close Api Incidents  Iid  Close Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Close",
+    "tags": [
+     "incidents"
+    ]
+   }
+  },
+  "/api/incidents/{iid}/notice": {
+   "post": {
+    "operationId": "notice_api_incidents__iid__notice_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "iid",
+      "required": true,
+      "schema": {
+       "title": "Iid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoticeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Notice Api Incidents  Iid  Notice Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Notice",
+    "tags": [
+     "incidents"
+    ]
+   }
+  },
+  "/api/incidents/{iid}/void": {
+   "post": {
+    "operationId": "void_api_incidents__iid__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "iid",
+      "required": true,
+      "schema": {
+       "title": "Iid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__incidents__VoidIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Void Api Incidents  Iid  Void Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void",
+    "tags": [
+     "incidents"
+    ]
+   }
+  },
   "/api/kiosk/punch": {
    "post": {
     "operationId": "kiosk_punch_api_kiosk_punch_post",
@@ -6891,6 +8295,205 @@
     ]
    }
   },
+  "/api/parent/children/{child_id}/incidents": {
+   "get": {
+    "operationId": "incidents_api_parent_children__child_id__incidents_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Incidents Api Parent Children  Child Id  Incidents Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Incidents",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/incidents/{incident_id}/acknowledge": {
+   "post": {
+    "operationId": "acknowledge_api_parent_children__child_id__incidents__incident_id__acknowledge_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "incident_id",
+      "required": true,
+      "schema": {
+       "title": "Incident Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Acknowledge Api Parent Children  Child Id  Incidents  Incident Id  Acknowledge Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Acknowledge",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/messages": {
+   "get": {
+    "operationId": "get_messages_api_parent_children__child_id__messages_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Get Messages Api Parent Children  Child Id  Messages Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Messages",
+    "tags": [
+     "parent"
+    ]
+   },
+   "post": {
+    "operationId": "post_message_api_parent_children__child_id__messages_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Post Message Api Parent Children  Child Id  Messages Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Message",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
   "/api/parent/children/{child_id}/pickups": {
    "get": {
     "operationId": "pickups_api_parent_children__child_id__pickups_get",
@@ -6933,6 +8536,64 @@
      }
     },
     "summary": "Pickups",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/updates": {
+   "get": {
+    "description": "Daily reports the teachers have sent. Drafts are never shown.",
+    "operationId": "updates_api_parent_children__child_id__updates_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 14,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Updates Api Parent Children  Child Id  Updates Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Updates",
     "tags": [
      "parent"
     ]
@@ -7452,6 +9113,342 @@
     ]
    }
   },
+  "/api/safety/actions/{aid}/assign": {
+   "post": {
+    "operationId": "action_assign_api_safety_actions__aid__assign_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "aid",
+      "required": true,
+      "schema": {
+       "title": "Aid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AssignIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Action Assign Api Safety Actions  Aid  Assign Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Action Assign",
+    "tags": [
+     "safety"
+    ]
+   }
+  },
+  "/api/safety/actions/{aid}/done": {
+   "post": {
+    "operationId": "action_done_api_safety_actions__aid__done_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "aid",
+      "required": true,
+      "schema": {
+       "title": "Aid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DoneIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Action Done Api Safety Actions  Aid  Done Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Action Done",
+    "tags": [
+     "safety"
+    ]
+   }
+  },
+  "/api/safety/checklists": {
+   "post": {
+    "operationId": "create_checklist_api_safety_checklists_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChecklistIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Create Checklist Api Safety Checklists Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Checklist",
+    "tags": [
+     "safety"
+    ]
+   }
+  },
+  "/api/safety/checklists/{cid}": {
+   "put": {
+    "operationId": "update_checklist_api_safety_checklists__cid__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChecklistIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Update Checklist Api Safety Checklists  Cid  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Checklist",
+    "tags": [
+     "safety"
+    ]
+   }
+  },
+  "/api/safety/checklists/{cid}/run": {
+   "post": {
+    "operationId": "run_checklist_api_safety_checklists__cid__run_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Run Checklist Api Safety Checklists  Cid  Run Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run Checklist",
+    "tags": [
+     "safety"
+    ]
+   }
+  },
+  "/api/safety/runs": {
+   "get": {
+    "operationId": "runs_api_safety_runs_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "checklist_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Checklist Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Runs Api Safety Runs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Runs",
+    "tags": [
+     "safety"
+    ]
+   }
+  },
+  "/api/safety/status": {
+   "get": {
+    "operationId": "status_api_safety_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Status Api Safety Status Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Status",
+    "tags": [
+     "safety"
+    ]
+   }
+  },
   "/api/schedules": {
    "get": {
     "operationId": "list_schedules_api_schedules_get",
@@ -7625,7 +9622,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/PublishIn"
+        "$ref": "#/components/schemas/app__routers__scheduling__PublishIn"
        }
       }
      },
@@ -9986,7 +11983,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/EntryIn"
+        "$ref": "#/components/schemas/app__routers__timeclock__EntryIn"
        }
       }
      },
@@ -10040,7 +12037,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/EntryIn"
+        "$ref": "#/components/schemas/app__routers__timeclock__EntryIn"
        }
       }
      },

@@ -7,15 +7,18 @@ from .routers import (
     attendance,
     auth,
     calendar,
+    care,
     children,
     extras,
     families,
     finance,
     health,
+    incidents,
     insights,
     leads,
     messaging,
     parent,
+    safety,
     scheduling,
     sms,
     staff,
@@ -77,6 +80,9 @@ app.include_router(families.router, dependencies=[Depends(csrf_protect)])
 app.include_router(attendance.router, dependencies=[Depends(csrf_protect)])
 app.include_router(health.router, dependencies=[Depends(csrf_protect)])
 app.include_router(parent.router, dependencies=[Depends(csrf_protect)])
+app.include_router(incidents.router, dependencies=[Depends(csrf_protect)])
+app.include_router(care.router, dependencies=[Depends(csrf_protect)])
+app.include_router(safety.router, dependencies=[Depends(csrf_protect)])
 app.include_router(sms.router, dependencies=[Depends(csrf_protect)])
 app.include_router(sms.public)  # provider replies use their own secret
 app.include_router(leads.public)  # webhook uses its own secret, not a session

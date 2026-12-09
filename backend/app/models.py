@@ -34,6 +34,7 @@ class Role:
     PARENT = "parent"  # portal only; never a staff role
     ALL = (ADMIN, DIRECTOR, OFFICE, TEACHER, SUBSTITUTE, COOK)  # staff roles
     FLOOR = (ADMIN, DIRECTOR, OFFICE, TEACHER, SUBSTITUTE)  # may run the check-in board
+    MEALS = (ADMIN, DIRECTOR, OFFICE, TEACHER, SUBSTITUTE, COOK)  # may record meals served
     MFA_REQUIRED = (ADMIN, DIRECTOR, OFFICE)
     MANAGERS = (ADMIN, DIRECTOR, OFFICE)
 
@@ -820,3 +821,143 @@ class PrimaryCaregiver(Base):
     end_date: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
     voided: Mapped[bool] = mapped_column(Boolean, default=False)
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+
+
+INCIDENT_CATEGORIES = ("injury", "illness", "behavior", "safety", "other")
+INCIDENT_SEVERITIES = ("minor", "moderate", "serious")
+CARE_KINDS = ("nap", "diaper", "potty", "bottle", "meal", "activity", "mood", "note")
+
+
+class Incident(Base):
+    """Incident or safety report about one child. Voided, never deleted."""
+
+    __tablename__ = "incidents"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    occurred_at: Mapped[dt.datetime] = mapped_column(UTCDateTime)
+    location: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    category: Mapped[str] = mapped_column(String(20))
+    severity: Mapped[str] = mapped_column(String(10))
+    description: Mapped[str] = mapped_column(String(1500))
+    action_taken: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    medical_attention: Mapped[bool] = mapped_column(Boolean, default=False)
+    reported_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    parent_notified_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    parent_notified_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    parent_notified_how: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    shared_with_parent: Mapped[bool] = mapped_column(Boolean, default=False)
+    parent_ack_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    parent_ack_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    follow_up: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    status: Mapped[str] = mapped_column(String(10), default="open")  # open | closed
+    closed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    closed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    voided: Mapped[bool] = mapped_column(Boolean, default=False)
+    void_reason: Mapped[str | None] = mapped_column(String(250), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class CareEntry(Base):
+    """One line of a child's day: nap, diaper, bottle, mood, activity, note."""
+
+    __tablename__ = "care_entries"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    day: Mapped[dt.date] = mapped_column(Date, index=True)
+    at: Mapped[dt.datetime] = mapped_column(UTCDateTime)
+    kind: Mapped[str] = mapped_column(String(12))
+    detail: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)  # nap length
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    voided: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class DailyReport(Base):
+    """The parent-facing summary of a child's day. Parents see it only once published."""
+
+    __tablename__ = "daily_reports"
+    __table_args__ = (UniqueConstraint("child_id", "day", name="uq_report_child_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    day: Mapped[dt.date] = mapped_column(Date, index=True)
+    summary: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    published_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    published_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+
+
+class MealRecord(Base):
+    """CACFP meal service record: what was served, which components, how many children."""
+
+    __tablename__ = "meal_records"
+    __table_args__ = (UniqueConstraint("day", "meal", "room_id", name="uq_meal_day_room"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    day: Mapped[dt.date] = mapped_column(Date, index=True)
+    meal: Mapped[str] = mapped_column(String(20))
+    room_id: Mapped[int] = mapped_column(ForeignKey("rooms.id"))
+    menu: Mapped[str] = mapped_column(String(500))
+    components: Mapped[list] = mapped_column(JSON, default=list)  # milk, fruit_veg, grain, protein
+    children_served: Mapped[int] = mapped_column(Integer)
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    recorded_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    recorded_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class ParentMessage(Base):
+    """Two-way message between a family and the teachers, one thread per child."""
+
+    __tablename__ = "parent_messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    sender_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    from_parent: Mapped[bool] = mapped_column(Boolean)
+    body: Mapped[str] = mapped_column(String(2000))
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    read_at: Mapped[dt.datetime | None] = mapped_column(
+        UTCDateTime, nullable=True
+    )  # by the other side
+
+
+class SafetyChecklist(Base):
+    """A reusable safety or quality checklist (playground check, fire drill, kitchen)."""
+
+    __tablename__ = "safety_checklists"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), unique=True)
+    frequency: Mapped[str] = mapped_column(String(10))  # daily | weekly | monthly | quarterly
+    items: Mapped[list] = mapped_column(JSON, default=list)  # list of strings
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class ChecklistRun(Base):
+    __tablename__ = "checklist_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    checklist_id: Mapped[int] = mapped_column(ForeignKey("safety_checklists.id"), index=True)
+    run_on: Mapped[dt.date] = mapped_column(Date, index=True)
+    done_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    results: Mapped[list] = mapped_column(JSON, default=list)  # [{"item","ok","note"}]
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class CorrectiveAction(Base):
+    """A fix that a failed checklist item calls for. Stays open until someone closes it."""
+
+    __tablename__ = "corrective_actions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int | None] = mapped_column(ForeignKey("checklist_runs.id"), nullable=True)
+    item: Mapped[str] = mapped_column(String(300))
+    description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    assigned_to_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    due_date: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(String(10), default="open")  # open | done
+    done_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    done_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    done_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)

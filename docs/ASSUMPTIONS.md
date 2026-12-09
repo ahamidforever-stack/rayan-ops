@@ -190,3 +190,14 @@ Starting guesses to confirm:
 - **Primary caregivers:** the system shows infants without a primary caregiver. It is an alert only; the scheduler does not yet force the match.
 - **Settings added:** `portal_invite_days`, `parent_checkin_enabled`, `physical_valid_months`, `primary_caregiver_room`.
 - **Not built yet:** emailing the invite, parent messages and daily reports (Phase 9), contracts (Phase 10), invoices and Stripe (Phase 11).
+
+## Phase 9: incidents, daily care, CACFP, messages, audits
+
+- **Sample CACFP pattern.** Breakfast: milk, fruit or vegetable, grain. Lunch and supper: milk, fruit or vegetable, grain, protein. Snacks: any two of the four. This is a simplified default. Your state or sponsor decides; change it in Settings (`cacfp_pattern`). Infant meals follow a different pattern and are not checked.
+- **Meal counts** default to children checked in for that room that day; the cook may type a number. Records can be entered for today or up to 7 days back; older ones need the director.
+- **Incident rules.** A report can be dated up to 14 days back. Parents are told within `incident_notify_minutes` (default 60) or the report is flagged. Closing needs the parent notice recorded. Text may not name other children (a reminder, not enforced).
+- **Who sees messages.** Any floor staff member can read and answer any child's thread (not limited to their room). The cook cannot.
+- **Email wording.** Notices say something new is waiting; they never include report or message text. One new-message email per child per hour. Templates are unapproved until the director approves them; until then the portal still shows everything.
+- **Locked days.** Once a day is sent to the family its entries cannot change; add a message instead.
+- **Sample checklists** (playground, classroom walk, fire drill and emergency, kitchen) are examples for the director to edit.
+- **Not checked by the system:** fire-drill timing, temperatures, state licensing report formats.

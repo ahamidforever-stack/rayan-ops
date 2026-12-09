@@ -112,7 +112,17 @@ FLOOR_ONLY = {
     ("POST", "/api/attendance/check-in"), ("POST", "/api/attendance/check-out"),
     ("POST", "/api/attendance/absent"), ("GET", "/api/health/safety/{child_id}"),
     ("GET", "/api/health/children/{child_id}/caregivers"),
+    ("GET", "/api/incidents"), ("POST", "/api/incidents"), ("GET", "/api/incidents/{iid}"),
+    ("PATCH", "/api/incidents/{iid}"), ("POST", "/api/incidents/{iid}/notice"),
+    ("GET", "/api/care/day"), ("GET", "/api/care/children/{cid}"),
+    ("POST", "/api/care/children/{cid}/entries"), ("POST", "/api/care/entries/{eid}/void"),
+    ("POST", "/api/care/children/{cid}/publish"), ("GET", "/api/care/messages/inbox"),
+    ("GET", "/api/care/messages/{cid}"), ("POST", "/api/care/messages/{cid}"),
+    ("GET", "/api/safety/status"), ("POST", "/api/safety/checklists/{cid}/run"),
+    ("POST", "/api/safety/actions/{aid}/done"),
 }  # fmt: skip
+# The cook may record meals served and nothing else new.
+MEALS_ONLY = {("GET", "/api/care/meals"), ("POST", "/api/care/meals")}
 
 
 @pytest.mark.parametrize("who", ["teacher@demo.example", "cook@demo.example"])
@@ -134,6 +144,8 @@ def test_floor_staff_cannot_reach_manager_routes(db, as_user, who):
         if path in STAFF_ALLOWED or path.startswith(allowed_prefixes) or (method, path) in PUBLIC:
             continue
         if who.startswith("teacher") and (method, path) in FLOOR_ONLY:
+            continue
+        if (method, path) in MEALS_ONLY:
             continue
         url = re.sub(r"\{[^}]+\}", "1", path)
         resp = c.http.request(method, url, headers=c._h(), json=None if method == "GET" else {})

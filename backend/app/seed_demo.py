@@ -17,6 +17,7 @@ from .models import (
     User,
 )
 from .security import hash_password
+from .services import timeclock as tc
 from .services.timeclock import _sha
 from .services.training import expiry_for
 
@@ -123,6 +124,7 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
     db.flush()
     seed_finance_demo(db, as_of)
     seed_families_demo(db, as_of)
+    seed_phase9_demo(db)
     # demo PINs (fake people only): everyone who clocks in uses 123456
     for prof in db.query(StaffProfile).filter(StaffProfile.clock_required.is_(True)):
         if not prof.pin_hash:
@@ -130,6 +132,42 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
     # a demo tablet with a well-known code (fake data only; never created in production)
     if not db.query(KioskDevice).filter_by(name="Demo tablet").first():
         db.add(KioskDevice(name="Demo tablet", token_hash=_sha("demo-kiosk-token")))
+    db.commit()
+
+
+def seed_phase9_demo(db: Session) -> None:
+    """Fake care entries, one shared incident, and two meal records for the demo screens."""
+    from .models import (
+        CareEntry,
+        Child,
+        ChildGuardian,
+        DailyReport,
+        Incident,
+        MealRecord,
+        Room,
+        utcnow,
+    )
+
+    now = utcnow()
+    link = db.query(ChildGuardian).order_by(ChildGuardian.id).first()
+    teacher = db.query(User).filter_by(email="teacher@demo.example").first()
+    if link is None or teacher is None or db.query(Incident).count():
+        return
+    child = db.get(Child, link.child_id)
+    assert child is not None
+    day = tc.local_date(db, now)
+    db.add(CareEntry(child_id=child.id, day=day, at=now, kind="nap", minutes=60, detail="Slept well", created_by_id=teacher.id))  # fmt: skip
+    db.add(CareEntry(child_id=child.id, day=day, at=now, kind="note", detail="Loved the sensory table", created_by_id=teacher.id))  # fmt: skip
+    db.add(DailyReport(child_id=child.id, day=day, summary="A happy, busy day (sample).", published_at=now, published_by_id=teacher.id))  # fmt: skip
+    db.add(Incident(
+        child_id=child.id, occurred_at=now - dt.timedelta(hours=1), location="Playground", category="injury",
+        severity="minor", description="Sample report: small scrape on the knee, cleaned and covered.",
+        action_taken="Washed, bandage applied", reported_by_id=teacher.id, parent_notified_at=now,
+        parent_notified_by_id=teacher.id, parent_notified_how="portal", shared_with_parent=True,
+    ))  # fmt: skip
+    room = db.query(Room).order_by(Room.sort_order).first()
+    if room:
+        db.add(MealRecord(day=day, meal="lunch", room_id=room.id, menu="Sample: chicken, rice, peas, milk", components=["milk", "fruit_veg", "grain", "protein"], children_served=5, recorded_by_id=teacher.id))  # fmt: skip
     db.commit()
 
 

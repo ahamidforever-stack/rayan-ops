@@ -161,6 +161,42 @@ FAMILY = {
             "ar": "خبر سار: توفر مكان لـ {{child_name}}. يرجى الرد قريبًا لنحجزه لكم.",
         },
     ),
+    "parent_daily_update": _t(
+        {
+            "en": "{{child_name}}'s day is ready to read",
+            "es": "El día de {{child_name}} está listo para leer",
+            "ar": "ملخص يوم {{child_name}} جاهز للقراءة",
+        },
+        {
+            "en": "A new update about {{child_name}}'s day is waiting for you in the family portal. Please sign in to read it.",
+            "es": "Hay una nueva actualización sobre el día de {{child_name}} en el portal familiar. Inicie sesión para leerla.",
+            "ar": "هناك تحديث جديد عن يوم {{child_name}} في بوابة العائلة. يرجى تسجيل الدخول لقراءته.",
+        },
+    ),
+    "parent_new_message": _t(
+        {
+            "en": "New message about {{child_name}}",
+            "es": "Nuevo mensaje sobre {{child_name}}",
+            "ar": "رسالة جديدة بخصوص {{child_name}}",
+        },
+        {
+            "en": "Your child's teachers sent you a message about {{child_name}}. Please sign in to the family portal to read and reply.",
+            "es": "Los maestros le enviaron un mensaje sobre {{child_name}}. Inicie sesión en el portal familiar para leerlo y responder.",
+            "ar": "أرسل المعلمون رسالة بخصوص {{child_name}}. يرجى تسجيل الدخول إلى بوابة العائلة للقراءة والرد.",
+        },
+    ),
+    "parent_incident_notice": _t(
+        {
+            "en": "An incident report for {{child_name}}",
+            "es": "Un informe de incidente de {{child_name}}",
+            "ar": "تقرير حادث يخص {{child_name}}",
+        },
+        {
+            "en": "We wrote an incident report about {{child_name}}. Please sign in to the family portal to read it and confirm you have seen it. Call us if you have questions.",
+            "es": "Escribimos un informe de incidente sobre {{child_name}}. Inicie sesión en el portal familiar para leerlo y confirmar que lo vio. Llámenos si tiene preguntas.",
+            "ar": "كتبنا تقرير حادث يخص {{child_name}}. يرجى تسجيل الدخول إلى بوابة العائلة لقراءته وتأكيد الاطلاع. اتصلوا بنا إن كانت لديكم أسئلة.",
+        },
+    ),
 }
 
 STAFF = {

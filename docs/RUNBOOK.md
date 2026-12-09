@@ -87,3 +87,6 @@ Fill in: hosting provider and login owner, domain registrar, email provider acco
 
 ## Upgrading to Phase 8
 `make migrate` (adds migration 0012). Review the four new settings in the Settings screen. No parent can sign in until the office creates a portal link.
+
+## Upgrading to Phase 9
+`make migrate` (migration 0013), then `make seed` to add the three new email templates and the four sample checklists. Approve the templates in Email review before expecting emails. Review the settings `cacfp_meals` and `cacfp_pattern` with your CACFP sponsor.

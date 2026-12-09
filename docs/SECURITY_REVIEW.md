@@ -44,3 +44,9 @@ Scope: the whole app as of Phase 5. Method: read the code paths that handle sign
 - Invite links are signed, expire, and are invalidated by the password change.
 - Health values never reach logs, emails or audit values; unknown fields are rejected on parent updates.
 - Parent check-out is limited to guardians marked can-pickup.
+
+## Phase 9
+- Incident text, care notes and messages are kept out of audit values, logs and emails (tests assert a marker string never appears).
+- Parents see an incident only after it is shared, and only for their own child; acknowledging someone else's child answers not found.
+- The cook role is limited to meal records (checked by the staff-route sweep).
+- Parent message volume is limited by a setting.

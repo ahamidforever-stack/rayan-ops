@@ -18,8 +18,12 @@ erDiagram
     users ||--o{ authorized_pickups : "created_by_id"
     users ||--o{ availability_exceptions : "user_id"
     users ||--o{ availability_windows : "user_id"
+    children ||--o{ care_entries : "child_id"
+    users ||--o{ care_entries : "created_by_id"
     users ||--o{ change_requests : "user_id"
     users ||--o{ change_requests : "decided_by_id"
+    safety_checklists ||--o{ checklist_runs : "checklist_id"
+    users ||--o{ checklist_runs : "done_by_id"
     children ||--o{ child_billing : "child_id"
     users ||--o{ child_billing : "created_by_id"
     children ||--o{ child_guardians : "child_id"
@@ -30,8 +34,18 @@ erDiagram
     children ||--o{ child_slots : "child_id"
     rooms ||--o{ children : "room_override_id"
     leads ||--o{ children : "lead_id"
+    checklist_runs ||--o{ corrective_actions : "run_id"
+    users ||--o{ corrective_actions : "assigned_to_id"
+    users ||--o{ corrective_actions : "done_by_id"
+    children ||--o{ daily_reports : "child_id"
+    users ||--o{ daily_reports : "published_by_id"
     users ||--o{ expenses : "created_by_id"
     users ||--o{ guardians : "user_id"
+    children ||--o{ incidents : "child_id"
+    users ||--o{ incidents : "reported_by_id"
+    users ||--o{ incidents : "parent_notified_by_id"
+    users ||--o{ incidents : "parent_ack_by_id"
+    users ||--o{ incidents : "closed_by_id"
     leads ||--o{ lead_notes : "lead_id"
     users ||--o{ lead_notes : "author_id"
     users ||--o{ lead_notes : "mentioned_user_id"
@@ -39,8 +53,12 @@ erDiagram
     users ||--o{ lead_tasks : "assigned_to_id"
     users ||--o{ leads : "assigned_user_id"
     users ||--o{ leads : "created_by_id"
+    rooms ||--o{ meal_records : "room_id"
+    users ||--o{ meal_records : "recorded_by_id"
     template_versions ||--o{ messages : "template_version_id"
     leads ||--o{ paperwork_items : "lead_id"
+    children ||--o{ parent_messages : "child_id"
+    users ||--o{ parent_messages : "sender_user_id"
     children ||--o{ primary_caregivers : "child_id"
     users ||--o{ primary_caregivers : "user_id"
     users ||--o{ primary_caregivers : "created_by_id"
@@ -146,6 +164,20 @@ erDiagram
 | start_time | TIME | no |  |
 | end_time | TIME | no |  |
 
+## care_entries
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| day | DATE | no | index |
+| at | DATETIME | no |  |
+| kind | VARCHAR(12) | no |  |
+| detail | VARCHAR(300) | yes |  |
+| minutes | INTEGER | yes |  |
+| created_by_id | INTEGER | no | FK users.id |
+| voided | BOOLEAN | no | default False |
+
 ## change_requests
 
 | Column | Type | Null | Notes |
@@ -160,6 +192,17 @@ erDiagram
 | decided_by_id | INTEGER | yes | FK users.id |
 | decided_at | DATETIME | yes |  |
 | decision_note | VARCHAR(500) | yes |  |
+
+## checklist_runs
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| checklist_id | INTEGER | no | FK safety_checklists.id, index |
+| run_on | DATE | no | index |
+| done_by_id | INTEGER | no | FK users.id |
+| results | JSON | no |  |
+| created_at | DATETIME | no |  |
 
 ## child_billing
 
@@ -244,6 +287,35 @@ Unique together: child_id, guardian_id
 | date | DATE | no | unique |
 | reason | VARCHAR(200) | no | default '' |
 
+## corrective_actions
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| run_id | INTEGER | yes | FK checklist_runs.id |
+| item | VARCHAR(300) | no |  |
+| description | VARCHAR(500) | yes |  |
+| assigned_to_id | INTEGER | yes | FK users.id |
+| due_date | DATE | yes |  |
+| status | VARCHAR(10) | no | default 'open' |
+| done_by_id | INTEGER | yes | FK users.id |
+| done_at | DATETIME | yes |  |
+| done_note | VARCHAR(300) | yes |  |
+| created_at | DATETIME | no |  |
+
+## daily_reports
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| day | DATE | no | index |
+| summary | VARCHAR(1000) | yes |  |
+| published_at | DATETIME | yes |  |
+| published_by_id | INTEGER | yes | FK users.id |
+
+Unique together: child_id, day
+
 ## expenses
 
 | Column | Type | Null | Notes |
@@ -271,6 +343,34 @@ Unique together: child_id, guardian_id
 | language | VARCHAR(5) | no | default 'en' |
 | user_id | INTEGER | yes | FK users.id, unique |
 | active | BOOLEAN | no | default True |
+| created_at | DATETIME | no |  |
+
+## incidents
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| occurred_at | DATETIME | no |  |
+| location | VARCHAR(120) | yes |  |
+| category | VARCHAR(20) | no |  |
+| severity | VARCHAR(10) | no |  |
+| description | VARCHAR(1500) | no |  |
+| action_taken | VARCHAR(1000) | yes |  |
+| medical_attention | BOOLEAN | no | default False |
+| reported_by_id | INTEGER | no | FK users.id |
+| parent_notified_at | DATETIME | yes |  |
+| parent_notified_by_id | INTEGER | yes | FK users.id |
+| parent_notified_how | VARCHAR(20) | yes |  |
+| shared_with_parent | BOOLEAN | no | default False |
+| parent_ack_at | DATETIME | yes |  |
+| parent_ack_by_id | INTEGER | yes | FK users.id |
+| follow_up | VARCHAR(1000) | yes |  |
+| status | VARCHAR(10) | no | default 'open' |
+| closed_by_id | INTEGER | yes | FK users.id |
+| closed_at | DATETIME | yes |  |
+| voided | BOOLEAN | no | default False |
+| void_reason | VARCHAR(250) | yes |  |
 | created_at | DATETIME | no |  |
 
 ## kiosk_devices
@@ -347,6 +447,23 @@ Unique together: child_id, guardian_id
 | activated_at | DATETIME | yes |  |
 | created_by_id | INTEGER | yes | FK users.id |
 
+## meal_records
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| day | DATE | no | index |
+| meal | VARCHAR(20) | no |  |
+| room_id | INTEGER | no | FK rooms.id |
+| menu | VARCHAR(500) | no |  |
+| components | JSON | no |  |
+| children_served | INTEGER | no |  |
+| note | VARCHAR(300) | yes |  |
+| recorded_by_id | INTEGER | no | FK users.id |
+| recorded_at | DATETIME | no |  |
+
+Unique together: day, meal, room_id
+
 ## message_templates
 
 | Column | Type | Null | Notes |
@@ -397,6 +514,18 @@ Unique together: key, language, channel
 | done_at | DATETIME | yes |  |
 
 Unique together: lead_id, item
+
+## parent_messages
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| sender_user_id | INTEGER | no | FK users.id |
+| from_parent | BOOLEAN | no |  |
+| body | VARCHAR(2000) | no |  |
+| created_at | DATETIME | no | index |
+| read_at | DATETIME | yes |  |
 
 ## primary_caregivers
 
@@ -461,6 +590,16 @@ Unique together: lead_id, item
 | sort_order | INTEGER | no | default 0 |
 | active | BOOLEAN | no | default True |
 | confirmed | BOOLEAN | no | default False |
+
+## safety_checklists
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| name | VARCHAR(120) | no | unique |
+| frequency | VARCHAR(10) | no |  |
+| items | JSON | no |  |
+| active | BOOLEAN | no | default True |
 
 ## schedules
 

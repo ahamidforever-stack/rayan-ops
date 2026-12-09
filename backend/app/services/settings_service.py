@@ -541,6 +541,30 @@ DEFAULTS.update(
             "Employer payroll costs added on top of wages in finance reports, in percent (7.65 = Social Security and Medicare only; ask your accountant about unemployment tax and workers' compensation)",
             True,
         ),
+        "incident_notify_minutes": (
+            60,
+            "operations",
+            "Minutes after an incident within which the parent should be told. Later is flagged.",
+            True,
+        ),
+        "cacfp_meals": (
+            "breakfast,am_snack,lunch,pm_snack",
+            "operations",
+            "Meals and snacks served each day, in order (breakfast, am_snack, lunch, pm_snack, supper).",
+            True,
+        ),
+        "cacfp_pattern": (
+            "breakfast=milk+fruit_veg+grain;lunch=milk+fruit_veg+grain+protein;supper=milk+fruit_veg+grain+protein;snack=2of4",
+            "operations",
+            "Required meal components. 'snack=2of4' means any two of milk, fruit_veg, grain, protein. Check against your state CACFP rules before relying on it.",
+            True,
+        ),
+        "parent_message_max_per_day": (
+            20,
+            "operations",
+            "Most messages one parent may send in a day (stops runaway use).",
+            False,
+        ),
         "portal_invite_days": (
             7,
             "operations",

@@ -61,6 +61,22 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 |---|---|---|---|---|
 | GET | `/calendar/{token}.ics` | public (own secret, token or device code) |  |  |
 
+## care
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/care/children/{cid}` | admin, director, office_assistant, teacher, substitute | day |  |
+| POST | `/api/care/children/{cid}/entries` | admin, director, office_assistant, teacher, substitute |  | app__routers__care__EntryIn |
+| POST | `/api/care/children/{cid}/publish` | admin, director, office_assistant, teacher, substitute |  | app__routers__care__PublishIn |
+| GET | `/api/care/day` | admin, director, office_assistant, teacher, substitute | day, room_id |  |
+| POST | `/api/care/entries/{eid}/void` | admin, director, office_assistant, teacher, substitute |  |  |
+| GET | `/api/care/meals` | admin, director, office_assistant, teacher, substitute, cook | day |  |
+| POST | `/api/care/meals` | admin, director, office_assistant, teacher, substitute, cook |  | MealIn |
+| GET | `/api/care/meals/month` | admin, director, office_assistant | year, month |  |
+| GET | `/api/care/messages/inbox` | admin, director, office_assistant, teacher, substitute |  |  |
+| GET | `/api/care/messages/{cid}` | admin, director, office_assistant, teacher, substitute |  |  |
+| POST | `/api/care/messages/{cid}` | admin, director, office_assistant, teacher, substitute |  | MessageIn |
+
 ## children
 
 | Method | Path | Who | Query | Body |
@@ -142,6 +158,19 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/health/review` | admin, director, office_assistant |  |  |
 | GET | `/api/health/safety/{child_id}` | admin, director, office_assistant, teacher, substitute |  |  |
 
+## incidents
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/incidents` | admin, director, office_assistant, teacher, substitute | status, days |  |
+| POST | `/api/incidents` | admin, director, office_assistant, teacher, substitute |  | IncidentIn |
+| GET | `/api/incidents/attention` | admin, director, office_assistant |  |  |
+| GET | `/api/incidents/{iid}` | admin, director, office_assistant, teacher, substitute |  |  |
+| PATCH | `/api/incidents/{iid}` | admin, director, office_assistant, teacher, substitute |  | AmendIn |
+| POST | `/api/incidents/{iid}/close` | admin, director, office_assistant |  | CloseIn |
+| POST | `/api/incidents/{iid}/notice` | admin, director, office_assistant, teacher, substitute |  | NoticeIn |
+| POST | `/api/incidents/{iid}/void` | admin, director, office_assistant |  | app__routers__incidents__VoidIn |
+
 ## insights
 
 | Method | Path | Who | Query | Body |
@@ -222,7 +251,12 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/parent/children/{child_id}/check-out` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/health` | parent_user |  |  |
 | PUT | `/api/parent/children/{child_id}/health` | parent_user |  | app__routers__parent__HealthIn |
+| GET | `/api/parent/children/{child_id}/incidents` | parent_user |  |  |
+| POST | `/api/parent/children/{child_id}/incidents/{incident_id}/acknowledge` | parent_user |  |  |
+| GET | `/api/parent/children/{child_id}/messages` | parent_user |  |  |
+| POST | `/api/parent/children/{child_id}/messages` | parent_user |  | MessageIn |
 | GET | `/api/parent/children/{child_id}/pickups` | parent_user |  |  |
+| GET | `/api/parent/children/{child_id}/updates` | parent_user | days |  |
 | GET | `/api/parent/me` | parent_user |  |  |
 
 ## public
@@ -230,6 +264,18 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
 | GET | `/u/{token}` | public (own secret, token or device code) |  |  |
+
+## safety
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| POST | `/api/safety/actions/{aid}/assign` | admin, director, office_assistant |  | AssignIn |
+| POST | `/api/safety/actions/{aid}/done` | admin, director, office_assistant, teacher, substitute |  | DoneIn |
+| POST | `/api/safety/checklists` | admin, director, office_assistant |  | ChecklistIn |
+| PUT | `/api/safety/checklists/{cid}` | admin, director, office_assistant |  | ChecklistIn |
+| POST | `/api/safety/checklists/{cid}/run` | admin, director, office_assistant, teacher, substitute |  | RunIn |
+| GET | `/api/safety/runs` | admin, director, office_assistant | checklist_id |  |
+| GET | `/api/safety/status` | admin, director, office_assistant, teacher, substitute |  |  |
 
 ## scheduling
 
@@ -243,7 +289,7 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/schedules` | admin, director, office_assistant |  | ScheduleIn |
 | GET | `/api/schedules/{schedule_id}` | admin, director, office_assistant |  |  |
 | GET | `/api/schedules/{schedule_id}/cost` | admin, director, office_assistant |  |  |
-| POST | `/api/schedules/{schedule_id}/publish` | admin, director, office_assistant |  | PublishIn |
+| POST | `/api/schedules/{schedule_id}/publish` | admin, director, office_assistant |  | app__routers__scheduling__PublishIn |
 | POST | `/api/schedules/{schedule_id}/shifts` | admin, director, office_assistant |  | ShiftIn |
 | GET | `/api/schedules/{schedule_id}/signin` | admin, director, office_assistant | date |  |
 | GET | `/api/schedules/{schedule_id}/signin.pdf` | admin, director, office_assistant | date |  |
@@ -311,8 +357,8 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/timeclock/board` | admin, director, office_assistant | date |  |
 | POST | `/api/timeclock/day-hours` | director, office_assistant |  | DayHoursIn |
 | GET | `/api/timeclock/entries` | admin, director, office_assistant | start, end, user_id |  |
-| POST | `/api/timeclock/entries` | director, office_assistant |  | EntryIn |
-| PUT | `/api/timeclock/entries/{eid}` | director, office_assistant |  | EntryIn |
+| POST | `/api/timeclock/entries` | director, office_assistant |  | app__routers__timeclock__EntryIn |
+| PUT | `/api/timeclock/entries/{eid}` | director, office_assistant |  | app__routers__timeclock__EntryIn |
 | POST | `/api/timeclock/entries/{eid}/void` | director, office_assistant |  | app__routers__timeclock__VoidIn |
 | GET | `/api/timeclock/hours` | admin, director, office_assistant | start, end |  |
 | GET | `/api/timeclock/payroll.csv` | admin, director, office_assistant | start, end, format |  |
