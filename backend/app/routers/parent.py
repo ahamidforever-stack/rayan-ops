@@ -1,0 +1,170 @@
+"""Parent portal. A parent sees only children linked to their own guardian record."""
+
+import datetime as dt
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
+
+from ..db import get_db
+from ..deps import parent_user
+from ..models import Attendance, Child, ChildGuardian, Guardian, User, utcnow
+from ..services import attendance as att
+from ..services import audit, families
+from ..services import health as hs
+from ..services import timeclock as tc
+from ..services.settings_service import get_setting
+
+router = APIRouter(prefix="/api/parent", tags=["parent"])
+
+
+class HealthIn(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid"
+    )  # unknown fields (like immunization status) are refused
+
+    allergies: str | None = None
+    medications: str | None = None
+    conditions: str | None = None
+    dietary: str | None = None
+    special_instructions: str | None = None
+    physician_name: str | None = None
+    physician_phone: str | None = None
+    physical_date: dt.date | None = None
+
+
+class OutIn(BaseModel):
+    note: str | None = Field(default=None, max_length=200)
+
+
+def _guardian(db: Session, user: User) -> Guardian:
+    g = families.guardian_for(db, user)
+    if g is None:
+        raise HTTPException(403, "this account is not linked to a family")
+    return g
+
+
+def _own_child(db: Session, g: Guardian, child_id: int) -> Child:
+    """Unknown id and someone else's child look identical: not found."""
+    for c in families.children_of(db, g):
+        if c.id == child_id:
+            return c
+    raise HTTPException(404, "child not found")
+
+
+def _run(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except att.AttendanceError as e:
+        raise HTTPException(409, str(e)) from e
+
+
+def _enabled(db: Session) -> None:
+    if not get_setting(db, "parent_checkin_enabled"):
+        raise HTTPException(
+            403, "check-in from the portal is turned off; please see the front desk"
+        )
+
+
+@router.get("/me")
+def me(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:
+    g = _guardian(db, user)
+    now = utcnow()
+    kids = []
+    for c in families.children_of(db, g):
+        link = db.query(ChildGuardian).filter_by(child_id=c.id, guardian_id=g.id, active=True).one()
+        kids.append({
+            "id": c.id, "name": c.name, "can_pickup": link.can_pickup,
+            "today": att.parent_status(db, c, now),
+        })  # fmt: skip
+    return {"guardian": {"id": g.id, "name": g.name, "language": g.language}, "children": kids,
+            "checkin_enabled": bool(get_setting(db, "parent_checkin_enabled"))}  # fmt: skip
+
+
+@router.get("/children/{child_id}/attendance")
+def history(
+    child_id: int, days: int = 14, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> list[dict]:
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    since = tc.local_date(db, utcnow()) - dt.timedelta(days=max(1, min(days, 90)))
+    rows = (
+        db.query(Attendance)
+        .filter(Attendance.child_id == c.id, Attendance.day >= since, Attendance.voided.is_(False))
+        .order_by(Attendance.day.desc(), Attendance.id.desc())
+    )
+    return [
+        {"day": a.day, "status": a.status, "checked_in_at": a.checked_in_at, "checked_out_at": a.checked_out_at,
+         "dropped_off_by": a.dropped_off_by, "picked_up_by": a.picked_up_by}
+        for a in rows
+    ]  # fmt: skip
+
+
+@router.post("/children/{child_id}/check-in", status_code=201)
+def check_in(
+    child_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> dict:
+    _enabled(db)
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    row = _run(att.check_in, db, c, utcnow(), guardian=g)
+    audit.log(db, user, "parent_check_in", "attendance", row.id, after={"child_id": c.id})
+    db.commit()
+    return {"id": row.id}
+
+
+@router.post("/children/{child_id}/check-out")
+def check_out(
+    child_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> dict:
+    _enabled(db)
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    row = _run(att.check_out, db, c, utcnow(), guardian=g)
+    audit.log(db, user, "parent_check_out", "attendance", row.id, after={"child_id": c.id})
+    db.commit()
+    return {"id": row.id}
+
+
+@router.get("/children/{child_id}/health")
+def get_health(
+    child_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> dict:
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    audit.log(db, user, "view", "child_health", c.id)
+    db.commit()
+    return hs.parent_view(hs.get_or_none(db, c.id))
+
+
+@router.put("/children/{child_id}/health")
+def put_health(
+    child_id: int, body: HealthIn, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> dict:
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    try:
+        rec, changed = hs.apply(
+            db,
+            c,
+            body.model_dump(exclude_unset=True),
+            user,
+            tc.local_date(db, utcnow()),
+            by_parent=True,
+        )
+    except (hs.HealthError, ValueError) as e:
+        raise HTTPException(422, str(e)) from e
+    audit.log(
+        db, user, "parent_update", "child_health", c.id, after={"fields": changed}
+    )  # names only
+    db.commit()
+    return hs.parent_view(rec)
+
+
+@router.get("/children/{child_id}/pickups")
+def pickups(
+    child_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> list[dict]:
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    return families.pickup_options(db, c.id)

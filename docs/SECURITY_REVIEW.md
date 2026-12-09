@@ -38,3 +38,9 @@ Scope: the whole app as of Phase 5. Method: read the code paths that handle sign
 2. Run behind the web server rate limit for `/api/auth/login`.
 3. Turn on encrypted off-site backups and do one restore drill (RUNBOOK).
 4. Ask an outside person to try the sign-in and the role rules once before go-live (the checks above are not a substitute for a human review).
+
+## Phase 8: parent portal
+- Three auth dependencies: `any_user` (me, status, password), `current_user` (staff only, refuses parents), `parent_user` (parents only). `tests/test_phase8.py` calls every route as a parent.
+- Invite links are signed, expire, and are invalidated by the password change.
+- Health values never reach logs, emails or audit values; unknown fields are rejected on parent updates.
+- Parent check-out is limited to guardians marked can-pickup.

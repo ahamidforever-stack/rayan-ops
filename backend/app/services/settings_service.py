@@ -541,6 +541,30 @@ DEFAULTS.update(
             "Employer payroll costs added on top of wages in finance reports, in percent (7.65 = Social Security and Medicare only; ask your accountant about unemployment tax and workers' compensation)",
             True,
         ),
+        "portal_invite_days": (
+            7,
+            "operations",
+            "Days a parent portal set-password link stays valid. The link works once.",
+            True,
+        ),
+        "parent_checkin_enabled": (
+            True,
+            "operations",
+            "Parents may check their own child in and out from the portal.",
+            True,
+        ),
+        "physical_valid_months": (
+            12,
+            "operations",
+            "A child's physical exam is listed as overdue this many months after its date.",
+            True,
+        ),
+        "primary_caregiver_room": (
+            "Infant",
+            "operations",
+            "Children in this room should each have one primary caregiver.",
+            True,
+        ),
         "expense_categories": (
             [
                 "Rent or mortgage",

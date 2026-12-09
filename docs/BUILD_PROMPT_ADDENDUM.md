@@ -38,3 +38,9 @@ Confirmed decisions: amounts are **entered per child** (state CCA amount and co-
 ## E. Documents requested along the way
 
 Director guide with every email template (type and category), email templates document, director questions, go-live pack, final QA with completion percentages, developer handover, and the business scope and process guide (`docs/BUSINESS_SCOPE_AND_PROCESS.md`). All are in `docs/`.
+
+## F. Phases 8 to 11: families, daily care, contracts and billing
+
+Requested text (from the president): rebuild the uncovered areas of the developer's Odoo menu: check-in and pickup board with actual attendance; incident and safety reports; daily care reports and CACFP; enrollment contracts and e-sign; tuition and subsidy invoices with payments received; health records; infant care and primary caregivers; quality assurance and safety audits. Also: create invoices for parents, integrate Stripe, and offer auto-pay. Parents get a **portal with login** so they can check children in and out and receive daily updates from teachers.
+
+Confirmed decisions: four phases, stopping for approval after each. Phase 8: parent accounts and portal, check-in and pickup board, health records, primary caregivers. Phase 9: incidents, daily care reports and CACFP, parent updates and messages, audits. Phase 10: contracts with built-in e-sign. Phase 11: invoices, payments, Stripe (hosted pages, test mode only until the director approves live mode) and auto-pay. Details: `docs/PHASE_8_PLAN.md`.

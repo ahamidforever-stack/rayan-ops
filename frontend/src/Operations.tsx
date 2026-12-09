@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
 
-type Ratio = { open: boolean; rooms: { room: string; children: number; required: number; teachers_in: number; status: string; ratio_limit: number }[] };
+type Ratio = { open: boolean; rooms: { room: string; children: number; here: number; required: number; teachers_in: number; status: string; ratio_limit: number }[] };
 type Cca = { follow_up_after_days: number; count: number; families: { lead_id: number; parent_name: string; child_name: string | null; status: string; days_in_status: number; needs_follow_up: boolean }[] };
 type Callouts = { count: number; open: { shift_id: number; date: string; start: string; end: string; room: string | null; called_out: string; substitutes_first: { user_id: number; name: string; job_title: string; hours_this_week: number; phone: string | null }[] }[] };
 type Attention = { overdue: number; unstaffed: number; items: { id: number; time: string; task: string; room: string; user: string | null; status: string }[] };
@@ -34,9 +34,9 @@ export default function Operations() {
         <h2>Ratios right now <button onClick={load}>Refresh</button></h2>
         {!ratio ? <p>Loading...</p> : !ratio.open ? <p>The center is closed right now.</p> : (
           <table>
-            <thead><tr><th>Room</th><th className="num">Children expected</th><th className="num">Teachers needed</th><th className="num">Teachers clocked in</th><th>Status</th></tr></thead>
+            <thead><tr><th>Room</th><th className="num">Children expected</th><th className="num">Children here now</th><th className="num">Teachers needed</th><th className="num">Teachers clocked in</th><th>Status</th></tr></thead>
             <tbody>{ratio.rooms.map((r) => (
-              <tr key={r.room} className={r.status === "short" ? "overdue" : ""}><td>{r.room}</td><td className="num">{r.children}</td><td className="num">{r.required}</td><td className="num">{r.teachers_in}</td><td>{r.status === "short" ? "Short" : r.status === "empty" ? "No children" : "OK"}</td></tr>
+              <tr key={r.room} className={r.status === "short" ? "overdue" : ""}><td>{r.room}</td><td className="num">{r.children}</td><td className="num">{r.here}</td><td className="num">{r.required}</td><td className="num">{r.teachers_in}</td><td>{r.status === "short" ? "Short" : r.status === "empty" ? "No children" : "OK"}</td></tr>
             ))}</tbody>
           </table>
         )}

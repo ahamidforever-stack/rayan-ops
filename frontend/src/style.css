@@ -73,3 +73,7 @@ td.num, th.num { text-align: right; }
 .panel { background: #fff; border-radius: 8px; padding: 12px; box-shadow: 0 1px 2px #0002; margin: 12px 0; }
 .note { background: #fff8e1; border-left: 4px solid #b26a00; padding: 6px 10px; margin: 6px 0; }
 tfoot th { border-top: 2px solid #90a4ae; }
+.badge { background: #546e7a; }
+.badge.bad { background: #b00020; }
+.portal { max-width: 720px; margin: 0 auto; }
+.portal button { min-height: 44px; font-size: 16px; }

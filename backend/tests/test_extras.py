@@ -104,7 +104,10 @@ def test_rate_quoting_and_offer_emails_wait_for_the_director(demo, as_user):
     assert director.post(f"/api/messages/{rates.id}/release").json()["status"] == "queued"
     assert director.post(f"/api/messages/{rates.id}/release").status_code == 409
     assert director.post(f"/api/messages/{offer.id}/discard").json()["status"] == "skipped"
-    notifications.process_queue(demo, MemoryProvider(), TUESDAY_MORNING + dt.timedelta(hours=1))  # fmt: skip
+    # a release is stamped with the real clock, so send at a working-hours time after it
+    later = dt.datetime.now(dt.UTC) + dt.timedelta(days=1)
+    later = (later + dt.timedelta(days=(1 - later.weekday()) % 7)).replace(hour=16, minute=0, second=0, microsecond=0)  # fmt: skip
+    notifications.process_queue(demo, MemoryProvider(), later)
     demo.refresh(rates), demo.refresh(offer)
     assert rates.status == "sent" and offer.status == "skipped"
 

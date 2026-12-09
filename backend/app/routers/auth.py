@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from ..config import get_config
 from ..db import get_db
-from ..deps import current_user, partial_user
+from ..deps import any_user, partial_user
 from ..models import Role, User, utcnow
 from ..security import hash_password, make_session, read_session, throttle, verify_password
 from ..services import audit
@@ -75,7 +75,7 @@ def logout(response: Response):
 
 
 @router.get("/me")
-def me(user: User = Depends(current_user)):
+def me(user: User = Depends(any_user)):
     return _user_out(user)
 
 
@@ -112,7 +112,7 @@ def totp_confirm(
 
 
 @router.get("/status")
-def status(_: User = Depends(current_user)):
+def status(_: User = Depends(any_user)):
     return {"ok": True}
 
 
@@ -126,7 +126,7 @@ def change_password(
     body: PasswordIn,
     response: Response,
     db: Session = Depends(get_db),
-    user: User = Depends(current_user),
+    user: User = Depends(any_user),
 ):
     if not verify_password(body.current_password, user.password_hash):
         raise HTTPException(401, "current password is wrong")
@@ -139,3 +139,23 @@ def change_password(
     db.commit()
     _set_cookies(response, user.id, True)  # this device stays signed in
     return {"ok": True}
+
+
+class SetPasswordIn(BaseModel):
+    token: str
+    new_password: str = Field(min_length=12)
+
+
+@router.post("/set-password")
+def set_password(body: SetPasswordIn, response: Response, db: Session = Depends(get_db)):
+    """Parent portal invitation: the one-time link from the office sets the first password."""
+    from ..services import families
+
+    try:
+        user = families.redeem_invite(db, body.token, body.new_password)
+    except families.FamilyError as e:
+        raise HTTPException(422, str(e)) from e
+    audit.log(db, user, "portal_password_set", "user", user.id)
+    db.commit()
+    _set_cookies(response, user.id, True)
+    return {"user": _user_out(user)}

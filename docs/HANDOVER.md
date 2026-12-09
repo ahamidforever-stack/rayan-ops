@@ -77,3 +77,6 @@ Development: `make dev` (Docker) or run `uvicorn app.main:app --reload`, `python
 - Frontend has no unit tests; coverage is by Playwright smoke and accessibility scans.
 - Run exactly one worker. On PostgreSQL a second worker exits at start-up (advisory lock); each worker job is isolated so one failure never stops email sending.
 - Settings and email wording marked "needs confirmation" in `docs/ASSUMPTIONS.md` are the director's decisions.
+
+## Phase 8 (pending approval)
+Parent portal, attendance board, health records, primary caregivers. See `docs/PHASE_8_PLAN.md`, `docs/ASSUMPTIONS.md`. Migration 0012. New roles: parent. Dependencies: `any_user`, `current_user` (staff only), `parent_user` in `app/deps.py`.

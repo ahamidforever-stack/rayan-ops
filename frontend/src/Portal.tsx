@@ -1,0 +1,95 @@
+import { FormEvent, useEffect, useState } from "react";
+import { api, User } from "./api";
+
+type Today = { status: "not_here_yet" | "here" | "picked_up" | "absent"; checked_in_at: string | null; checked_out_at: string | null; picked_up_by: string | null };
+type Me = { guardian: { id: number; name: string }; checkin_enabled: boolean; children: { id: number; name: string; can_pickup: boolean; today: Today }[] };
+type Hist = { day: string; status: string; checked_in_at: string | null; checked_out_at: string | null; dropped_off_by: string | null; picked_up_by: string | null };
+type Health = Record<string, string | boolean | null | undefined> & { needs_review?: boolean };
+
+const time = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "");
+const LABEL: Record<Today["status"], string> = { not_here_yet: "Not here yet", here: "Here now", picked_up: "Picked up", absent: "Absent today" };
+const FIELDS: [string, string][] = [
+  ["allergies", "Allergies"], ["medications", "Medications"], ["conditions", "Medical conditions"], ["dietary", "Diet"],
+  ["special_instructions", "Anything the teachers should know"], ["physician_name", "Doctor"], ["physician_phone", "Doctor's phone"],
+];
+
+function HealthForm({ childId, name }: { childId: number; name: string }) {
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [physical, setPhysical] = useState("");
+  const [review, setReview] = useState(false);
+  const [note, setNote] = useState(""); const [error, setError] = useState("");
+  useEffect(() => {
+    api<Health>(`/api/parent/children/${childId}/health`).then((r) => {
+      setForm(Object.fromEntries(FIELDS.map(([k]) => [k, String(r[k] ?? "")])));
+      setPhysical(String(r.physical_date ?? "")); setReview(!!r.needs_review);
+    }).catch((e) => setError((e as Error).message));
+  }, [childId]);
+  async function save(e: FormEvent) {
+    e.preventDefault(); setError(""); setNote("");
+    try { await api(`/api/parent/children/${childId}/health`, "PUT", { ...form, physical_date: physical || null }); setNote("Saved. The office will check it."); setReview(true); }
+    catch (err) { setError((err as Error).message); }
+  }
+  return (
+    <form onSubmit={save} aria-label={`Health information for ${name}`}>
+      {review && <p><small>Waiting for the office to check your last update.</small></p>}
+      {FIELDS.map(([k, lbl]) => (
+        <div key={k}><label>{lbl}<br /><input style={{ width: "100%" }} value={form[k] ?? ""} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></label></div>
+      ))}
+      <div><label>Date of last physical<br /><input type="date" value={physical} onChange={(e) => setPhysical(e.target.value)} /></label></div>
+      <button>Save health information</button>
+      <p className="ok" role="status">{note}</p><p className="error" role="alert">{error}</p>
+    </form>
+  );
+}
+
+export default function Portal({ user, onLogout }: { user: User; onLogout: () => void }) {
+  const [me, setMe] = useState<Me | null>(null);
+  const [error, setError] = useState(""); const [note, setNote] = useState("");
+  const [open, setOpen] = useState<{ id: number; what: "history" | "health" } | null>(null);
+  const [hist, setHist] = useState<Hist[]>([]);
+  const load = () => api<Me>("/api/parent/me").then(setMe).catch((e) => setError((e as Error).message));
+  useEffect(() => { load(); }, []);
+  async function act(id: number, what: "check-in" | "check-out", name: string) {
+    setError(""); setNote("");
+    try { await api(`/api/parent/children/${id}/${what}`, "POST"); setNote(what === "check-in" ? `${name} is checked in.` : `${name} is checked out.`); load(); }
+    catch (e) { setError((e as Error).message); }
+  }
+  async function showHistory(id: number) {
+    setOpen({ id, what: "history" });
+    setHist(await api<Hist[]>(`/api/parent/children/${id}/attendance`));
+  }
+  return (
+    <>
+      <header><strong>Rayan Academy Families</strong><span>{user.name} <button onClick={onLogout}>Sign out</button></span></header>
+      <main className="portal">
+        <h1>Welcome{me ? `, ${me.guardian.name}` : ""}</h1>
+        <p className="ok" role="status">{note}</p><p className="error" role="alert">{error}</p>
+        {me && me.children.length === 0 && <p>No children are linked to your account yet. Please ask the front desk.</p>}
+        {me?.children.map((c) => (
+          <section key={c.id} aria-label={c.name}>
+            <h2>{c.name}</h2>
+            <p><strong>{LABEL[c.today.status]}</strong>
+              {c.today.checked_in_at && <> · in at {time(c.today.checked_in_at)}</>}
+              {c.today.checked_out_at && <> · out at {time(c.today.checked_out_at)}{c.today.picked_up_by ? ` with ${c.today.picked_up_by}` : ""}</>}</p>
+            {me.checkin_enabled && (c.today.status === "not_here_yet" || c.today.status === "picked_up" || c.today.status === "absent") && <button onClick={() => act(c.id, "check-in", c.name)}>Check {c.name} in</button>}
+            {me.checkin_enabled && c.today.status === "here" && c.can_pickup && <button onClick={() => act(c.id, "check-out", c.name)}>Check {c.name} out</button>}
+            {!me.checkin_enabled && <p><small>Please check in and out at the front desk.</small></p>}
+            <p>
+              <button onClick={() => showHistory(c.id)}>Recent days for {c.name}</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "health" })}>Health information for {c.name}</button>
+            </p>
+            {open?.id === c.id && open.what === "history" && (
+              hist.length === 0 ? <p>No visits in the last two weeks.</p> : (
+                <table aria-label={`Recent days for ${c.name}`}>
+                  <thead><tr><th>Day</th><th>Status</th><th>In</th><th>Out</th></tr></thead>
+                  <tbody>{hist.map((h, i) => <tr key={i}><td>{h.day}</td><td>{h.status === "absent" ? "Absent" : "Present"}</td><td>{time(h.checked_in_at)} {h.dropped_off_by && <small>{h.dropped_off_by}</small>}</td><td>{time(h.checked_out_at)} {h.picked_up_by && <small>{h.picked_up_by}</small>}</td></tr>)}</tbody>
+                </table>
+              )
+            )}
+            {open?.id === c.id && open.what === "health" && <HealthForm childId={c.id} name={c.name} />}
+          </section>
+        ))}
+      </main>
+    </>
+  );
+}

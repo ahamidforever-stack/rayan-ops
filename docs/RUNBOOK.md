@@ -84,3 +84,6 @@ Fill in: hosting provider and login owner, domain registrar, email provider acco
 3. The director sets the weekly amounts for each enrolled child (Finance, Revenue by child), enters overheads and the director's salary, confirms the employer-cost percentage in Settings, and checks that every clocked person has an hourly rate.
 4. Restart the API.
 
+
+## Upgrading to Phase 8
+`make migrate` (adds migration 0012). Review the four new settings in the Settings screen. No parent can sign in until the office creates a portal link.

@@ -180,3 +180,13 @@ Starting guesses to confirm:
 - **Not built:** invoices, payments received, taxes, accounting or bank links, budgets, per-room profit, exports to a spreadsheet.
 - **Found and fixed during this phase:** two earlier tests depended on the real date and failed on a Saturday (they now use a fixed test clock). No product code was affected.
 
+
+## Phase 8: families, attendance, health, primary caregivers
+
+- **Parent accounts** are made by the office from a guardian record. The office gets a one-time set-password link (valid `portal_invite_days`, dead once used). It is not emailed yet; staff pass it on. Parents do not need two-step sign-in; staff managers still do.
+- **A parent sees only their own linked children.** Another family's child answers "not found". A test calls every route as a parent to prove it.
+- **Pickup:** only a guardian marked "can pick up" or a listed authorized person. A manager may override with a name and reason. Records are voided, never deleted.
+- **Health records:** values are never written to logs, emails or the audit trail (only which fields changed and who viewed). Managers see everything; teachers see a safety view (allergies, diet, "has medication" yes/no); the board shows flags only. A parent edit marks the record "needs review"; parents cannot mark immunizations complete.
+- **Primary caregivers:** the system shows infants without a primary caregiver. It is an alert only; the scheduler does not yet force the match.
+- **Settings added:** `portal_invite_days`, `parent_checkin_enabled`, `physical_valid_months`, `primary_caregiver_room`.
+- **Not built yet:** emailing the invite, parent messages and daily reports (Phase 9), contracts (Phase 10), invoices and Stripe (Phase 11).

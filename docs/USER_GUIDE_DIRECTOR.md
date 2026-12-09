@@ -283,3 +283,6 @@ The payroll in the system starts fresh on the Monday after payday, 30 November 2
 - **Idempotent / never twice:** the system will not send the same email twice for the same event.
 - **Test mode:** emails go only to the test list.
 - **Dry run:** preview of what would be sent, without sending.
+
+## Families, check-in and health (Phase 8)
+See `docs/DEMO_PHASE_8.md` for a walk-through. Families: link guardians, create a portal link, add authorized pickups. Check-in: daily board with who is here. Health: managers only; parents can update their child's record and you review it.

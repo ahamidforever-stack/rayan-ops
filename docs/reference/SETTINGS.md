@@ -56,12 +56,16 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `overstaff_weeks` | `2` | operations |  | Weeks over threshold before alerting |
 | `overtime_after_hours` | `40` | operations | yes | Hours in a Monday to Sunday week after which overtime pay applies |
 | `overtime_multiplier` | `1.5` | operations | yes | Overtime pay multiplier |
+| `parent_checkin_enabled` | `true` | operations | yes | Parents may check their own child in and out from the portal. |
 | `part_time_target_hours` | `20` | operations |  | Target weekly hours for part-time staff |
 | `payroll_employer_cost_pct` | `7.65` | operations | yes | Employer payroll costs added on top of wages in finance reports, in percent (7.65 = Social Security and Medicare only; ask your accountant about unemployment tax and workers' compensation) |
 | `payroll_period_anchor` | `"2026-11-30"` | operations | yes | A Monday that starts a pay period (periods repeat every 14 days; Nov 30 2026 = the Monday after the 27 Nov payday) |
 | `payroll_period_days` | `14` | operations | yes | Length of a pay period in days (14 = bi-weekly) |
+| `physical_valid_months` | `12` | operations | yes | A child's physical exam is listed as overdue this many months after its date. |
 | `pin_lock_minutes` | `5` | system |  | Minutes a person is locked out after too many wrong PINs |
 | `pin_max_failures` | `5` | system |  | Wrong PIN tries before a person is locked out |
+| `portal_invite_days` | `7` | operations | yes | Days a parent portal set-password link stays valid. The link works once. |
+| `primary_caregiver_room` | `"Infant"` | operations | yes | Children in this room should each have one primary caregiver. |
 | `public_base_url` | `"http://localhost:8000"` | system |  | Base URL for unsubscribe links |
 | `punch_rounding_minutes` | `0` | operations | yes | Round clock times to the nearest N minutes when adding up hours (0 = exact). Confirm with your accountant |
 | `quiet_hours_end` | `"08:00"` | operations | yes | No messages before this local time |

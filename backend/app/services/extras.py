@@ -14,7 +14,7 @@ from ..models import (
     TimeEntry,
     WaitlistEntry,
 )
-from . import metrics
+from . import attendance, metrics
 from . import requirements as req
 from . import scheduling as sch
 from . import timeclock as tc
@@ -47,17 +47,19 @@ def live_ratio(db: Session, now: dt.datetime) -> dict:
         .filter(Schedule.status == "published", Shift.date == day, Shift.status == "scheduled")
         if s.user_id in clocked and s.start_time <= local.time() < s.end_time
     ]
+    here = attendance.here_now(db, now)  # children actually checked in, by room
     rows = []
     for r in req.ordered_rooms(db):
         need = next(
             (n for n in needs.needs if n.block == idx and r.id in n.rooms and n.children), None
         )
         if need is None:
-            rows.append({"room": r.name, "children": 0, "required": 0, "teachers_in": 0, "status": "empty", "ratio_limit": r.ratio_children})  # fmt: skip
+            rows.append({"room": r.name, "children": 0, "here": here.get(r.id, 0), "required": 0, "teachers_in": 0, "status": "empty", "ratio_limit": r.ratio_children})  # fmt: skip
             continue
         t = sum(1 for s in shifts if s.room_id in need.rooms)
         rows.append({
-            "room": r.name, "children": need.children, "required": need.required, "teachers_in": t,
+            "room": r.name, "children": need.children, "here": here.get(r.id, 0),
+            "required": need.required, "teachers_in": t,
             "ratio_limit": need.ratio or r.ratio_children,
             "status": "ok" if t >= need.required else "short",
         })  # fmt: skip

@@ -4,14 +4,18 @@ from .config import get_config
 from .deps import csrf_protect
 from .routers import (
     admin,
+    attendance,
     auth,
     calendar,
     children,
     extras,
+    families,
     finance,
+    health,
     insights,
     leads,
     messaging,
+    parent,
     scheduling,
     sms,
     staff,
@@ -69,6 +73,10 @@ app.include_router(timeclock.kiosk)  # tablet: device token instead of a session
 app.include_router(extras.router, dependencies=[Depends(csrf_protect)])
 app.include_router(tasks.router, dependencies=[Depends(csrf_protect)])
 app.include_router(finance.router, dependencies=[Depends(csrf_protect)])
+app.include_router(families.router, dependencies=[Depends(csrf_protect)])
+app.include_router(attendance.router, dependencies=[Depends(csrf_protect)])
+app.include_router(health.router, dependencies=[Depends(csrf_protect)])
+app.include_router(parent.router, dependencies=[Depends(csrf_protect)])
 app.include_router(sms.router, dependencies=[Depends(csrf_protect)])
 app.include_router(sms.public)  # provider replies use their own secret
 app.include_router(leads.public)  # webhook uses its own secret, not a session

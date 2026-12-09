@@ -23,15 +23,27 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/users` | admin |  | UserIn |
 | PATCH | `/api/users/{user_id}` | admin |  | UserPatch |
 
+## attendance
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| POST | `/api/attendance/absent` | admin, director, office_assistant, teacher, substitute |  | AbsentIn |
+| GET | `/api/attendance/board` | admin, director, office_assistant, teacher, substitute |  |  |
+| POST | `/api/attendance/check-in` | admin, director, office_assistant, teacher, substitute |  | InIn |
+| POST | `/api/attendance/check-out` | admin, director, office_assistant, teacher, substitute |  | OutIn |
+| GET | `/api/attendance/pickup-options/{child_id}` | admin, director, office_assistant, teacher, substitute |  |  |
+| POST | `/api/attendance/{visit_id}/void` | admin, director, office_assistant |  | app__routers__attendance__VoidIn |
+
 ## auth
 
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
 | POST | `/api/auth/login` | public (own secret, token or device code) |  | LoginIn |
 | POST | `/api/auth/logout` | public (own secret, token or device code) |  |  |
-| GET | `/api/auth/me` | any signed-in user |  |  |
-| POST | `/api/auth/password` | any signed-in user |  | PasswordIn |
-| GET | `/api/auth/status` | any signed-in user |  |  |
+| GET | `/api/auth/me` | any_user |  |  |
+| POST | `/api/auth/password` | any_user |  | PasswordIn |
+| POST | `/api/auth/set-password` | public (own secret, token or device code) |  | SetPasswordIn |
+| GET | `/api/auth/status` | any_user |  |  |
 | POST | `/api/auth/totp/confirm` | sign-in step two |  | TotpConfirm |
 | POST | `/api/auth/totp/setup` | sign-in step two |  |  |
 
@@ -88,6 +100,20 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/extras/live-ratio` | admin, director, office_assistant |  |  |
 | POST | `/api/extras/waitlist-offers/run` | admin, director, office_assistant |  |  |
 
+## families
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/families/children/{child_id}/pickups` | admin, director, office_assistant |  |  |
+| POST | `/api/families/children/{child_id}/pickups` | admin, director, office_assistant |  | PickupIn |
+| DELETE | `/api/families/children/{child_id}/pickups/{pickup_id}` | admin, director, office_assistant |  |  |
+| GET | `/api/families/guardians` | admin, director, office_assistant | child_id |  |
+| POST | `/api/families/guardians` | admin, director, office_assistant |  | GuardianIn |
+| PUT | `/api/families/guardians/{gid}` | admin, director, office_assistant |  | GuardianPatch |
+| POST | `/api/families/guardians/{gid}/children` | admin, director, office_assistant |  | LinkIn |
+| DELETE | `/api/families/guardians/{gid}/children/{child_id}` | admin, director, office_assistant |  |  |
+| POST | `/api/families/guardians/{gid}/portal-invite` | admin, director, office_assistant |  |  |
+
 ## finance
 
 | Method | Path | Who | Query | Body |
@@ -102,6 +128,19 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | DELETE | `/api/finance/expenses/{expense_id}` | admin, director |  |  |
 | PUT | `/api/finance/expenses/{expense_id}` | admin, director |  | ExpenseIn |
 | GET | `/api/finance/summary` | admin, director | preset, start, end |  |
+
+## health
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/health/caregivers/gaps` | admin, director, office_assistant |  |  |
+| POST | `/api/health/caregivers/{row_id}/end` | admin, director, office_assistant |  | EndIn |
+| GET | `/api/health/children/{child_id}` | admin, director, office_assistant |  |  |
+| PUT | `/api/health/children/{child_id}` | admin, director, office_assistant |  | app__routers__health__HealthIn |
+| GET | `/api/health/children/{child_id}/caregivers` | admin, director, office_assistant, teacher, substitute |  |  |
+| POST | `/api/health/children/{child_id}/caregivers` | admin, director, office_assistant |  | CaregiverIn |
+| GET | `/api/health/review` | admin, director, office_assistant |  |  |
+| GET | `/api/health/safety/{child_id}` | admin, director, office_assistant, teacher, substitute |  |  |
 
 ## insights
 
@@ -173,6 +212,18 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
 | GET | `/healthz` | public (own secret, token or device code) |  |  |
+
+## parent
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/parent/children/{child_id}/attendance` | parent_user | days |  |
+| POST | `/api/parent/children/{child_id}/check-in` | parent_user |  |  |
+| POST | `/api/parent/children/{child_id}/check-out` | parent_user |  |  |
+| GET | `/api/parent/children/{child_id}/health` | parent_user |  |  |
+| PUT | `/api/parent/children/{child_id}/health` | parent_user |  | app__routers__parent__HealthIn |
+| GET | `/api/parent/children/{child_id}/pickups` | parent_user |  |  |
+| GET | `/api/parent/me` | parent_user |  |  |
 
 ## public
 
@@ -262,6 +313,6 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/timeclock/entries` | admin, director, office_assistant | start, end, user_id |  |
 | POST | `/api/timeclock/entries` | director, office_assistant |  | EntryIn |
 | PUT | `/api/timeclock/entries/{eid}` | director, office_assistant |  | EntryIn |
-| POST | `/api/timeclock/entries/{eid}/void` | director, office_assistant |  | VoidIn |
+| POST | `/api/timeclock/entries/{eid}/void` | director, office_assistant |  | app__routers__timeclock__VoidIn |
 | GET | `/api/timeclock/hours` | admin, director, office_assistant | start, end |  |
 | GET | `/api/timeclock/payroll.csv` | admin, director, office_assistant | start, end, format |  |

@@ -31,7 +31,9 @@ class Role:
     TEACHER = "teacher"
     SUBSTITUTE = "substitute"
     COOK = "cook"
-    ALL = (ADMIN, DIRECTOR, OFFICE, TEACHER, SUBSTITUTE, COOK)
+    PARENT = "parent"  # portal only; never a staff role
+    ALL = (ADMIN, DIRECTOR, OFFICE, TEACHER, SUBSTITUTE, COOK)  # staff roles
+    FLOOR = (ADMIN, DIRECTOR, OFFICE, TEACHER, SUBSTITUTE)  # may run the check-in board
     MFA_REQUIRED = (ADMIN, DIRECTOR, OFFICE)
     MANAGERS = (ADMIN, DIRECTOR, OFFICE)
 
@@ -707,3 +709,114 @@ class Expense(Base):
     voided: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+# ---------------------------------------------------------------- Phase 8: families, attendance, health
+
+
+class Guardian(Base):
+    """A parent or other adult responsible for a child. May have a portal login (a user with role parent)."""
+
+    __tablename__ = "guardians"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    language: Mapped[str] = mapped_column(String(5), default="en")
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), unique=True, nullable=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class ChildGuardian(Base):
+    __tablename__ = "child_guardians"
+    __table_args__ = (UniqueConstraint("child_id", "guardian_id", name="uq_child_guardian"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    guardian_id: Mapped[int] = mapped_column(ForeignKey("guardians.id"), index=True)
+    relationship_label: Mapped[str] = mapped_column(String(40), default="parent")
+    is_primary: Mapped[bool] = mapped_column(Boolean, default=False)
+    can_pickup: Mapped[bool] = mapped_column(Boolean, default=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class AuthorizedPickup(Base):
+    """A person with no login who may collect a child (grandparent, neighbour, nanny)."""
+
+    __tablename__ = "authorized_pickups"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    relationship_label: Mapped[str] = mapped_column(String(40), default="other")
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class Attendance(Base):
+    """One visit: arrival and departure. A child can have more than one visit a day."""
+
+    __tablename__ = "attendance"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    day: Mapped[dt.date] = mapped_column(Date, index=True)
+    status: Mapped[str] = mapped_column(String(10), default="present")  # present | absent
+    checked_in_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    in_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    in_by_guardian_id: Mapped[int | None] = mapped_column(ForeignKey("guardians.id"), nullable=True)
+    dropped_off_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    checked_out_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    out_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    out_by_guardian_id: Mapped[int | None] = mapped_column(
+        ForeignKey("guardians.id"), nullable=True
+    )
+    picked_up_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    pickup_kind: Mapped[str | None] = mapped_column(
+        String(20), nullable=True
+    )  # guardian|authorized|override
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    unscheduled: Mapped[bool] = mapped_column(Boolean, default=False)
+    voided: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class ChildHealth(Base):
+    """Health record. Never logged, never emailed; the audit log keeps field names only."""
+
+    __tablename__ = "child_health"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), unique=True, index=True)
+    allergies: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    medications: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    conditions: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    dietary: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    special_instructions: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    physician_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    physician_phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    physical_date: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    immunizations: Mapped[list | None] = mapped_column(JSON, nullable=True)  # [{"name","date"}]
+    immunizations_complete: Mapped[bool] = mapped_column(Boolean, default=False)
+    needs_review: Mapped[bool] = mapped_column(Boolean, default=False)
+    reviewed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    reviewed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    updated_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    updated_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class PrimaryCaregiver(Base):
+    __tablename__ = "primary_caregivers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10), default="primary")  # primary | backup
+    start_date: Mapped[dt.date] = mapped_column(Date)
+    end_date: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    voided: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)

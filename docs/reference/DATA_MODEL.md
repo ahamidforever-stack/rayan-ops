@@ -8,17 +8,30 @@ One section per table. `FK` links to another table; `unique` and `index` as in t
 
 ```mermaid
 erDiagram
+    children ||--o{ attendance : "child_id"
+    users ||--o{ attendance : "in_by_user_id"
+    guardians ||--o{ attendance : "in_by_guardian_id"
+    users ||--o{ attendance : "out_by_user_id"
+    guardians ||--o{ attendance : "out_by_guardian_id"
     users ||--o{ audit_entries : "user_id"
+    children ||--o{ authorized_pickups : "child_id"
+    users ||--o{ authorized_pickups : "created_by_id"
     users ||--o{ availability_exceptions : "user_id"
     users ||--o{ availability_windows : "user_id"
     users ||--o{ change_requests : "user_id"
     users ||--o{ change_requests : "decided_by_id"
     children ||--o{ child_billing : "child_id"
     users ||--o{ child_billing : "created_by_id"
+    children ||--o{ child_guardians : "child_id"
+    guardians ||--o{ child_guardians : "guardian_id"
+    children ||--o{ child_health : "child_id"
+    users ||--o{ child_health : "reviewed_by_id"
+    users ||--o{ child_health : "updated_by_id"
     children ||--o{ child_slots : "child_id"
     rooms ||--o{ children : "room_override_id"
     leads ||--o{ children : "lead_id"
     users ||--o{ expenses : "created_by_id"
+    users ||--o{ guardians : "user_id"
     leads ||--o{ lead_notes : "lead_id"
     users ||--o{ lead_notes : "author_id"
     users ||--o{ lead_notes : "mentioned_user_id"
@@ -28,6 +41,9 @@ erDiagram
     users ||--o{ leads : "created_by_id"
     template_versions ||--o{ messages : "template_version_id"
     leads ||--o{ paperwork_items : "lead_id"
+    children ||--o{ primary_caregivers : "child_id"
+    users ||--o{ primary_caregivers : "user_id"
+    users ||--o{ primary_caregivers : "created_by_id"
     rooms ||--o{ routine_tasks : "room_id"
     users ||--o{ schedules : "published_by_id"
     shifts ||--o{ shift_swaps : "shift_id"
@@ -59,6 +75,28 @@ erDiagram
     rooms ||--o{ waitlist_entries : "room_id"
 ```
 
+## attendance
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| day | DATE | no | index |
+| status | VARCHAR(10) | no | default 'present' |
+| checked_in_at | DATETIME | yes |  |
+| in_by_user_id | INTEGER | yes | FK users.id |
+| in_by_guardian_id | INTEGER | yes | FK guardians.id |
+| dropped_off_by | VARCHAR(200) | yes |  |
+| checked_out_at | DATETIME | yes |  |
+| out_by_user_id | INTEGER | yes | FK users.id |
+| out_by_guardian_id | INTEGER | yes | FK guardians.id |
+| picked_up_by | VARCHAR(200) | yes |  |
+| pickup_kind | VARCHAR(20) | yes |  |
+| note | VARCHAR(300) | yes |  |
+| unscheduled | BOOLEAN | no | default False |
+| voided | BOOLEAN | no | default False |
+| created_at | DATETIME | no |  |
+
 ## audit_entries
 
 | Column | Type | Null | Notes |
@@ -71,6 +109,19 @@ erDiagram
 | entity_id | VARCHAR(50) | no |  |
 | before | JSON | yes |  |
 | after | JSON | yes |  |
+
+## authorized_pickups
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| name | VARCHAR(200) | no |  |
+| phone | VARCHAR(40) | yes |  |
+| relationship_label | VARCHAR(40) | no | default 'other' |
+| active | BOOLEAN | no | default True |
+| created_by_id | INTEGER | yes | FK users.id |
+| created_at | DATETIME | no |  |
 
 ## availability_exceptions
 
@@ -125,6 +176,42 @@ erDiagram
 | created_by_id | INTEGER | yes | FK users.id |
 | created_at | DATETIME | no |  |
 
+## child_guardians
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| guardian_id | INTEGER | no | FK guardians.id, index |
+| relationship_label | VARCHAR(40) | no | default 'parent' |
+| is_primary | BOOLEAN | no | default False |
+| can_pickup | BOOLEAN | no | default True |
+| active | BOOLEAN | no | default True |
+
+Unique together: child_id, guardian_id
+
+## child_health
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, unique, index |
+| allergies | VARCHAR(500) | yes |  |
+| medications | VARCHAR(500) | yes |  |
+| conditions | VARCHAR(500) | yes |  |
+| dietary | VARCHAR(300) | yes |  |
+| special_instructions | VARCHAR(500) | yes |  |
+| physician_name | VARCHAR(200) | yes |  |
+| physician_phone | VARCHAR(40) | yes |  |
+| physical_date | DATE | yes |  |
+| immunizations | JSON | yes |  |
+| immunizations_complete | BOOLEAN | no | default False |
+| needs_review | BOOLEAN | no | default False |
+| reviewed_by_id | INTEGER | yes | FK users.id |
+| reviewed_at | DATETIME | yes |  |
+| updated_by_id | INTEGER | yes | FK users.id |
+| updated_at | DATETIME | no |  |
+
 ## child_slots
 
 | Column | Type | Null | Notes |
@@ -171,6 +258,19 @@ erDiagram
 | note | VARCHAR(300) | yes |  |
 | voided | BOOLEAN | no | default False |
 | created_by_id | INTEGER | yes | FK users.id |
+| created_at | DATETIME | no |  |
+
+## guardians
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| name | VARCHAR(200) | no |  |
+| email | VARCHAR(255) | yes | index |
+| phone | VARCHAR(40) | yes |  |
+| language | VARCHAR(5) | no | default 'en' |
+| user_id | INTEGER | yes | FK users.id, unique |
+| active | BOOLEAN | no | default True |
 | created_at | DATETIME | no |  |
 
 ## kiosk_devices
@@ -297,6 +397,19 @@ Unique together: key, language, channel
 | done_at | DATETIME | yes |  |
 
 Unique together: lead_id, item
+
+## primary_caregivers
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| user_id | INTEGER | no | FK users.id, index |
+| kind | VARCHAR(10) | no | default 'primary' |
+| start_date | DATE | no |  |
+| end_date | DATE | yes |  |
+| voided | BOOLEAN | no | default False |
+| created_by_id | INTEGER | yes | FK users.id |
 
 ## rate_sheets
 

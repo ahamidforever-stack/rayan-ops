@@ -19,6 +19,7 @@ PUBLIC = {
     ("GET", "/u/{token}"),  # unsubscribe link (signed token)
     ("GET", "/api/kiosk/staff"),  # tablet device token
     ("POST", "/api/kiosk/punch"),
+    ("POST", "/api/auth/set-password"),  # parent portal invitation link
 }
 OPEN_PREFIXES: tuple[str, ...] = ()
 
@@ -105,6 +106,15 @@ STAFF_ALLOWED = {
 }  # fmt: skip
 
 
+# The check-in board is for teachers and substitutes, not the cook.
+FLOOR_ONLY = {
+    ("GET", "/api/attendance/board"), ("GET", "/api/attendance/pickup-options/{child_id}"),
+    ("POST", "/api/attendance/check-in"), ("POST", "/api/attendance/check-out"),
+    ("POST", "/api/attendance/absent"), ("GET", "/api/health/safety/{child_id}"),
+    ("GET", "/api/health/children/{child_id}/caregivers"),
+}  # fmt: skip
+
+
 @pytest.mark.parametrize("who", ["teacher@demo.example", "cook@demo.example"])
 def test_floor_staff_cannot_reach_manager_routes(db, as_user, who):
     import re
@@ -122,6 +132,8 @@ def test_floor_staff_cannot_reach_manager_routes(db, as_user, who):
     allowed_prefixes = ("/api/me/", "/api/swaps", "/api/auth/", "/api/kiosk", "/u/", "/calendar/")
     for method, path in sorted(_all_routes()):
         if path in STAFF_ALLOWED or path.startswith(allowed_prefixes) or (method, path) in PUBLIC:
+            continue
+        if who.startswith("teacher") and (method, path) in FLOOR_ONLY:
             continue
         url = re.sub(r"\{[^}]+\}", "1", path)
         resp = c.http.request(method, url, headers=c._h(), json=None if method == "GET" else {})

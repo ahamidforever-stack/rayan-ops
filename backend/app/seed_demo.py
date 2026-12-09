@@ -122,6 +122,7 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
         db.add(child)
     db.flush()
     seed_finance_demo(db, as_of)
+    seed_families_demo(db, as_of)
     # demo PINs (fake people only): everyone who clocks in uses 123456
     for prof in db.query(StaffProfile).filter(StaffProfile.clock_required.is_(True)):
         if not prof.pin_hash:
@@ -130,6 +131,38 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
     if not db.query(KioskDevice).filter_by(name="Demo tablet").first():
         db.add(KioskDevice(name="Demo tablet", token_hash=_sha("demo-kiosk-token")))
     db.commit()
+
+
+def seed_families_demo(db: Session, as_of: dt.date) -> None:
+    """Fake parents, health notes and primary caregivers so every Phase 8 screen has something to show."""
+    from .models import Guardian, Role
+    from .services import families, health
+    from .services import requirements as req
+
+    director = db.query(User).filter_by(email="director@demo.example").one()
+    teacher = db.query(User).filter_by(email="teacher@demo.example").one()
+    cfg, rooms = req.settings_cfg(db), req.ordered_rooms(db)
+    names = {r.id: r.name for r in rooms}
+    for i, child in enumerate(db.query(Child).order_by(Child.id).limit(8), start=1):
+        email = f"demoparent{i:02d}@demo.example"
+        if db.query(Guardian).filter_by(email=email).first():
+            continue
+        g = Guardian(name=f"Demo Parent {i:02d}", email=email, phone=f"319-555-02{i:02d}")
+        db.add(g)
+        db.flush()
+        families.link(db, child, g, "parent", True, True)
+        user = families.create_portal_account(db, g)
+        user.password_hash = hash_password(get_config().seed_password)  # fake people only
+        user.role = Role.PARENT
+        if i % 2:
+            health.apply(db, child, {"allergies": "Sample note: egg", "physical_date": as_of - dt.timedelta(days=90), "immunizations_complete": True, "immunizations": [{"name": "MMR", "date": None}]}, director, as_of, by_parent=False)  # fmt: skip
+        pl = req.placement(rooms, child, as_of, cfg)
+        if (
+            pl
+            and names.get(pl.room_id) == "Infant"
+            and not health.active_caregivers(db, child.id, as_of)
+        ):
+            health.assign(db, child, teacher, "primary", as_of, director)
 
 
 def seed_finance_demo(db: Session, as_of: dt.date) -> None:

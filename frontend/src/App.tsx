@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { api, Room, Template, User } from "./api";
+import Attendance from "./Attendance";
 import Children from "./Children";
 import RoomTasks, { MyDay } from "./ClassroomTasks";
 import Leads from "./Leads";
 import HomeDashboard from "./Dashboard";
+import { Families, HealthCare } from "./Families";
 import Finance from "./Finance";
 import Forecast from "./Forecast";
 import Operations from "./Operations";
+import Portal from "./Portal";
 import Settings from "./Settings";
 import { RateSheets, Tasks, Waitlist } from "./Manage";
 import ReportsHub from "./Reports";
@@ -86,8 +89,9 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "settings" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me" | "myday" | "roomtasks" | "finance">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
+  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "settings" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me" | "myday" | "roomtasks" | "finance" | "attendance" | "families" | "health">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
+  const floor = ["teacher", "substitute"].includes(user.role); // may run the check-in board
   const money = ["admin", "director"].includes(user.role); // revenue, payroll and costs: director and admin only
 
   const load = () => {
@@ -114,18 +118,20 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
       </header>
       {!manager && (
         <nav>
-          <button onClick={() => setTab("home")}>Home</button> <button onClick={() => setTab("myday")}>My day</button> <button onClick={() => setTab("mine")}>My schedule</button> <button onClick={() => setTab("me")}>My training and requests</button>
+          <button onClick={() => setTab("home")}>Home</button> <button onClick={() => setTab("myday")}>My day</button> <button onClick={() => setTab("mine")}>My schedule</button> <button onClick={() => setTab("me")}>My training and requests</button>{floor && <> <button onClick={() => setTab("attendance")}>Check-in</button></>}
         </nav>
       )}
       {manager && (
         <nav>
-          <button onClick={() => setTab("dashboard")}>Dashboard</button> <button onClick={() => setTab("operations")}>Operations</button> <button onClick={() => setTab("roomtasks")}>Room tasks</button> {money && <button onClick={() => setTab("finance")}>Finance</button>} <button onClick={() => setTab("forecast")}>Forecast</button>{" "}
+          <button onClick={() => setTab("dashboard")}>Dashboard</button> <button onClick={() => setTab("attendance")}>Check-in</button> <button onClick={() => setTab("operations")}>Operations</button> <button onClick={() => setTab("roomtasks")}>Room tasks</button> {money && <button onClick={() => setTab("finance")}>Finance</button>} <button onClick={() => setTab("forecast")}>Forecast</button>{" "}
           <button onClick={() => setTab("leads")}>Leads</button>{" "}
           <button onClick={() => setTab("tasks")}>Tasks</button>{" "}
           <button onClick={() => setTab("waitlist")}>Waitlist</button>{" "}
           <button onClick={() => setTab("rates")}>Rate sheets</button>{" "}
           <button onClick={() => setTab("reports")}>Reports</button>{" "}
           <button onClick={() => setTab("children")}>Children</button>{" "}
+          <button onClick={() => setTab("families")}>Families</button>{" "}
+          <button onClick={() => setTab("health")}>Health</button>{" "}
           <button onClick={() => setTab("schedule")}>Schedule</button>{" "}
           <button onClick={() => setTab("mine")}>My schedule</button>{" "}
           <button onClick={() => setTab("setup")}>Scheduling setup</button>{" "}
@@ -139,7 +145,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           <button onClick={() => setTab("settings")}>Settings</button> <button onClick={() => setTab("home")}>Rooms and templates</button>
         </nav>
       )}
-      {(manager || tab === "me" || tab === "mine" || tab === "myday") && tab !== "home" ? (
+      {(manager || tab === "me" || tab === "mine" || tab === "myday" || (floor && tab === "attendance")) && tab !== "home" ? (
         <main>
           {tab === "leads" && <Leads />}
           {tab === "tasks" && <Tasks />}
@@ -148,6 +154,9 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           {tab === "reports" && <ReportsHub />}
           {tab === "dashboard" && <HomeDashboard goto={setTab} showMoney={money} />}
           {tab === "finance" && money && <Finance />}
+          {tab === "attendance" && (manager || floor) && <Attendance user={user} />}
+          {tab === "families" && manager && <Families />}
+          {tab === "health" && manager && <HealthCare user={user} />}
           {tab === "operations" && <Operations />}
           {tab === "roomtasks" && <RoomTasks user={user} />}
           {tab === "myday" && <MyDay />}
@@ -224,14 +233,38 @@ function ChangePassword({ onDone }: { onDone: () => void }) {
   );
 }
 
+function SetPassword({ token }: { token: string }) {
+  const [pw, setPw] = useState("");
+  const [error, setError] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    try { await api("/api/auth/set-password", "POST", { token, new_password: pw }); window.location.replace("/"); }
+    catch (err) { setError((err as Error).message); }
+  }
+  return (
+    <main><section>
+      <h2>Welcome to Rayan Academy</h2>
+      <p>Choose a password for your family account (at least 12 characters).</p>
+      <form onSubmit={submit}>
+        <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New password" aria-label="New password" /><br />
+        <button>Save password and sign in</button>
+      </form>
+      <p className="error" role="alert">{error}</p>
+    </section></main>
+  );
+}
+
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
+  const invite = new URLSearchParams(window.location.search).get("invite");
   const [checked, setChecked] = useState(false);
   const refresh = () =>
     api<User>("/api/auth/me").then(setUser).catch(() => setUser(null)).finally(() => setChecked(true));
   useEffect(() => { refresh(); }, []);
+  if (invite) return <SetPassword token={invite} />;
   if (!checked) return null;
   if (!user) return <Login onDone={refresh} />;
   if (user.must_change_password) return <ChangePassword onDone={refresh} />;
+  if (user.role === "parent") return <Portal user={user} onLogout={async () => { await api("/api/auth/logout", "POST"); setUser(null); }} />;
   return <Dashboard user={user} onLogout={async () => { await api("/api/auth/logout", "POST"); setUser(null); }} />;
 }

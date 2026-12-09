@@ -6,7 +6,7 @@ from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from .db import get_db
-from .models import User
+from .models import Role, User
 from .security import read_session
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -44,12 +44,26 @@ def partial_user(request: Request, db: Session = Depends(get_db)) -> User:
     return _user_from_cookie(request, db)[0]
 
 
-def current_user(request: Request, db: Session = Depends(get_db)) -> User:
+def any_user(request: Request, db: Session = Depends(get_db)) -> User:
+    """Any signed-in account, staff or parent. Only sign-in, password and /api/parent routes use this."""
     user, data = _user_from_cookie(request, db)
     if not data.get("mfa"):
         raise HTTPException(403, "two-step sign-in setup required")
     if user.must_change_password and request.url.path not in PASSWORD_CHANGE_OK:
         raise HTTPException(403, "password_change_required")
+    return user
+
+
+def current_user(user: User = Depends(any_user)) -> User:
+    """Staff only. Parent accounts are refused here, so no staff route can ever show them data."""
+    if user.role == Role.PARENT:
+        raise HTTPException(403, "your role cannot do this")
+    return user
+
+
+def parent_user(user: User = Depends(any_user)) -> User:
+    if user.role != Role.PARENT:
+        raise HTTPException(403, "this is for parent accounts")
     return user
 
 

@@ -1,6 +1,31 @@
 {
  "components": {
   "schemas": {
+   "AbsentIn": {
+    "properties": {
+     "child_id": {
+      "title": "Child Id",
+      "type": "integer"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "required": [
+     "child_id"
+    ],
+    "title": "AbsentIn",
+    "type": "object"
+   },
    "BillingIn": {
     "properties": {
      "child_id": {
@@ -78,6 +103,36 @@
      }
     },
     "title": "CalloutIn",
+    "type": "object"
+   },
+   "CaregiverIn": {
+    "properties": {
+     "kind": {
+      "default": "primary",
+      "title": "Kind",
+      "type": "string"
+     },
+     "start_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Date"
+     },
+     "user_id": {
+      "title": "User Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "user_id"
+    ],
+    "title": "CaregiverIn",
     "type": "object"
    },
    "ChildIn": {
@@ -356,6 +411,24 @@
     "title": "DoneIn",
     "type": "object"
    },
+   "EndIn": {
+    "properties": {
+     "end_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End Date"
+     }
+    },
+    "title": "EndIn",
+    "type": "object"
+   },
    "EntryIn": {
     "properties": {
      "clock_in": {
@@ -456,6 +529,123 @@
     "title": "ExpenseIn",
     "type": "object"
    },
+   "GuardianIn": {
+    "properties": {
+     "email": {
+      "anyOf": [
+       {
+        "format": "email",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "language": {
+      "default": "en",
+      "title": "Language",
+      "type": "string"
+     },
+     "links": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/LinkIn"
+      },
+      "title": "Links",
+      "type": "array"
+     },
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "GuardianIn",
+    "type": "object"
+   },
+   "GuardianPatch": {
+    "properties": {
+     "active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "format": "email",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     }
+    },
+    "title": "GuardianPatch",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -467,6 +657,43 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "InIn": {
+    "properties": {
+     "child_id": {
+      "title": "Child Id",
+      "type": "integer"
+     },
+     "dropped_off_by": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dropped Off By"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "child_id"
+    ],
+    "title": "InIn",
     "type": "object"
    },
    "KioskIn": {
@@ -883,6 +1110,35 @@
     "title": "LeadPatch",
     "type": "object"
    },
+   "LinkIn": {
+    "properties": {
+     "can_pickup": {
+      "default": true,
+      "title": "Can Pickup",
+      "type": "boolean"
+     },
+     "child_id": {
+      "title": "Child Id",
+      "type": "integer"
+     },
+     "is_primary": {
+      "default": false,
+      "title": "Is Primary",
+      "type": "boolean"
+     },
+     "relationship": {
+      "default": "parent",
+      "maxLength": 40,
+      "title": "Relationship",
+      "type": "string"
+     }
+    },
+    "required": [
+     "child_id"
+    ],
+    "title": "LinkIn",
+    "type": "object"
+   },
    "LoginIn": {
     "properties": {
      "email": {
@@ -949,6 +1205,59 @@
     "title": "NoteIn",
     "type": "object"
    },
+   "OutIn": {
+    "properties": {
+     "child_id": {
+      "title": "Child Id",
+      "type": "integer"
+     },
+     "other_name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Other Name"
+     },
+     "pickup_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pickup Id"
+     },
+     "pickup_kind": {
+      "title": "Pickup Kind",
+      "type": "string"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 250,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "required": [
+     "child_id",
+     "pickup_kind"
+    ],
+    "title": "OutIn",
+    "type": "object"
+   },
    "PaperworkIn": {
     "properties": {
      "done": {
@@ -1010,6 +1319,39 @@
      "paid_hours"
     ],
     "title": "PatternIn",
+    "type": "object"
+   },
+   "PickupIn": {
+    "properties": {
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "relationship": {
+      "default": "other",
+      "maxLength": 40,
+      "title": "Relationship",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "PickupIn",
     "type": "object"
    },
    "PinIn": {
@@ -1524,6 +1866,25 @@
      "week_start"
     ],
     "title": "ScheduleIn",
+    "type": "object"
+   },
+   "SetPasswordIn": {
+    "properties": {
+     "new_password": {
+      "minLength": 12,
+      "title": "New Password",
+      "type": "string"
+     },
+     "token": {
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token",
+     "new_password"
+    ],
+    "title": "SetPasswordIn",
     "type": "object"
    },
    "SettingIn": {
@@ -2287,21 +2648,6 @@
     "title": "ValidationError",
     "type": "object"
    },
-   "VoidIn": {
-    "properties": {
-     "reason": {
-      "maxLength": 300,
-      "minLength": 3,
-      "title": "Reason",
-      "type": "string"
-     }
-    },
-    "required": [
-     "reason"
-    ],
-    "title": "VoidIn",
-    "type": "object"
-   },
    "WaitlistOrderIn": {
     "properties": {
      "lead_ids": {
@@ -2365,6 +2711,253 @@
     ],
     "title": "Window",
     "type": "object"
+   },
+   "app__routers__attendance__VoidIn": {
+    "properties": {
+     "reason": {
+      "maxLength": 250,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "VoidIn",
+    "type": "object"
+   },
+   "app__routers__health__HealthIn": {
+    "properties": {
+     "allergies": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Allergies"
+     },
+     "conditions": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Conditions"
+     },
+     "dietary": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dietary"
+     },
+     "immunizations": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Immunizations"
+     },
+     "immunizations_complete": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Immunizations Complete"
+     },
+     "medications": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Medications"
+     },
+     "physical_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Physical Date"
+     },
+     "physician_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Physician Name"
+     },
+     "physician_phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Physician Phone"
+     },
+     "special_instructions": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Special Instructions"
+     }
+    },
+    "title": "HealthIn",
+    "type": "object"
+   },
+   "app__routers__parent__HealthIn": {
+    "additionalProperties": false,
+    "properties": {
+     "allergies": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Allergies"
+     },
+     "conditions": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Conditions"
+     },
+     "dietary": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dietary"
+     },
+     "medications": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Medications"
+     },
+     "physical_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Physical Date"
+     },
+     "physician_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Physician Name"
+     },
+     "physician_phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Physician Phone"
+     },
+     "special_instructions": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Special Instructions"
+     }
+    },
+    "title": "HealthIn",
+    "type": "object"
+   },
+   "app__routers__timeclock__VoidIn": {
+    "properties": {
+     "reason": {
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "VoidIn",
+    "type": "object"
    }
   }
  },
@@ -2374,6 +2967,259 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/attendance/absent": {
+   "post": {
+    "operationId": "absent_api_attendance_absent_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AbsentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Absent Api Attendance Absent Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Absent",
+    "tags": [
+     "attendance"
+    ]
+   }
+  },
+  "/api/attendance/board": {
+   "get": {
+    "operationId": "board_api_attendance_board_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Board Api Attendance Board Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Board",
+    "tags": [
+     "attendance"
+    ]
+   }
+  },
+  "/api/attendance/check-in": {
+   "post": {
+    "operationId": "check_in_api_attendance_check_in_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Check In Api Attendance Check In Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check In",
+    "tags": [
+     "attendance"
+    ]
+   }
+  },
+  "/api/attendance/check-out": {
+   "post": {
+    "operationId": "check_out_api_attendance_check_out_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OutIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Check Out Api Attendance Check Out Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check Out",
+    "tags": [
+     "attendance"
+    ]
+   }
+  },
+  "/api/attendance/pickup-options/{child_id}": {
+   "get": {
+    "operationId": "pickup_options_api_attendance_pickup_options__child_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Pickup Options Api Attendance Pickup Options  Child Id  Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pickup Options",
+    "tags": [
+     "attendance"
+    ]
+   }
+  },
+  "/api/attendance/{visit_id}/void": {
+   "post": {
+    "operationId": "void_api_attendance__visit_id__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "visit_id",
+      "required": true,
+      "schema": {
+       "title": "Visit Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__attendance__VoidIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Void Api Attendance  Visit Id  Void Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void",
+    "tags": [
+     "attendance"
+    ]
+   }
+  },
   "/api/audit": {
    "get": {
     "operationId": "list_audit_api_audit_get",
@@ -2542,6 +3388,46 @@
      }
     },
     "summary": "Change Password",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/set-password": {
+   "post": {
+    "description": "Parent portal invitation: the one-time link from the office sets the first password.",
+    "operationId": "set_password_api_auth_set_password_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetPasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Password",
     "tags": [
      "auth"
     ]
@@ -3137,6 +4023,458 @@
     ]
    }
   },
+  "/api/families/children/{child_id}/pickups": {
+   "get": {
+    "operationId": "list_pickups_api_families_children__child_id__pickups_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Pickups Api Families Children  Child Id  Pickups Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Pickups",
+    "tags": [
+     "families"
+    ]
+   },
+   "post": {
+    "operationId": "add_pickup_api_families_children__child_id__pickups_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PickupIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Pickup Api Families Children  Child Id  Pickups Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Pickup",
+    "tags": [
+     "families"
+    ]
+   }
+  },
+  "/api/families/children/{child_id}/pickups/{pickup_id}": {
+   "delete": {
+    "operationId": "remove_pickup_api_families_children__child_id__pickups__pickup_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "pickup_id",
+      "required": true,
+      "schema": {
+       "title": "Pickup Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Remove Pickup Api Families Children  Child Id  Pickups  Pickup Id  Delete",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove Pickup",
+    "tags": [
+     "families"
+    ]
+   }
+  },
+  "/api/families/guardians": {
+   "get": {
+    "operationId": "list_guardians_api_families_guardians_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "child_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Child Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Guardians Api Families Guardians Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Guardians",
+    "tags": [
+     "families"
+    ]
+   },
+   "post": {
+    "operationId": "create_guardian_api_families_guardians_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GuardianIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Create Guardian Api Families Guardians Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Guardian",
+    "tags": [
+     "families"
+    ]
+   }
+  },
+  "/api/families/guardians/{gid}": {
+   "put": {
+    "operationId": "update_guardian_api_families_guardians__gid__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "gid",
+      "required": true,
+      "schema": {
+       "title": "Gid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GuardianPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Update Guardian Api Families Guardians  Gid  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Guardian",
+    "tags": [
+     "families"
+    ]
+   }
+  },
+  "/api/families/guardians/{gid}/children": {
+   "post": {
+    "operationId": "link_child_api_families_guardians__gid__children_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "gid",
+      "required": true,
+      "schema": {
+       "title": "Gid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Link Child Api Families Guardians  Gid  Children Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Link Child",
+    "tags": [
+     "families"
+    ]
+   }
+  },
+  "/api/families/guardians/{gid}/children/{child_id}": {
+   "delete": {
+    "operationId": "unlink_child_api_families_guardians__gid__children__child_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "gid",
+      "required": true,
+      "schema": {
+       "title": "Gid",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Unlink Child Api Families Guardians  Gid  Children  Child Id  Delete",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Unlink Child",
+    "tags": [
+     "families"
+    ]
+   }
+  },
+  "/api/families/guardians/{gid}/portal-invite": {
+   "post": {
+    "operationId": "portal_invite_api_families_guardians__gid__portal_invite_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "gid",
+      "required": true,
+      "schema": {
+       "title": "Gid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Portal Invite Api Families Guardians  Gid  Portal Invite Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Portal Invite",
+    "tags": [
+     "families"
+    ]
+   }
+  },
   "/api/finance/billing": {
    "post": {
     "operationId": "add_billing_api_finance_billing_post",
@@ -3658,6 +4996,351 @@
     "summary": "Run Alerts",
     "tags": [
      "insights"
+    ]
+   }
+  },
+  "/api/health/caregivers/gaps": {
+   "get": {
+    "operationId": "gaps_api_health_caregivers_gaps_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Gaps Api Health Caregivers Gaps Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Gaps",
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/api/health/caregivers/{row_id}/end": {
+   "post": {
+    "operationId": "end_caregiver_api_health_caregivers__row_id__end_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "row_id",
+      "required": true,
+      "schema": {
+       "title": "Row Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EndIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response End Caregiver Api Health Caregivers  Row Id  End Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "End Caregiver",
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/api/health/children/{child_id}": {
+   "get": {
+    "operationId": "get_record_api_health_children__child_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Record Api Health Children  Child Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Record",
+    "tags": [
+     "health"
+    ]
+   },
+   "put": {
+    "operationId": "put_record_api_health_children__child_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__health__HealthIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Put Record Api Health Children  Child Id  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Record",
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/api/health/children/{child_id}/caregivers": {
+   "get": {
+    "operationId": "caregivers_api_health_children__child_id__caregivers_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Caregivers Api Health Children  Child Id  Caregivers Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Caregivers",
+    "tags": [
+     "health"
+    ]
+   },
+   "post": {
+    "operationId": "add_caregiver_api_health_children__child_id__caregivers_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaregiverIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Caregiver Api Health Children  Child Id  Caregivers Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Caregiver",
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/api/health/review": {
+   "get": {
+    "operationId": "review_api_health_review_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Review Api Health Review Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Review",
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/api/health/safety/{child_id}": {
+   "get": {
+    "operationId": "safety_api_health_safety__child_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Safety Api Health Safety  Child Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Safety",
+    "tags": [
+     "health"
     ]
    }
   },
@@ -4964,6 +6647,317 @@
     "summary": "Release Message",
     "tags": [
      "messaging"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/attendance": {
+   "get": {
+    "operationId": "history_api_parent_children__child_id__attendance_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 14,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response History Api Parent Children  Child Id  Attendance Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "History",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/check-in": {
+   "post": {
+    "operationId": "check_in_api_parent_children__child_id__check_in_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Check In Api Parent Children  Child Id  Check In Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check In",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/check-out": {
+   "post": {
+    "operationId": "check_out_api_parent_children__child_id__check_out_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Check Out Api Parent Children  Child Id  Check Out Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check Out",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/health": {
+   "get": {
+    "operationId": "get_health_api_parent_children__child_id__health_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Health Api Parent Children  Child Id  Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Health",
+    "tags": [
+     "parent"
+    ]
+   },
+   "put": {
+    "operationId": "put_health_api_parent_children__child_id__health_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__parent__HealthIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Put Health Api Parent Children  Child Id  Health Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Health",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/pickups": {
+   "get": {
+    "operationId": "pickups_api_parent_children__child_id__pickups_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Pickups Api Parent Children  Child Id  Pickups Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pickups",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/me": {
+   "get": {
+    "operationId": "me_api_parent_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Me Api Parent Me Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Me",
+    "tags": [
+     "parent"
     ]
    }
   },
@@ -8100,7 +10094,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/VoidIn"
+        "$ref": "#/components/schemas/app__routers__timeclock__VoidIn"
        }
       }
      },
