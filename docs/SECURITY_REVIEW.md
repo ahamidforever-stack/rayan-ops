@@ -51,3 +51,6 @@ Scope: the whole app as of Phase 5. Method: read the code paths that handle sign
 - The cook role is limited to meal records (checked by the staff-route sweep).
 - Parent message volume is limited by a setting.
 - Photos: type and size checked, decoded and re-encoded (location and camera data removed, oversized images refused), served only to signed-in staff or the child's own parents after the day is sent, with no-store caching. Consent is checked on every upload. Tests cover location removal, wrong-family access and withdrawn consent.
+
+## Phase 10: e-sign
+- Text frozen and SHA-256 fingerprinted when sent; signing re-checks it. Signing needs the password again with throttling. Only named signers can see or sign. Center signing limited to director and admin. Audit entries carry ids and actions only. PDFs are served with no-store caching. Tests cover tampering, expiry, wrong family, non-signers and role limits.

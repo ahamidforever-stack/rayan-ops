@@ -48,3 +48,7 @@ Confirmed decisions: four phases, stopping for approval after each. Phase 8: par
 ## G. Phase 9 details
 
 Confirmed with the president: parents get daily updates and two-way messages in the portal; incident reports are shared with a parent only when staff choose, and the parent confirms reading; meal records follow a configurable CACFP pattern; audits are reusable checklists with corrective actions. See `docs/PHASE_9_PLAN.md`.
+
+## H. Phase 10 details
+
+Confirmed with the president: built-in signing (typed name, no outside service); the director approves wording; families sign in the portal; the center signs last. See `docs/PHASE_10_PLAN.md`.

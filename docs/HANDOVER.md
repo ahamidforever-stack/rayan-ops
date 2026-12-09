@@ -83,3 +83,6 @@ Parent portal, attendance board, health records, primary caregivers. See `docs/P
 
 ## Phase 9 (pending approval)
 Incidents, daily care and CACFP, parent updates and messages, safety audits. Migration 0013. Services: `incidents.py`, `daily_care.py`, `parent_messages.py`, `safety.py`. Routers: `incidents`, `care`, `safety`, plus new `/api/parent/children/{id}/updates|incidents|messages`. See `docs/PHASE_9_PLAN.md`.
+
+## Phase 10 (pending approval)
+Enrollment agreements with e-sign. Migration 0015. Service `contracts.py`, router `contracts`, parent routes under `/api/parent/children/{id}/contracts`. See `docs/PHASE_10_PLAN.md`.

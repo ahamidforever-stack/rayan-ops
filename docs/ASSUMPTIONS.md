@@ -203,3 +203,15 @@ Starting guesses to confirm:
 - **Not checked by the system:** fire-drill timing, temperatures, state licensing report formats.
 - **Photos.** Permission is per child and starts **off**. Either the office or the parent can change it; turning it off stops new photos but does not remove photos already sent (the director can remove those). One child per photo: do not photograph or caption other children. Photos are stored in the database (included in backups), re-encoded to JPEG at most 1600 pixels on the long side, and are only reachable by signed-in staff or the child's own parents, never by a public link. Emails never include photos. Videos are not supported.
 - **Room-wide entries** go only to children who are checked in; the same text and time are used for each.
+
+## Phase 10: enrollment agreements and e-signature
+
+- **Not legal advice.** The sample wording is a plain starting point. Have your attorney review the agreement wording and the electronic-signature notice before real use. Iowa child care licensing and your CCA agreement may require specific clauses.
+- **What counts as a signature here:** the person agrees to electronic records, types their full name, ticks the agreement box, and re-enters their password. We record the time, network address and browser. This is the usual approach under the U.S. ESIGN and UETA laws; it is not a certified third-party signature service.
+- **Network address.** If the system sits behind a proxy the address recorded may be the proxy's; set up forwarding headers at go-live if you want the real address.
+- **Tuition in the text** is copied from Finance on the day the draft is made. Later rate changes do not change a signed agreement; make a new one.
+- **One open agreement per child** (draft, sent or waiting for the center). Renewals come after the earlier one is complete or cancelled.
+- **Who signs for the center:** director or admin, using their own login. The office can draft and send but cannot sign.
+- **Spanish and Arabic wording** can be written and signed on screen; the PDF copy supports Latin letters only for now.
+- **Parents without a portal login** cannot be chosen as signers; create their login in Families first.
+- **Email wording** for "agreement ready" starts unapproved like the others.

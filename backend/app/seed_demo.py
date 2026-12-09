@@ -125,6 +125,7 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
     seed_finance_demo(db, as_of)
     seed_families_demo(db, as_of)
     seed_phase9_demo(db)
+    seed_contracts_demo(db, as_of)
     # demo PINs (fake people only): everyone who clocks in uses 123456
     for prof in db.query(StaffProfile).filter(StaffProfile.clock_required.is_(True)):
         if not prof.pin_hash:
@@ -132,6 +133,31 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
     # a demo tablet with a well-known code (fake data only; never created in production)
     if not db.query(KioskDevice).filter_by(name="Demo tablet").first():
         db.add(KioskDevice(name="Demo tablet", token_hash=_sha("demo-kiosk-token")))
+    db.commit()
+
+
+def seed_contracts_demo(db: Session, as_of: dt.date) -> None:
+    """One sample agreement, already sent to a demo parent, so the signing screens have something."""
+    from .models import ChildGuardian, Contract, ContractTemplate, utcnow
+    from .services import contracts as cs
+
+    link = db.query(ChildGuardian).order_by(ChildGuardian.id).first()
+    director = db.query(User).filter_by(email="director@demo.example").first()
+    tpl = db.query(ContractTemplate).first()
+    if link is None or director is None or tpl is None or db.query(Contract).count():
+        return
+    now = utcnow()
+    cs.approve_template(tpl, director, now)
+    child = db.get(Child, link.child_id)
+    assert child is not None
+    try:
+        c = cs.create(
+            db, director, now, child, tpl, [link.guardian_id], as_of + dt.timedelta(days=14), None
+        )
+        cs.send(db, c, director, now)
+    except cs.ContractError:
+        db.rollback()  # no tuition on file for this child: skip the sample
+        return
     db.commit()
 
 

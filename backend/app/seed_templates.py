@@ -197,6 +197,18 @@ FAMILY = {
             "ar": "كتبنا تقرير حادث يخص {{child_name}}. يرجى تسجيل الدخول إلى بوابة العائلة لقراءته وتأكيد الاطلاع. اتصلوا بنا إن كانت لديكم أسئلة.",
         },
     ),
+    "parent_contract_ready": _t(
+        {
+            "en": "An enrollment agreement for {{child_name}} is ready to sign",
+            "es": "El contrato de inscripción de {{child_name}} está listo para firmar",
+            "ar": "عقد التسجيل الخاص بـ {{child_name}} جاهز للتوقيع",
+        },
+        {
+            "en": "The enrollment agreement for {{child_name}} is ready in the family portal. Please sign in, read it, and sign it there. Call us if you have questions before signing.",
+            "es": "El contrato de inscripción de {{child_name}} está listo en el portal familiar. Inicie sesión, léalo y fírmelo allí. Llámenos si tiene preguntas antes de firmar.",
+            "ar": "عقد التسجيل الخاص بـ {{child_name}} جاهز في بوابة العائلة. يرجى تسجيل الدخول وقراءته وتوقيعه هناك. اتصلوا بنا إن كانت لديكم أسئلة قبل التوقيع.",
+        },
+    ),
 }
 
 STAFF = {

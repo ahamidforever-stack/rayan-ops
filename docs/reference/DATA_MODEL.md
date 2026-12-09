@@ -36,6 +36,15 @@ erDiagram
     children ||--o{ child_slots : "child_id"
     rooms ||--o{ children : "room_override_id"
     leads ||--o{ children : "lead_id"
+    contracts ||--o{ contract_signers : "contract_id"
+    guardians ||--o{ contract_signers : "guardian_id"
+    users ||--o{ contract_signers : "user_id"
+    users ||--o{ contract_templates : "approved_by_id"
+    users ||--o{ contract_templates : "updated_by_id"
+    children ||--o{ contracts : "child_id"
+    contract_templates ||--o{ contracts : "template_id"
+    users ||--o{ contracts : "created_by_id"
+    users ||--o{ contracts : "voided_by_id"
     checklist_runs ||--o{ corrective_actions : "run_id"
     users ||--o{ corrective_actions : "assigned_to_id"
     users ||--o{ corrective_actions : "done_by_id"
@@ -304,6 +313,62 @@ Unique together: child_id, guardian_id
 | id | INTEGER | no | primary key |
 | date | DATE | no | unique |
 | reason | VARCHAR(200) | no | default '' |
+
+## contract_signers
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| contract_id | INTEGER | no | FK contracts.id, index |
+| guardian_id | INTEGER | yes | FK guardians.id |
+| is_center | BOOLEAN | no | default False |
+| display_name | VARCHAR(200) | no |  |
+| status | VARCHAR(10) | no | default 'pending' |
+| user_id | INTEGER | yes | FK users.id |
+| typed_name | VARCHAR(200) | yes |  |
+| signed_at | DATETIME | yes |  |
+| consent_at | DATETIME | yes |  |
+| consent_hash | VARCHAR(64) | yes |  |
+| ip_address | VARCHAR(64) | yes |  |
+| user_agent | VARCHAR(300) | yes |  |
+| decline_reason | VARCHAR(300) | yes |  |
+
+## contract_templates
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| name | VARCHAR(120) | no | unique |
+| language | VARCHAR(5) | no | default 'en' |
+| body | TEXT | no |  |
+| active | BOOLEAN | no | default True |
+| approved_by_id | INTEGER | yes | FK users.id |
+| approved_at | DATETIME | yes |  |
+| updated_by_id | INTEGER | yes | FK users.id |
+| updated_at | DATETIME | no |  |
+
+## contracts
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| template_id | INTEGER | yes | FK contract_templates.id |
+| title | VARCHAR(200) | no |  |
+| language | VARCHAR(5) | no | default 'en' |
+| body | TEXT | no |  |
+| body_hash | VARCHAR(64) | yes |  |
+| start_date | DATE | yes |  |
+| status | VARCHAR(10) | no | index, default 'draft' |
+| created_by_id | INTEGER | no | FK users.id |
+| created_at | DATETIME | no |  |
+| sent_at | DATETIME | yes |  |
+| expires_at | DATETIME | yes |  |
+| family_signed_at | DATETIME | yes |  |
+| executed_at | DATETIME | yes |  |
+| void_reason | VARCHAR(250) | yes |  |
+| voided_by_id | INTEGER | yes | FK users.id |
+| voided_at | DATETIME | yes |  |
 
 ## corrective_actions
 

@@ -980,3 +980,77 @@ class CarePhoto(Base):
     uploaded_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
     voided: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+CONTRACT_STATUSES = ("draft", "sent", "signed", "executed", "declined", "void")
+
+
+class ContractTemplate(Base):
+    """Wording for an enrollment agreement. Must be approved by the director before use."""
+
+    __tablename__ = "contract_templates"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), unique=True)
+    language: Mapped[str] = mapped_column(String(5), default="en")
+    body: Mapped[str] = mapped_column(Text)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    approved_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    approved_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    updated_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    updated_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class Contract(Base):
+    """One enrollment agreement for one child. The text is copied in when it is made and cannot
+    change once sent; the SHA-256 of that text is recorded so any later change is detectable."""
+
+    __tablename__ = "contracts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    template_id: Mapped[int | None] = mapped_column(
+        ForeignKey("contract_templates.id"), nullable=True
+    )
+    title: Mapped[str] = mapped_column(String(200))
+    language: Mapped[str] = mapped_column(String(5), default="en")
+    body: Mapped[str] = mapped_column(Text)
+    body_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)  # set when sent
+    start_date: Mapped[dt.date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(String(10), default="draft", index=True)
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    sent_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    expires_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    family_signed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    executed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    void_reason: Mapped[str | None] = mapped_column(String(250), nullable=True)
+    voided_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    voided_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    signers: Mapped[list[ContractSigner]] = relationship(
+        back_populates="contract", cascade="all, delete-orphan", order_by="ContractSigner.id"
+    )
+
+
+class ContractSigner(Base):
+    """A person who must sign: each parent, then the center's representative."""
+
+    __tablename__ = "contract_signers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    contract_id: Mapped[int] = mapped_column(ForeignKey("contracts.id"), index=True)
+    guardian_id: Mapped[int | None] = mapped_column(ForeignKey("guardians.id"), nullable=True)
+    is_center: Mapped[bool] = mapped_column(Boolean, default=False)
+    display_name: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(
+        String(10), default="pending"
+    )  # pending | signed | declined
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    typed_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    signed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    consent_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    consent_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    user_agent: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    decline_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    contract: Mapped[Contract] = relationship(back_populates="signers")

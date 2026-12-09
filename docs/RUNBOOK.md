@@ -91,3 +91,6 @@ Fill in: hosting provider and login owner, domain registrar, email provider acco
 ## Upgrading to Phase 9
 `make migrate` (migration 0013), then `make seed` to add the three new email templates and the four sample checklists. Approve the templates in Email review before expecting emails. Review the settings `cacfp_meals` and `cacfp_pattern` with your CACFP sponsor.
 Phase 9 add-on (photos, room-wide entries): `make migrate` also applies migration 0014. Database size grows with photos; check backup size after a few weeks.
+
+## Upgrading to Phase 10
+`make migrate` (migration 0015), then `make seed` for the sample wording and the "agreement ready" email template. Have an attorney review the wording, approve it as director, and set `center_legal_name` in Settings.

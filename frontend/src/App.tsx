@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, Room, Template, User } from "./api";
 import Attendance from "./Attendance";
 import Children from "./Children";
+import Contracts from "./Contracts";
 import DailyCare from "./DailyCare";
 import Incidents from "./Incidents";
 import Meals from "./Meals";
@@ -93,7 +94,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "settings" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me" | "myday" | "roomtasks" | "finance" | "attendance" | "families" | "health" | "care" | "incidents" | "meals" | "safety">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
+  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "settings" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me" | "myday" | "roomtasks" | "finance" | "attendance" | "families" | "health" | "contracts" | "care" | "incidents" | "meals" | "safety">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
   const floor = ["teacher", "substitute"].includes(user.role); // may run the check-in board
   const money = ["admin", "director"].includes(user.role); // revenue, payroll and costs: director and admin only
@@ -135,6 +136,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           <button onClick={() => setTab("reports")}>Reports</button>{" "}
           <button onClick={() => setTab("children")}>Children</button>{" "}
           <button onClick={() => setTab("families")}>Families</button>{" "}
+          <button onClick={() => setTab("contracts")}>Agreements</button>{" "}
           <button onClick={() => setTab("health")}>Health</button>{" "}
           <button onClick={() => setTab("schedule")}>Schedule</button>{" "}
           <button onClick={() => setTab("mine")}>My schedule</button>{" "}
@@ -163,6 +165,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           {tab === "incidents" && (manager || floor) && <Incidents user={user} />}
           {tab === "meals" && <Meals user={user} />}
           {tab === "safety" && (manager || floor) && <Safety user={user} />}
+          {tab === "contracts" && manager && <Contracts user={user} />}
           {tab === "families" && manager && <Families />}
           {tab === "health" && manager && <HealthCare user={user} />}
           {tab === "operations" && <Operations />}

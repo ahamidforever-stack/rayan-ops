@@ -14,6 +14,7 @@ Every automatic email. All start unapproved; the director approves each language
 | `lead_thank_you` | family | ar, en, es | Thank you for contacting Rayan Academy | child_name, director_name, parent_name |  | app/services/followups.py |
 | `paperwork_missing` | family | ar, en, es | Paperwork still needed for {{child_name}} | child_name, director_name, missing_paperwork, parent_name |  | app/services/followups.py |
 | `paperwork_overdue_alert` | staff | en | Paperwork pending {{days_waiting}} days: {{parent_name}} | child_name, days_waiting, parent_name |  | app/services/followups.py |
+| `parent_contract_ready` | family | ar, en, es | An enrollment agreement for {{child_name}} is ready to sign | child_name, director_name, parent_name |  | app/services/contracts.py |
 | `parent_daily_update` | family | ar, en, es | {{child_name}}'s day is ready to read | child_name, director_name, parent_name |  | app/services/daily_care.py |
 | `parent_incident_notice` | family | ar, en, es | An incident report for {{child_name}} | child_name, director_name, parent_name |  | app/services/incidents.py |
 | `parent_new_message` | family | ar, en, es | New message about {{child_name}} | child_name, director_name, parent_name |  | app/services/parent_messages.py |

@@ -2,7 +2,7 @@
 
 import datetime as dt
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
@@ -14,6 +14,8 @@ from ..models import (
     CarePhoto,
     Child,
     ChildGuardian,
+    Contract,
+    ContractSigner,
     DailyReport,
     Guardian,
     Incident,
@@ -22,6 +24,7 @@ from ..models import (
 )
 from ..services import attendance as att
 from ..services import audit, daily_care, families
+from ..services import contracts as cs
 from ..services import health as hs
 from ..services import incidents as inc_svc
 from ..services import parent_messages as pm
@@ -303,3 +306,89 @@ def view_photo(
     if p is None or p.child_id != c.id or p.voided or rep is None or rep.published_at is None:
         raise HTTPException(404, "photo not found")
     return Response(p.data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+class SignIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    typed_name: str = Field(max_length=200)
+    agree: bool
+    consent_electronic: bool
+    password: str = Field(max_length=200)
+
+
+class DeclineIn(BaseModel):
+    reason: str = Field(max_length=300)
+
+
+def _my_contract(
+    db: Session, user: User, child_id: int, contract_id: int
+) -> tuple[Contract, ContractSigner]:
+    """A parent sees an agreement only if they are one of its signers and it has been sent."""
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    k = db.get(Contract, contract_id)
+    s = cs.my_signer(k, user, db) if k else None
+    if k is None or s is None or k.child_id != c.id or k.status == "draft":
+        raise HTTPException(404, "agreement not found")
+    return k, s
+
+
+@router.get("/children/{child_id}/contracts")
+def contracts(child_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> list[dict]:  # fmt: skip
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    now = utcnow()
+    out = []
+    for k in db.query(Contract).filter(Contract.child_id == c.id, Contract.status != "draft").order_by(Contract.id.desc()):  # fmt: skip
+        s = cs.my_signer(k, user, db)
+        if s is not None:
+            out.append(cs.parent_row(k, s, now))
+    return out
+
+
+@router.get("/children/{child_id}/contracts/{contract_id}")
+def contract_detail(child_id: int, contract_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    k, s = _my_contract(db, user, child_id, contract_id)
+    audit.log(db, user, "view", "contract", k.id)
+    db.commit()
+    return cs.parent_row(k, s, utcnow(), body=True)
+
+
+@router.post("/children/{child_id}/contracts/{contract_id}/sign")
+def sign_contract(child_id: int, contract_id: int, body: SignIn, request: Request, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    from .contracts import reauth
+
+    k, _ = _my_contract(db, user, child_id, contract_id)
+    reauth(user, body.password)
+    ip = request.client.host if request.client else None
+    try:
+        cs.sign(db, k, user, utcnow(), body.typed_name, body.agree, body.consent_electronic, ip, request.headers.get("user-agent"))  # fmt: skip
+    except cs.ContractError as e:
+        raise HTTPException(422, str(e)) from e
+    audit.log(db, user, "sign", "contract", k.id)
+    db.commit()
+    return {"status": k.status}
+
+
+@router.post("/children/{child_id}/contracts/{contract_id}/decline")
+def decline_contract(child_id: int, contract_id: int, body: DeclineIn, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    k, _ = _my_contract(db, user, child_id, contract_id)
+    try:
+        cs.decline(k, db, user, utcnow(), body.reason)
+    except cs.ContractError as e:
+        raise HTTPException(422, str(e)) from e
+    audit.log(db, user, "decline", "contract", k.id)
+    db.commit()
+    return {"status": k.status}
+
+
+@router.get("/children/{child_id}/contracts/{contract_id}/pdf")
+def contract_pdf(child_id: int, contract_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> Response:  # fmt: skip
+    k, _ = _my_contract(db, user, child_id, contract_id)
+    try:
+        data = cs.pdf(db, k, utcnow())
+    except cs.ContractError as e:
+        raise HTTPException(422, str(e)) from e
+    audit.log(db, user, "download", "contract", k.id)
+    db.commit()
+    return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="agreement-{k.id}.pdf"', "Cache-Control": "private, no-store"})  # fmt: skip

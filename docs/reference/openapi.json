@@ -526,6 +526,77 @@
     "title": "ContactIn",
     "type": "object"
    },
+   "CountersignIn": {
+    "properties": {
+     "password": {
+      "maxLength": 200,
+      "title": "Password",
+      "type": "string"
+     },
+     "typed_name": {
+      "maxLength": 200,
+      "title": "Typed Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "typed_name",
+     "password"
+    ],
+    "title": "CountersignIn",
+    "type": "object"
+   },
+   "CreateIn": {
+    "additionalProperties": false,
+    "properties": {
+     "child_id": {
+      "title": "Child Id",
+      "type": "integer"
+     },
+     "guardian_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Guardian Ids",
+      "type": "array"
+     },
+     "start_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Date"
+     },
+     "template_id": {
+      "title": "Template Id",
+      "type": "integer"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "required": [
+     "child_id",
+     "template_id",
+     "guardian_ids"
+    ],
+    "title": "CreateIn",
+    "type": "object"
+   },
    "DayHoursIn": {
     "properties": {
      "date": {
@@ -582,6 +653,20 @@
     "title": "DecisionIn",
     "type": "object"
    },
+   "DeclineIn": {
+    "properties": {
+     "reason": {
+      "maxLength": 300,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "DeclineIn",
+    "type": "object"
+   },
    "DoneIn": {
     "properties": {
      "note": {
@@ -598,6 +683,37 @@
      }
     },
     "title": "DoneIn",
+    "type": "object"
+   },
+   "EditIn": {
+    "additionalProperties": false,
+    "properties": {
+     "body": {
+      "anyOf": [
+       {
+        "maxLength": 20000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "title": "EditIn",
     "type": "object"
    },
    "EndIn": {
@@ -2340,6 +2456,37 @@
     "title": "ShiftIn",
     "type": "object"
    },
+   "SignIn": {
+    "additionalProperties": false,
+    "properties": {
+     "agree": {
+      "title": "Agree",
+      "type": "boolean"
+     },
+     "consent_electronic": {
+      "title": "Consent Electronic",
+      "type": "boolean"
+     },
+     "password": {
+      "maxLength": 200,
+      "title": "Password",
+      "type": "string"
+     },
+     "typed_name": {
+      "maxLength": 200,
+      "title": "Typed Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "typed_name",
+     "agree",
+     "consent_electronic",
+     "password"
+    ],
+    "title": "SignIn",
+    "type": "object"
+   },
    "SlotIn": {
     "properties": {
      "end": {
@@ -2714,44 +2861,6 @@
      "body"
     ],
     "title": "TemplateEdit",
-    "type": "object"
-   },
-   "TemplateIn": {
-    "properties": {
-     "audience": {
-      "default": "family",
-      "title": "Audience",
-      "type": "string"
-     },
-     "body": {
-      "title": "Body",
-      "type": "string"
-     },
-     "channel": {
-      "default": "email",
-      "title": "Channel",
-      "type": "string"
-     },
-     "key": {
-      "title": "Key",
-      "type": "string"
-     },
-     "language": {
-      "title": "Language",
-      "type": "string"
-     },
-     "subject": {
-      "title": "Subject",
-      "type": "string"
-     }
-    },
-    "required": [
-     "key",
-     "language",
-     "subject",
-     "body"
-    ],
-    "title": "TemplateIn",
     "type": "object"
    },
    "TotpConfirm": {
@@ -3183,6 +3292,53 @@
     "title": "PublishIn",
     "type": "object"
    },
+   "app__routers__contracts__TemplateIn": {
+    "additionalProperties": false,
+    "properties": {
+     "active": {
+      "default": true,
+      "title": "Active",
+      "type": "boolean"
+     },
+     "body": {
+      "maxLength": 20000,
+      "title": "Body",
+      "type": "string"
+     },
+     "language": {
+      "default": "en",
+      "title": "Language",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "body"
+    ],
+    "title": "TemplateIn",
+    "type": "object"
+   },
+   "app__routers__contracts__VoidIn": {
+    "properties": {
+     "reason": {
+      "maxLength": 250,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "VoidIn",
+    "type": "object"
+   },
    "app__routers__health__HealthIn": {
     "properties": {
      "allergies": {
@@ -3317,6 +3473,44 @@
      "reason"
     ],
     "title": "VoidIn",
+    "type": "object"
+   },
+   "app__routers__messaging__TemplateIn": {
+    "properties": {
+     "audience": {
+      "default": "family",
+      "title": "Audience",
+      "type": "string"
+     },
+     "body": {
+      "title": "Body",
+      "type": "string"
+     },
+     "channel": {
+      "default": "email",
+      "title": "Channel",
+      "type": "string"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "language": {
+      "title": "Language",
+      "type": "string"
+     },
+     "subject": {
+      "title": "Subject",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "language",
+     "subject",
+     "body"
+    ],
+    "title": "TemplateIn",
     "type": "object"
    },
    "app__routers__parent__ConsentIn": {
@@ -5243,6 +5437,665 @@
     "summary": "Remove Closed",
     "tags": [
      "admin"
+    ]
+   }
+  },
+  "/api/contracts": {
+   "get": {
+    "operationId": "list_contracts_api_contracts_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Contracts Api Contracts Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Contracts",
+    "tags": [
+     "contracts"
+    ]
+   },
+   "post": {
+    "operationId": "create_contract_api_contracts_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Create Contract Api Contracts Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Contract",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/attention": {
+   "get": {
+    "operationId": "attention_api_contracts_attention_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Attention Api Contracts Attention Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Attention",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/templates": {
+   "get": {
+    "operationId": "templates_api_contracts_templates_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Templates Api Contracts Templates Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Templates",
+    "tags": [
+     "contracts"
+    ]
+   },
+   "post": {
+    "operationId": "create_template_api_contracts_templates_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__contracts__TemplateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Create Template Api Contracts Templates Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Template",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/templates/{tid}": {
+   "put": {
+    "operationId": "update_template_api_contracts_templates__tid__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tid",
+      "required": true,
+      "schema": {
+       "title": "Tid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__contracts__TemplateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Update Template Api Contracts Templates  Tid  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Template",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/templates/{tid}/approve": {
+   "post": {
+    "operationId": "approve_template_api_contracts_templates__tid__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tid",
+      "required": true,
+      "schema": {
+       "title": "Tid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Approve Template Api Contracts Templates  Tid  Approve Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Approve Template",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/{cid}": {
+   "get": {
+    "operationId": "get_contract_api_contracts__cid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Contract Api Contracts  Cid  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Contract",
+    "tags": [
+     "contracts"
+    ]
+   },
+   "put": {
+    "operationId": "edit_contract_api_contracts__cid__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EditIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Edit Contract Api Contracts  Cid  Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edit Contract",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/{cid}/countersign": {
+   "post": {
+    "operationId": "countersign_api_contracts__cid__countersign_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CountersignIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Countersign Api Contracts  Cid  Countersign Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Countersign",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/{cid}/pdf": {
+   "get": {
+    "operationId": "pdf_api_contracts__cid__pdf_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pdf",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/{cid}/remind": {
+   "post": {
+    "operationId": "remind_api_contracts__cid__remind_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Remind Api Contracts  Cid  Remind Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remind",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/{cid}/send": {
+   "post": {
+    "operationId": "send_api_contracts__cid__send_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Send Api Contracts  Cid  Send Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Send",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/{cid}/verify": {
+   "get": {
+    "operationId": "verify_api_contracts__cid__verify_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Verify Api Contracts  Cid  Verify Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify",
+    "tags": [
+     "contracts"
+    ]
+   }
+  },
+  "/api/contracts/{cid}/void": {
+   "post": {
+    "operationId": "void_api_contracts__cid__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__contracts__VoidIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Void Api Contracts  Cid  Void Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void",
+    "tags": [
+     "contracts"
     ]
    }
   },
@@ -8537,6 +9390,281 @@
      }
     },
     "summary": "Check Out",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/contracts": {
+   "get": {
+    "operationId": "contracts_api_parent_children__child_id__contracts_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Contracts Api Parent Children  Child Id  Contracts Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Contracts",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/contracts/{contract_id}": {
+   "get": {
+    "operationId": "contract_detail_api_parent_children__child_id__contracts__contract_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "contract_id",
+      "required": true,
+      "schema": {
+       "title": "Contract Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Contract Detail Api Parent Children  Child Id  Contracts  Contract Id  Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Contract Detail",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/contracts/{contract_id}/decline": {
+   "post": {
+    "operationId": "decline_contract_api_parent_children__child_id__contracts__contract_id__decline_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "contract_id",
+      "required": true,
+      "schema": {
+       "title": "Contract Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeclineIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Decline Contract Api Parent Children  Child Id  Contracts  Contract Id  Decline Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decline Contract",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/contracts/{contract_id}/pdf": {
+   "get": {
+    "operationId": "contract_pdf_api_parent_children__child_id__contracts__contract_id__pdf_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "contract_id",
+      "required": true,
+      "schema": {
+       "title": "Contract Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Contract Pdf",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/contracts/{contract_id}/sign": {
+   "post": {
+    "operationId": "sign_contract_api_parent_children__child_id__contracts__contract_id__sign_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "contract_id",
+      "required": true,
+      "schema": {
+       "title": "Contract Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Sign Contract Api Parent Children  Child Id  Contracts  Contract Id  Sign Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sign Contract",
     "tags": [
      "parent"
     ]
@@ -12081,7 +13209,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/TemplateIn"
+        "$ref": "#/components/schemas/app__routers__messaging__TemplateIn"
        }
       }
      },

@@ -571,6 +571,18 @@ DEFAULTS.update(
             "Most photos a teacher may add for one child in one day.",
             False,
         ),
+        "contract_expiry_days": (
+            14,
+            "operations",
+            "Days a family has to sign an enrollment agreement before it expires.",
+            True,
+        ),
+        "center_legal_name": (
+            "Al Rayyan Academy Inc. (doing business as Rayan Academy)",
+            "operations",
+            "Legal name printed in enrollment agreements.",
+            True,
+        ),
         "portal_invite_days": (
             7,
             "operations",

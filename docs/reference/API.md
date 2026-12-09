@@ -111,6 +111,26 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/tasks/routines/{task_id}/confirm` | admin, director |  |  |
 | GET | `/api/tasks/staff` | admin, director, office_assistant |  |  |
 
+## contracts
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/contracts` | admin, director, office_assistant | status |  |
+| POST | `/api/contracts` | admin, director, office_assistant |  | CreateIn |
+| GET | `/api/contracts/attention` | admin, director, office_assistant |  |  |
+| GET | `/api/contracts/templates` | admin, director, office_assistant |  |  |
+| POST | `/api/contracts/templates` | admin, director, office_assistant |  | app__routers__contracts__TemplateIn |
+| PUT | `/api/contracts/templates/{tid}` | admin, director, office_assistant |  | app__routers__contracts__TemplateIn |
+| POST | `/api/contracts/templates/{tid}/approve` | admin, director |  |  |
+| GET | `/api/contracts/{cid}` | admin, director, office_assistant |  |  |
+| PUT | `/api/contracts/{cid}` | admin, director, office_assistant |  | EditIn |
+| POST | `/api/contracts/{cid}/countersign` | admin, director |  | CountersignIn |
+| GET | `/api/contracts/{cid}/pdf` | admin, director, office_assistant |  |  |
+| POST | `/api/contracts/{cid}/remind` | admin, director, office_assistant |  |  |
+| POST | `/api/contracts/{cid}/send` | admin, director, office_assistant |  |  |
+| GET | `/api/contracts/{cid}/verify` | admin, director, office_assistant |  |  |
+| POST | `/api/contracts/{cid}/void` | admin, director, office_assistant |  | app__routers__contracts__VoidIn |
+
 ## extras
 
 | Method | Path | Who | Query | Body |
@@ -236,7 +256,7 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/messages/{mid}/discard` | director |  |  |
 | POST | `/api/messages/{mid}/release` | director |  |  |
 | GET | `/api/templates` | admin, director, office_assistant |  |  |
-| POST | `/api/templates` | admin, director, office_assistant |  | TemplateIn |
+| POST | `/api/templates` | admin, director, office_assistant |  | app__routers__messaging__TemplateIn |
 | PUT | `/api/templates/{tid}` | admin, director, office_assistant |  | TemplateEdit |
 | POST | `/api/templates/{tid}/approve` | director |  |  |
 | POST | `/api/templates/{tid}/dry-run` | admin, director, office_assistant |  | PreviewIn |
@@ -254,6 +274,11 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/parent/children/{child_id}/attendance` | parent_user | days |  |
 | POST | `/api/parent/children/{child_id}/check-in` | parent_user |  |  |
 | POST | `/api/parent/children/{child_id}/check-out` | parent_user |  |  |
+| GET | `/api/parent/children/{child_id}/contracts` | parent_user |  |  |
+| GET | `/api/parent/children/{child_id}/contracts/{contract_id}` | parent_user |  |  |
+| POST | `/api/parent/children/{child_id}/contracts/{contract_id}/decline` | parent_user |  | DeclineIn |
+| GET | `/api/parent/children/{child_id}/contracts/{contract_id}/pdf` | parent_user |  |  |
+| POST | `/api/parent/children/{child_id}/contracts/{contract_id}/sign` | parent_user |  | SignIn |
 | GET | `/api/parent/children/{child_id}/health` | parent_user |  |  |
 | PUT | `/api/parent/children/{child_id}/health` | parent_user |  | app__routers__parent__HealthIn |
 | GET | `/api/parent/children/{child_id}/incidents` | parent_user |  |  |

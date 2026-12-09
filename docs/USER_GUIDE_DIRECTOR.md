@@ -289,3 +289,6 @@ See `docs/DEMO_PHASE_8.md` for a walk-through. Families: link guardians, create 
 
 ## Daily care, incidents, meals and safety checks (Phase 9)
 Walk-through in `docs/DEMO_PHASE_9.md`. Watch for the red notice on Incidents when a parent has not been told. Meals: rows turn red when a part of the meal is missing. Safety checks: failed items become a fix list you can assign.
+
+## Agreements and e-sign (Phase 10)
+Walk-through in `docs/DEMO_PHASE_10.md`. You approve the wording, the office drafts and sends, parents sign in the portal, and you sign last for the center.

@@ -95,6 +95,9 @@ def seed(db: Session, demo_users: bool = True) -> None:
     from .services import safety as _safety
 
     _safety.seed_defaults(db)
+    from .services import contracts as _contracts
+
+    _contracts.seed_sample_template(db)
     db.commit()
 
 

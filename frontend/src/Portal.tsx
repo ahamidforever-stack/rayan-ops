@@ -5,6 +5,7 @@ type Today = { status: "not_here_yet" | "here" | "picked_up" | "absent"; checked
 type Me = { guardian: { id: number; name: string }; checkin_enabled: boolean; children: { id: number; name: string; can_pickup: boolean; unread_messages: number; photo_consent: boolean; today: Today }[] };
 type Update = { day: string; summary: string | null; photos: { id: number; caption: string | null }[]; entries: { at: string; kind: string; detail: string | null; minutes: number | null }[] };
 type Inc = { id: number; occurred_at: string; location: string | null; category: string; severity: string; description: string; action_taken: string | null; medical_attention: boolean; acknowledged: boolean };
+type Agr = { id: number; title: string; status: string; expires_at: string | null; my_status: string; body?: string; disclosure?: string; signers: { id: number; name: string; status: string; typed_name: string | null; signed_at: string | null }[] };
 type Msg = { id: number; from_parent: boolean; sender: string; body: string; created_at: string };
 type Hist = { day: string; status: string; checked_in_at: string | null; checked_out_at: string | null; dropped_off_by: string | null; picked_up_by: string | null };
 type Health = Record<string, string | boolean | null | undefined> & { needs_review?: boolean };
@@ -64,6 +65,60 @@ function Updates({ childId, name }: { childId: number; name: string }) {
   );
 }
 
+const AGR_SAY: Record<string, string> = { sent: "Waiting for your signature", signed: "Signed by you, waiting for the center", executed: "Complete", declined: "Declined", void: "Cancelled", expired: "Expired" };
+
+function Agreements({ childId, name }: { childId: number; name: string }) {
+  const [rows, setRows] = useState<Agr[] | null>(null);
+  const [open, setOpen] = useState<Agr | null>(null);
+  const [typed, setTyped] = useState(""); const [agree, setAgree] = useState(false); const [consent, setConsent] = useState(false); const [pw, setPw] = useState("");
+  const [note, setNote] = useState(""); const [error, setError] = useState("");
+  const base = `/api/parent/children/${childId}/contracts`;
+  const load = () => api<Agr[]>(base).then(setRows);
+  useEffect(() => { load(); }, [childId]);
+  async function show(id: number) { setOpen(await api<Agr>(`${base}/${id}`)); setTyped(""); setAgree(false); setConsent(false); setPw(""); setError(""); setNote(""); }
+  async function sign() {
+    if (!open) return;
+    setError(""); setNote("");
+    if (!consent) { setError("Please agree to use electronic records and signatures."); return; }
+    if (!agree) { setError("Tick the box to say you agree to this agreement."); return; }
+    if (typed.trim().length < 3) { setError("Type your full name."); return; }
+    if (!pw) { setError("Enter your password to confirm."); return; }
+    try { await api(`${base}/${open.id}/sign`, "POST", { typed_name: typed, agree, consent_electronic: consent, password: pw }); setNote("Thank you. Your signature is saved."); setPw(""); await show(open.id); setNote("Thank you. Your signature is saved."); load(); }
+    catch (e) { setError((e as Error).message); }
+  }
+  async function decline() {
+    const reason = window.prompt("Please tell us why you are not signing, so the office can help.");
+    if (!reason || !open) return;
+    try { await api(`${base}/${open.id}/decline`, "POST", { reason }); setOpen(null); load(); } catch (e) { setError((e as Error).message); }
+  }
+  if (!rows) return <p>Loading...</p>;
+  if (rows.length === 0) return <p>No agreements to sign for {name}.</p>;
+  return (
+    <div aria-label={`Agreements for ${name}`}>
+      <ul>{rows.map((r) => <li key={r.id}><strong>{r.title}</strong>: {AGR_SAY[r.status] ?? r.status} <button onClick={() => show(r.id)} aria-label={`Open ${r.title}`}>Open</button></li>)}</ul>
+      {open && (
+        <section aria-label={open.title}>
+          <h3>{open.title}</h3>
+          <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit" }}>{open.body}</pre>
+          {open.status === "sent" && open.my_status === "pending" ? (
+            <div className="panel">
+              <p><small>{open.disclosure}</small></p>
+              <label><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> I agree to use electronic records and signatures</label><br />
+              <label><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> I have read this agreement and I agree to it</label><br />
+              <label>Type your full name <input value={typed} onChange={(e) => setTyped(e.target.value)} /></label>{" "}
+              <label>Your password <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></label>{" "}
+              <button onClick={sign}>Sign agreement</button> <button onClick={decline}>I do not want to sign</button>
+            </div>
+          ) : <p><strong>{AGR_SAY[open.status] ?? open.status}</strong></p>}
+          {["signed", "executed"].includes(open.status) && <p><a href={`${base}/${open.id}/pdf`}>Download your copy (PDF)</a></p>}
+          <ul>{open.signers.map((s) => <li key={s.id}>{s.name}: {s.status}{s.signed_at ? `, ${new Date(s.signed_at).toLocaleDateString()}` : ""}</li>)}</ul>
+        </section>
+      )}
+      <p className="ok" role="status">{note}</p><p className="error" role="alert">{error}</p>
+    </div>
+  );
+}
+
 function Incidents({ childId, name }: { childId: number; name: string }) {
   const [rows, setRows] = useState<Inc[] | null>(null);
   const [error, setError] = useState("");
@@ -112,7 +167,7 @@ function Messages({ childId, name, onRead }: { childId: number; name: string; on
 export default function Portal({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState(""); const [note, setNote] = useState("");
-  const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "messages" | "incidents" } | null>(null);
+  const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "messages" | "incidents" | "agreements" } | null>(null);
   const [hist, setHist] = useState<Hist[]>([]);
   const load = () => api<Me>("/api/parent/me").then(setMe).catch((e) => setError((e as Error).message));
   useEffect(() => { load(); }, []);
@@ -146,6 +201,7 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
               <button onClick={() => setOpen({ id: c.id, what: "updates" })}>Daily updates for {c.name}</button>{" "}
               <button onClick={() => setOpen({ id: c.id, what: "messages" })}>Messages about {c.name}{c.unread_messages ? ` (${c.unread_messages} new)` : ""}</button>{" "}
               <button onClick={() => setOpen({ id: c.id, what: "incidents" })}>Incident reports for {c.name}</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "agreements" })}>Agreements for {c.name}</button>{" "}
               <button onClick={() => setOpen({ id: c.id, what: "health" })}>Health information for {c.name}</button>
             </p>
             {open?.id === c.id && open.what === "history" && (
@@ -162,6 +218,7 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
                 <Updates childId={c.id} name={c.name} />
               </>
             )}
+            {open?.id === c.id && open.what === "agreements" && <Agreements childId={c.id} name={c.name} />}
             {open?.id === c.id && open.what === "incidents" && <Incidents childId={c.id} name={c.name} />}
             {open?.id === c.id && open.what === "messages" && <Messages childId={c.id} name={c.name} onRead={load} />}
             {open?.id === c.id && open.what === "health" && <HealthForm childId={c.id} name={c.name} />}

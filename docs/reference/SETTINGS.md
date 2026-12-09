@@ -19,9 +19,11 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `cacfp_pattern` | `"breakfast=milk+fruit_veg+grain;lunch=milk+fruit_veg+grain+protein;supper=milk+fruit_veg+grain+protein;snack=2of4"` | operations | yes | Required meal components. 'snack=2of4' means any two of milk, fruit_veg, grain, protein. Check against your state CACFP rules before relying on it. |
 | `calendar_two_way` | `false` | system | yes | Read changes made on the Rayan Ops Google calendar back into the app |
 | `cca_followup_days` | `7` | operations | yes | A family waiting on Child Care Assistance this many days needs a follow-up |
+| `center_legal_name` | `"Al Rayyan Academy Inc. (doing business as Rayan Academy)"` | operations | yes | Legal name printed in enrollment agreements. |
 | `certificate_max_mb` | `10` | system |  | Largest certificate upload in MB |
 | `close_time` | `"18:00"` | operations |  | Closing time (America/Chicago) |
 | `combined_room_ratio_rule` | `"youngest_child"` | operations | yes | Ratio used when rooms are combined at opening or closing |
+| `contract_expiry_days` | `14` | operations | yes | Days a family has to sign an enrollment agreement before it expires. |
 | `digest_weekday` | `0` | operations |  | Weekday for the director digest (0 = Monday) |
 | `director_display_name` | `"The Rayan Academy team"` | operations | yes | Name used to sign family emails |
 | `expense_categories` | `["Rent or mortgage", "Utilities", "Food and kitchen", "Classroom supplies", "Cleaning and maintenance", "Insurance", "Curriculum and training", "Software and phone", "Licensing and fees", "Salaries not on the time clock", "Other"]` | operations |  | Categories offered when entering an expense or overhead |
