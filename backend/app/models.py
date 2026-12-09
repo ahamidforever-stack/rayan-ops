@@ -487,6 +487,9 @@ class Child(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     notes: Mapped[str | None] = mapped_column(String(500), nullable=True)
     photo_consent: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    invoice_frequency: Mapped[str | None] = mapped_column(
+        String(7), nullable=True
+    )  # weekly | monthly; none = center default
     slots: Mapped[list[ChildSlot]] = relationship(
         back_populates="child", cascade="all, delete-orphan", order_by="ChildSlot.weekday"
     )
@@ -1137,6 +1140,7 @@ class AutoPay(Base):
     consent_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     consent_ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
     disabled_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    disabled_reason: Mapped[str | None] = mapped_column(String(250), nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 

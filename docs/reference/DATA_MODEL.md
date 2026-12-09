@@ -180,6 +180,7 @@ erDiagram
 | consent_hash | VARCHAR(64) | yes |  |
 | consent_ip | VARCHAR(64) | yes |  |
 | disabled_at | DATETIME | yes |  |
+| disabled_reason | VARCHAR(250) | yes |  |
 | created_at | DATETIME | no |  |
 
 ## autopay_attempts
@@ -350,6 +351,7 @@ Unique together: child_id, guardian_id
 | active | BOOLEAN | no | default True |
 | notes | VARCHAR(500) | yes |  |
 | photo_consent | BOOLEAN | no | default False |
+| invoice_frequency | VARCHAR(7) | yes |  |
 
 ## closed_days
 

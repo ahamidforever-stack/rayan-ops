@@ -578,7 +578,7 @@ DEFAULTS.update(
             True,
         ),
         "center_legal_name": (
-            "Al Rayyan Academy Inc. (doing business as Rayan Academy)",
+            "Rayan Academy",
             "operations",
             "Legal name printed in enrollment agreements.",
             True,
@@ -592,7 +592,7 @@ DEFAULTS.update(
         "invoice_frequency": (
             "weekly",
             "operations",
-            "How often tuition invoices cover: weekly (Monday to Sunday) or monthly.",
+            "The center's usual billing schedule: weekly (Monday to Sunday) or monthly. Each child can be set to either one on the Billing screen.",
             True,
         ),
         "invoice_due_offset_days": (

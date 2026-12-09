@@ -102,3 +102,5 @@ Phase 9 add-on (photos, room-wide entries): `make migrate` also applies migratio
 4. Turn on `payments_enabled` in Settings (it asks for director confirmation).
 5. **Auto-pay run:** the worker's "auto-pay" step runs on every tick and charges only after `autopay_charge_hour`. If a charge looks wrong, turn `payments_enabled` off; the step then does nothing.
 6. **Going live** is a separate decision: a live key is refused until `STRIPE_ALLOW_LIVE=true`. Do it only after the director's approval, an attorney's review of the auto-pay wording, and a fee review.
+
+`make migrate` also applies migration 0017 (per-child billing schedule, auto-pay cancel reason).

@@ -165,7 +165,7 @@ function Messages({ childId, name, onRead }: { childId: number; name: string; on
 }
 
 type Inv = { id: number; number: string; child: string; status: string; period_start: string | null; period_end: string | null; due_date: string; family_total: number; family_paid: number; family_balance: number; lines?: { description: string; amount_cents: number; payer: string }[]; payments?: { amount_cents: number; kind: string; method: string; received_on: string }[] };
-type Auto = { available: boolean; enabled: boolean; brand: string | null; last4: string | null; exp_month: number | null; exp_year: number | null; consent_text: string };
+type Auto = { turned_off_by_center?: boolean; available: boolean; enabled: boolean; brand: string | null; last4: string | null; exp_month: number | null; exp_year: number | null; consent_text: string };
 const usd = (c: number) => `${c < 0 ? "-" : ""}$${(Math.abs(c) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const dueDay = (iso: string) => new Date(iso + "T00:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
 const INV_SAY: Record<string, string> = { open: "Due", partial: "Partly paid", overdue: "Past due", paid: "Paid" };
@@ -244,6 +244,7 @@ function Invoices({ onNote }: { onNote: (m: string) => void }) {
           ) : (
             <>
               <p>Auto-pay is off.</p>
+              {auto.turned_off_by_center && <p><small>The center turned auto-pay off. Please see the front desk if you have questions.</small></p>}
               {!showSetup && <button onClick={() => setShowSetup(true)}>Set up auto-pay</button>}
               {showSetup && (
                 <>

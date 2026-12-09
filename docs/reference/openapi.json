@@ -295,6 +295,21 @@
     "title": "CalloutIn",
     "type": "object"
    },
+   "CancelAutoPayIn": {
+    "properties": {
+     "reason": {
+      "maxLength": 250,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "CancelAutoPayIn",
+    "type": "object"
+   },
    "CaregiverIn": {
     "properties": {
      "kind": {
@@ -828,8 +843,38 @@
     "title": "FakeIn",
     "type": "object"
    },
+   "FrequencyIn": {
+    "properties": {
+     "frequency": {
+      "anyOf": [
+       {
+        "pattern": "^(weekly|monthly)$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Frequency"
+     }
+    },
+    "title": "FrequencyIn",
+    "type": "object"
+   },
    "GenerateIn": {
     "properties": {
+     "frequency": {
+      "anyOf": [
+       {
+        "pattern": "^(weekly|monthly)$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Frequency"
+     },
      "period_start": {
       "format": "date",
       "title": "Period Start",
@@ -4565,6 +4610,115 @@
     ]
    }
   },
+  "/api/billing/autopay/{guardian_id}/cancel": {
+   "post": {
+    "description": "The director or admin can switch off any family's auto-pay. Nothing is charged after this.",
+    "operationId": "cancel_autopay_api_billing_autopay__guardian_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "guardian_id",
+      "required": true,
+      "schema": {
+       "title": "Guardian Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CancelAutoPayIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Cancel Autopay Api Billing Autopay  Guardian Id  Cancel Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Autopay",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/children/{child_id}/frequency": {
+   "put": {
+    "operationId": "set_frequency_api_billing_children__child_id__frequency_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FrequencyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Set Frequency Api Billing Children  Child Id  Frequency Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Frequency",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
   "/api/billing/generate": {
    "post": {
     "operationId": "generate_api_billing_generate_post",
@@ -5218,6 +5372,29 @@
      }
     },
     "summary": "Void Payment",
+    "tags": [
+     "billing"
+    ]
+   }
+  },
+  "/api/billing/schedules": {
+   "get": {
+    "operationId": "schedules_api_billing_schedules_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Schedules Api Billing Schedules Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Schedules",
     "tags": [
      "billing"
     ]

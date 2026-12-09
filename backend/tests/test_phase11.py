@@ -444,3 +444,51 @@ def test_summary_counts_outstanding_overdue_and_collected(world):
     d.post(f"/api/billing/invoices/{inv['id']}/payments", json={"amount_cents": 5000, "method": "cash"})  # fmt: skip
     s = d.get("/api/billing/summary").json()
     assert s["family_outstanding"] == 5000 and s["collected_30_days"] == 5000
+
+
+# ---------------------------------------------------------------- weekly and monthly side by side
+def test_each_child_can_be_billed_weekly_or_monthly(world):
+    d, a, b = world["director"], world["a"], world["b"]
+    assert d.put(f"/api/billing/children/{b.id}/frequency", json={"frequency": "monthly"}).json()["effective"] == "monthly"  # fmt: skip
+    wk = d.post("/api/billing/generate", json={"period_start": MONDAY}).json()
+    assert len(wk["created"]) == 1 and wk["billed_on_other_schedule"] == 1
+    mo = d.post("/api/billing/generate", json={"period_start": "2026-12-01", "frequency": "monthly"}).json()  # fmt: skip
+    assert len(mo["created"]) == 1 and mo["period_end"] == "2026-12-31"
+    inv = d.get(f"/api/billing/invoices/{mo['created'][0]}").json()
+    assert inv["child"] == b.name and inv["family_total"] == 23000  # 23 weekdays x $10
+    bad = d.post(
+        "/api/billing/generate", json={"period_start": "2026-12-07", "frequency": "monthly"}
+    )
+    assert bad.status_code == 409
+    sched = d.get("/api/billing/schedules").json()
+    assert sched["default"] == "weekly" and {c["name"]: c["effective"] for c in sched["children"]}[a.name] == "weekly"  # fmt: skip
+    assert d.put(f"/api/billing/children/{b.id}/frequency", json={"frequency": None}).json()["effective"] == "weekly"  # fmt: skip
+    assert world["office"].put(f"/api/billing/children/{b.id}/frequency", json={"frequency": "weekly"}).status_code == 403  # fmt: skip
+    assert d.put(f"/api/billing/children/{b.id}/frequency", json={"frequency": "daily"}).status_code == 422  # fmt: skip
+
+
+def test_legal_name_default():
+    from app.services.settings_service import DEFAULTS
+
+    assert DEFAULTS["center_legal_name"][0] == "Rayan Academy"
+
+
+# ---------------------------------------------------------------- director cancels auto-pay
+def test_director_can_cancel_any_autopay_and_charges_stop(world):
+    db = world["db"]
+    open_invoice(world)
+    enable_autopay(world)
+    d = world["director"]
+    listed = d.get("/api/billing/autopay").json()
+    assert len(listed) == 1
+    gid = listed[0]["guardian_id"]
+    assert world["office"].post(f"/api/billing/autopay/{gid}/cancel", json={"reason": "family request"}).status_code == 403  # fmt: skip
+    assert d.post(f"/api/billing/autopay/{gid}/cancel", json={"reason": "x"}).status_code == 422
+    assert d.post(f"/api/billing/autopay/{gid}/cancel", json={"reason": "Family asked by phone"}).status_code == 200  # fmt: skip
+    assert d.get("/api/billing/autopay").json() == []
+    assert d.post(f"/api/billing/autopay/{gid}/cancel", json={"reason": "again please"}).status_code == 404  # fmt: skip
+    view = world["pa"].get("/api/parent/autopay").json()
+    assert view["enabled"] is False and view["turned_off_by_center"] is True
+    assert payments.run_autopay(db, _fake, later(db))["charged"] == 0 and not _fake.charges
+    blob = " ".join(f"{a.action} {a.after}" for a in db.query(AuditEntry))
+    assert "billing.autopay_cancelled_by_staff" in blob and "Family asked by phone" not in blob

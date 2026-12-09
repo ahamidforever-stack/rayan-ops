@@ -22,7 +22,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `cacfp_pattern` | `"breakfast=milk+fruit_veg+grain;lunch=milk+fruit_veg+grain+protein;supper=milk+fruit_veg+grain+protein;snack=2of4"` | operations | yes | Required meal components. 'snack=2of4' means any two of milk, fruit_veg, grain, protein. Check against your state CACFP rules before relying on it. |
 | `calendar_two_way` | `false` | system | yes | Read changes made on the Rayan Ops Google calendar back into the app |
 | `cca_followup_days` | `7` | operations | yes | A family waiting on Child Care Assistance this many days needs a follow-up |
-| `center_legal_name` | `"Al Rayyan Academy Inc. (doing business as Rayan Academy)"` | operations | yes | Legal name printed in enrollment agreements. |
+| `center_legal_name` | `"Rayan Academy"` | operations | yes | Legal name printed in enrollment agreements. |
 | `certificate_max_mb` | `10` | system |  | Largest certificate upload in MB |
 | `close_time` | `"18:00"` | operations |  | Closing time (America/Chicago) |
 | `combined_room_ratio_rule` | `"youngest_child"` | operations | yes | Ratio used when rooms are combined at opening or closing |
@@ -50,7 +50,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `hiring_lead_days` | `21` | operations | yes | Days to recruit and onboard a teacher; a shortfall starting sooner is urgent |
 | `incident_notify_minutes` | `60` | operations | yes | Minutes after an incident within which the parent should be told. Later is flagged. |
 | `invoice_due_offset_days` | `0` | operations | yes | Days after the start of the period that an invoice is due (0 = due on the first day). |
-| `invoice_frequency` | `"weekly"` | operations | yes | How often tuition invoices cover: weekly (Monday to Sunday) or monthly. |
+| `invoice_frequency` | `"weekly"` | operations | yes | The center's usual billing schedule: weekly (Monday to Sunday) or monthly. Each child can be set to either one on the Billing screen. |
 | `kiosk_allowed_ips` | `[]` | system |  | If set, the clock-in screen only works from these IP addresses (the center's wifi) |
 | `late_grace_minutes` | `5` | operations |  | Minutes after the shift start before someone counts as late |
 | `lead_teacher_coverage` | `"daily"` | operations | yes | daily = a lead teacher in each room at some point each day; all_blocks = in every block with children |

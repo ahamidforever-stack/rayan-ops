@@ -219,7 +219,8 @@ Starting guesses to confirm:
 ## Phase 11: billing and payments
 - **Test mode only.** Real Stripe test keys are needed to try the real hosted pages. Nothing here has contacted Stripe from the build environment, so the Stripe code is tested against a practice provider and signed sample events only. A real test-mode run is the first thing to do after approval.
 - **Billing is for director and admin**, not the office assistant, matching Finance.
-- **Weekly invoices by default**, Monday to Sunday, due on the first day. Part weeks are prorated by scheduled days from the child's enrollment dates. Change `invoice_frequency` for monthly.
+- **Weekly and monthly billing both supported**, chosen per child (default from `invoice_frequency`, weekly out of the box). Weekly runs Monday to Sunday, monthly the 1st to month end, due on the first day. Part periods are prorated by scheduled days from the child's enrollment dates.
+- **Legal name** in agreements is set to "Rayan Academy". CACFP meal settings are left at their defaults until the sponsor confirms them.
 - **Billed to the primary parent** (the first linked parent marked primary). Other parents see nothing unless they are the one billed.
 - **State portion** is tracked as expected from the state and recorded by the office when the state pays. Parents are never asked for it.
 - **Auto-pay** charges the full family balance on the due date (after notice days) at the set hour, one try a day, up to three tries, then leaves it for the office.

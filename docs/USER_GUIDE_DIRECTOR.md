@@ -295,3 +295,4 @@ Walk-through in `docs/DEMO_PHASE_10.md`. You approve the wording, the office dra
 
 ## Invoices, payments and auto-pay (Phase 11)
 Walk-through in `docs/DEMO_PHASE_11.md`. Billing is yours and the admin's only. Make draft invoices for a week, read what was skipped and why, issue them, then record checks and state payments as they arrive. Families can pay in the portal and can set up auto-pay. Watch "Payments to check" for money that arrived after an invoice was closed.
+ Each child can be billed weekly or monthly (set it under "Weekly or monthly billing for each child"; run weekly and monthly invoices separately). Under "Families on auto-pay" you can turn off any family's auto-pay.

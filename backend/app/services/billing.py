@@ -118,8 +118,18 @@ def amount_for_period(
     return round_cents(fam), round_cents(st), found
 
 
-def period_for(db: Session, start: dt.date) -> tuple[dt.date, dt.date]:
-    freq = str(get_setting(db, "invoice_frequency"))
+def default_frequency(db: Session) -> str:
+    return "monthly" if str(get_setting(db, "invoice_frequency")) == "monthly" else "weekly"
+
+
+def child_frequency(db: Session, child: Child) -> str:
+    return child.invoice_frequency or default_frequency(db)
+
+
+def period_for(db: Session, start: dt.date, freq: str | None = None) -> tuple[dt.date, dt.date]:
+    freq = freq or default_frequency(db)
+    if freq not in ("weekly", "monthly"):
+        raise BillingError("billing is weekly or monthly")
     if freq == "monthly":
         if start.day != 1:
             raise BillingError("monthly invoices start on the first of a month")
@@ -138,11 +148,17 @@ def _due(db: Session, start: dt.date, today: dt.date) -> dt.date:
     return max(start + dt.timedelta(days=int(get_setting(db, "invoice_due_offset_days") or 0)), today)  # fmt: skip
 
 
-def generate(db: Session, user: User, now: dt.datetime, start: dt.date) -> dict:
-    s, e = period_for(db, start)
+def generate(db: Session, user: User, now: dt.datetime, start: dt.date, frequency: str | None = None) -> dict:  # fmt: skip
+    """Makes draft invoices for children billed on this schedule. Each child is billed weekly or
+    monthly (their own choice, else the center default), so run it once for each schedule in use."""
+    frequency = frequency or default_frequency(db)
+    s, e = period_for(db, start, frequency)
     today = tc.local_date(db, now)
-    created, skipped = [], []
+    created, skipped, other = [], [], 0
     for child in db.query(Child).filter(Child.active.is_(True)).order_by(Child.name):
+        if child_frequency(db, child) != frequency:
+            other += 1  # billed on the other schedule
+            continue
         if db.query(Invoice).filter(Invoice.child_id == child.id, Invoice.period_start == s, Invoice.status != "void").first():  # fmt: skip
             skipped.append({"child": child.name, "reason": "already invoiced for this period"})
             continue
@@ -165,7 +181,7 @@ def generate(db: Session, user: User, now: dt.datetime, start: dt.date) -> dict:
         db.add(inv)
         db.flush()
         created.append(inv.id)
-    return {"period_start": s, "period_end": e, "created": created, "skipped": skipped}
+    return {"period_start": s, "period_end": e, "frequency": frequency, "created": created, "skipped": skipped, "billed_on_other_schedule": other}  # fmt: skip
 
 
 def create_manual(db: Session, user: User, now: dt.datetime, child: Child, guardian_id: int | None, lines: list[dict], due: dt.date | None, memo: str | None) -> Invoice:  # fmt: skip

@@ -52,6 +52,8 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
 | GET | `/api/billing/autopay` | admin, director |  |  |
+| POST | `/api/billing/autopay/{guardian_id}/cancel` | admin, director |  | CancelAutoPayIn |
+| PUT | `/api/billing/children/{child_id}/frequency` | admin, director |  | FrequencyIn |
 | POST | `/api/billing/generate` | admin, director |  | GenerateIn |
 | GET | `/api/billing/invoices` | admin, director | status, child_id |  |
 | POST | `/api/billing/invoices` | admin, director |  | ManualIn |
@@ -66,6 +68,7 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/billing/payments/{payment_id}/clear-review` | admin, director |  |  |
 | POST | `/api/billing/payments/{payment_id}/refund` | admin, director |  | RefundIn |
 | POST | `/api/billing/payments/{payment_id}/void` | admin, director |  | ReasonIn |
+| GET | `/api/billing/schedules` | admin, director |  |  |
 | GET | `/api/billing/summary` | admin, director |  |  |
 
 ## calendar

@@ -6,6 +6,8 @@ type Pay = { id: number; kind: string; payer: string; amount_cents: number; meth
 type Detail = Row & { lines: { id: number; description: string; amount_cents: number; payer: string }[]; payments: Pay[]; autopay_attempts: { on: string; status: string; amount_cents: number; error: string | null }[] };
 type Summary = { open_invoices: number; family_outstanding: number; family_overdue: number; state_outstanding: number; collected_30_days: number; payments_provider: string };
 type Kid = { id: number; name: string };
+type Sched = { default: string; children: { id: number; name: string; frequency: string | null; effective: string }[] };
+type AP = { guardian_id: number; guardian: string; brand: string | null; last4: string | null };
 
 const usd = (c: number) => `${c < 0 ? "-" : ""}$${(Math.abs(c) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const cents = (v: string) => Math.round(parseFloat(v || "0") * 100);
@@ -24,6 +26,9 @@ export default function Billing() {
   const [open, setOpen] = useState<Detail | null>(null);
   const [kids, setKids] = useState<Kid[]>([]);
   const [period, setPeriod] = useState(lastMonday());
+  const [freq, setFreq] = useState("weekly");
+  const [sched, setSched] = useState<Sched | null>(null);
+  const [autos, setAutos] = useState<AP[]>([]);
   const [pay, setPay] = useState({ amount: "", method: "check", reference: "" });
   const [fee, setFee] = useState({ child_id: "", description: "", amount: "" });
   const [line, setLine] = useState({ description: "", amount: "", payer: "family" });
@@ -33,6 +38,8 @@ export default function Billing() {
     api<Summary>("/api/billing/summary").then(setSum).catch((e) => setError((e as Error).message));
     api<Row[]>(`/api/billing/invoices${filter ? `?status=${filter}` : ""}`).then(setRows).catch(() => undefined);
     api<typeof review>("/api/billing/needs-review").then(setReview).catch(() => undefined);
+    api<Sched>("/api/billing/schedules").then(setSched).catch(() => undefined);
+    api<AP[]>("/api/billing/autopay").then(setAutos).catch(() => undefined);
   };
   useEffect(() => { load(); }, [filter]);
   useEffect(() => { api<Kid[]>("/api/children").then(setKids).catch(() => undefined); }, []);
@@ -62,10 +69,32 @@ export default function Billing() {
       )}
       <h2>Make invoices</h2>
       <p>
-        <label>Period starts (a Monday for weekly invoices) <input type="date" value={period} onChange={(e) => setPeriod(e.target.value)} /></label>{" "}
-        <button onClick={() => act(async () => { const r = await api<{ created: number[]; skipped: { child: string; reason: string }[] }>("/api/billing/generate", "POST", { period_start: period }); setNote(`${r.created.length} draft invoice(s) made. ${r.skipped.length ? "Skipped: " + r.skipped.map((s) => `${s.child} (${s.reason})`).join("; ") : ""}`); }, "")}>Make draft invoices</button>{" "}
+        <label>Bill <select value={freq} onChange={(e) => setFreq(e.target.value)}><option value="weekly">Weekly (starts on a Monday)</option><option value="monthly">Monthly (starts on the 1st)</option></select></label>{" "}
+        <label>Period starts <input type="date" value={period} onChange={(e) => setPeriod(e.target.value)} /></label>{" "}
+        <button onClick={() => act(async () => { const r = await api<{ created: number[]; skipped: { child: string; reason: string }[] }>("/api/billing/generate", "POST", { period_start: period, frequency: freq }); setNote(`${r.created.length} draft invoice(s) made. ${r.skipped.length ? "Skipped: " + r.skipped.map((s) => `${s.child} (${s.reason})`).join("; ") : ""}`); }, "")}>Make draft invoices</button>{" "}
         <button onClick={() => act(async () => { const r = await api<{ issued: number }>("/api/billing/issue-all", "POST"); setNote(`${r.issued} invoice(s) issued.`); }, "")}>Issue all drafts</button>
       </p>
+      <details>
+        <summary>Weekly or monthly billing for each child{sched ? ` (usual: ${sched.default})` : ""}</summary>
+        <table aria-label="Billing schedule for each child">
+          <thead><tr><th>Child</th><th>Billed</th></tr></thead>
+          <tbody>{sched?.children.map((c) => (
+            <tr key={c.id}><td>{c.name}</td><td>
+              <select aria-label={`Billing schedule for ${c.name}`} value={c.frequency ?? ""} onChange={(e) => act(() => api(`/api/billing/children/${c.id}/frequency`, "PUT", { frequency: e.target.value || null }), `Saved for ${c.name}.`)}>
+                <option value="">Usual ({sched.default})</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+              </select></td></tr>
+          ))}</tbody>
+        </table>
+      </details>
+      <details>
+        <summary>Families on auto-pay ({autos.length})</summary>
+        {autos.length === 0 ? <p>No family has auto-pay on.</p> : (
+          <ul>{autos.map((a) => (
+            <li key={a.guardian_id}>{a.guardian}: {a.brand} ending {a.last4}{" "}
+              <button onClick={() => { const v = window.prompt(`Why are you turning off auto-pay for ${a.guardian}?`); if (v) act(() => api(`/api/billing/autopay/${a.guardian_id}/cancel`, "POST", { reason: v }), `Auto-pay is off for ${a.guardian}.`); }} aria-label={`Turn off auto-pay for ${a.guardian}`}>Turn off</button></li>
+          ))}</ul>
+        )}
+      </details>
       <details>
         <summary>Add a one-off fee or charge</summary>
         <p>

@@ -142,11 +142,15 @@ def _finish_setup(db: Session, provider: PaymentProvider, ps: PaymentSession, se
     ps.completed_at = now
 
 
-def disable_autopay(db: Session, g: Guardian, now: dt.datetime) -> None:
+def disable_autopay(db: Session, g: Guardian, now: dt.datetime, reason: str | None = None) -> None:
     ap = db.query(AutoPay).filter_by(guardian_id=g.id).first()
     if ap is None or not ap.enabled:
         raise BillingError("auto-pay is not on")
-    ap.enabled, ap.disabled_at = False, now
+    ap.enabled, ap.disabled_at, ap.disabled_reason = (
+        False,
+        now,
+        (reason or "Turned off by the parent")[:250],
+    )
 
 
 def autopay_view(db: Session, g: Guardian) -> dict:
@@ -156,7 +160,7 @@ def autopay_view(db: Session, g: Guardian) -> dict:
         "enabled": bool(ap and ap.enabled), "brand": ap.brand if ap and ap.enabled else None,
         "last4": ap.last4 if ap and ap.enabled else None,
         "exp_month": ap.exp_month if ap and ap.enabled else None,
-        "exp_year": ap.exp_year if ap and ap.enabled else None, "consent_text": AUTOPAY_CONSENT,
+        "exp_year": ap.exp_year if ap and ap.enabled else None, "consent_text": AUTOPAY_CONSENT, "turned_off_by_center": bool(ap and not ap.enabled and ap.disabled_reason and ap.disabled_reason.startswith("Cancelled by the center")),
     }  # fmt: skip
 
 

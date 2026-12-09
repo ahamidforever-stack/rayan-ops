@@ -45,6 +45,13 @@ class LineIn(BaseModel):
 
 class GenerateIn(BaseModel):
     period_start: dt.date
+    frequency: str | None = Field(default=None, pattern="^(weekly|monthly)$")
+
+
+class FrequencyIn(BaseModel):
+    frequency: str | None = Field(
+        default=None, pattern="^(weekly|monthly)$"
+    )  # none = center default
 
 
 class ManualIn(BaseModel):
@@ -102,8 +109,8 @@ def invoice(invoice_id: int, db: Session = Depends(get_db), _: User = Depends(DI
 def generate(
     body: GenerateIn, db: Session = Depends(get_db), user: User = Depends(DIRECTOR)
 ) -> dict:
-    res = _run(billing.generate, db, user, utcnow(), body.period_start)
-    audit.log(db, user, "billing.generate", "invoice", None, after={"period_start": str(res["period_start"]), "created": len(res["created"])})  # fmt: skip
+    res = _run(billing.generate, db, user, utcnow(), body.period_start, body.frequency)
+    audit.log(db, user, "billing.generate", "invoice", None, after={"period_start": str(res["period_start"]), "frequency": res["frequency"], "created": len(res["created"])})  # fmt: skip
     db.commit()
     return res
 
@@ -229,7 +236,7 @@ def autopay_list(db: Session = Depends(get_db), _: User = Depends(DIRECTOR)) -> 
     out = []
     for ap in db.query(AutoPay).filter(AutoPay.enabled.is_(True)):
         g = db.get(Guardian, ap.guardian_id)
-        out.append({"guardian": g.name if g else "", "brand": ap.brand, "last4": ap.last4, "since": ap.consented_at})  # fmt: skip
+        out.append({"guardian_id": ap.guardian_id, "guardian": g.name if g else "", "brand": ap.brand, "last4": ap.last4, "since": ap.consented_at})  # fmt: skip
     return out
 
 
@@ -255,3 +262,54 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)) -> dic
         raise HTTPException(500, "could not process event") from None  # Stripe will retry
     db.commit()
     return {"ok": True, "result": result}
+
+
+@router.get("/schedules")
+def schedules(db: Session = Depends(get_db), _: User = Depends(DIRECTOR)) -> dict:
+    kids = db.query(Child).filter(Child.active.is_(True)).order_by(Child.name).all()
+    return {
+        "default": billing.default_frequency(db),
+        "children": [
+            {
+                "id": c.id,
+                "name": c.name,
+                "frequency": c.invoice_frequency,
+                "effective": billing.child_frequency(db, c),
+            }
+            for c in kids
+        ],  # fmt: skip
+    }
+
+
+@router.put("/children/{child_id}/frequency")
+def set_frequency(child_id: int, body: FrequencyIn, db: Session = Depends(get_db), user: User = Depends(DIRECTOR)) -> dict:  # fmt: skip
+    c = db.get(Child, child_id)
+    if c is None:
+        raise HTTPException(404, "child not found")
+    c.invoice_frequency = body.frequency
+    audit.log(db, user, "billing.schedule", "child", c.id, after={"frequency": body.frequency})
+    db.commit()
+    return {
+        "id": c.id,
+        "frequency": c.invoice_frequency,
+        "effective": billing.child_frequency(db, c),
+    }
+
+
+class CancelAutoPayIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=250)
+
+
+@router.post("/autopay/{guardian_id}/cancel")
+def cancel_autopay(guardian_id: int, body: CancelAutoPayIn, db: Session = Depends(get_db), user: User = Depends(DIRECTOR)) -> dict:  # fmt: skip
+    """The director or admin can switch off any family's auto-pay. Nothing is charged after this."""
+    g = db.get(Guardian, guardian_id)
+    ap = db.query(AutoPay).filter_by(guardian_id=guardian_id).first()
+    if g is None or ap is None or not ap.enabled:
+        raise HTTPException(404, "auto-pay is not on for this parent")
+    _run(payments.disable_autopay, db, g, utcnow(), f"Cancelled by the center: {body.reason}")
+    audit.log(
+        db, user, "billing.autopay_cancelled_by_staff", "guardian", g.id, after={"by_staff": True}
+    )
+    db.commit()
+    return {"ok": True}
