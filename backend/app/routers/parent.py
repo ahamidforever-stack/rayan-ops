@@ -3,12 +3,23 @@
 import datetime as dt
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import parent_user
-from ..models import Attendance, Child, ChildGuardian, DailyReport, Guardian, Incident, User, utcnow
+from ..models import (
+    Attendance,
+    CarePhoto,
+    Child,
+    ChildGuardian,
+    DailyReport,
+    Guardian,
+    Incident,
+    User,
+    utcnow,
+)
 from ..services import attendance as att
 from ..services import audit, daily_care, families
 from ..services import health as hs
@@ -77,7 +88,7 @@ def me(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict
         link = db.query(ChildGuardian).filter_by(child_id=c.id, guardian_id=g.id, active=True).one()
         kids.append({
             "id": c.id, "name": c.name, "can_pickup": link.can_pickup,
-            "today": att.parent_status(db, c, now), "unread_messages": pm.unread_for_parent(db, c.id),
+            "today": att.parent_status(db, c, now), "unread_messages": pm.unread_for_parent(db, c.id), "photo_consent": c.photo_consent,
         })  # fmt: skip
     return {"guardian": {"id": g.id, "name": g.name, "language": g.language}, "children": kids,
             "checkin_enabled": bool(get_setting(db, "parent_checkin_enabled"))}  # fmt: skip
@@ -261,3 +272,34 @@ def post_message(
     audit.log(db, user, "create", "parent_message", m.id, after={"child_id": c.id})
     db.commit()
     return {"id": m.id}
+
+
+class ConsentIn(BaseModel):
+    photo_consent: bool
+
+
+@router.put("/children/{child_id}/photo-consent")
+def photo_consent(
+    child_id: int, body: ConsentIn, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> dict:
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    before = c.photo_consent
+    c.photo_consent = body.photo_consent
+    audit.log(db, user, "update", "photo_consent", c.id, before=before, after=body.photo_consent)
+    db.commit()
+    return {"photo_consent": c.photo_consent}
+
+
+@router.get("/children/{child_id}/photos/{photo_id}")
+def view_photo(
+    child_id: int, photo_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> Response:
+    """Only photos from days the teachers have sent, only for the parent's own child."""
+    g = _guardian(db, user)
+    c = _own_child(db, g, child_id)
+    p = db.get(CarePhoto, photo_id)
+    rep = db.query(DailyReport).filter_by(child_id=c.id, day=p.day).one_or_none() if p else None
+    if p is None or p.child_id != c.id or p.voided or rep is None or rep.published_at is None:
+        raise HTTPException(404, "photo not found")
+    return Response(p.data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})

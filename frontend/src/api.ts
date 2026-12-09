@@ -17,6 +17,19 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
+/** Send a file (multipart). The browser sets the content type, so none is given here. */
+export async function upload<T>(path: string, file: File, fields: Record<string, string> = {}): Promise<T> {
+  const form = new FormData();
+  form.append("file", file);
+  for (const [k, v] of Object.entries(fields)) form.append(k, v);
+  const res = await fetch(path, { method: "POST", headers: { "X-CSRF-Token": csrf() }, body: form, credentials: "same-origin" });
+  if (!res.ok) {
+    const detail = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(typeof detail.detail === "string" ? detail.detail : res.statusText);
+  }
+  return res.json();
+}
+
 export type User = { id: number; name: string; role: string; email: string; must_change_password?: boolean };
 export type Room = { id: number; name: string; capacity: number; ratio: string; mixed_ratio_children: number | null };
 export type Template = {

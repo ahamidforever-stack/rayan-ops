@@ -183,6 +183,88 @@
     "title": "Body_upload_certificate_api_training_records__record_id__certificate_post",
     "type": "object"
    },
+   "Body_upload_photo_api_care_children__cid__photos_post": {
+    "properties": {
+     "caption": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caption"
+     },
+     "file": {
+      "contentMediaType": "application/octet-stream",
+      "title": "File",
+      "type": "string"
+     }
+    },
+    "required": [
+     "file"
+    ],
+    "title": "Body_upload_photo_api_care_children__cid__photos_post",
+    "type": "object"
+   },
+   "BulkIn": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "At"
+     },
+     "child_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Child Ids",
+      "type": "array"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     }
+    },
+    "required": [
+     "child_ids",
+     "kind"
+    ],
+    "title": "BulkIn",
+    "type": "object"
+   },
    "CalloutIn": {
     "properties": {
      "replacement_user_id": {
@@ -428,47 +510,6 @@
      "end_time"
     ],
     "title": "CombinationIn",
-    "type": "object"
-   },
-   "ConsentIn": {
-    "properties": {
-     "lead_id": {
-      "anyOf": [
-       {
-        "type": "integer"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Lead Id"
-     },
-     "name": {
-      "default": "",
-      "title": "Name",
-      "type": "string"
-     },
-     "phone": {
-      "title": "Phone",
-      "type": "string"
-     },
-     "source": {
-      "title": "Source",
-      "type": "string"
-     },
-     "wording": {
-      "maxLength": 500,
-      "minLength": 10,
-      "title": "Wording",
-      "type": "string"
-     }
-    },
-    "required": [
-     "phone",
-     "source",
-     "wording"
-    ],
-    "title": "ConsentIn",
     "type": "object"
    },
    "ContactIn": {
@@ -3050,6 +3091,19 @@
     "title": "VoidIn",
     "type": "object"
    },
+   "app__routers__care__ConsentIn": {
+    "properties": {
+     "photo_consent": {
+      "title": "Photo Consent",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "photo_consent"
+    ],
+    "title": "ConsentIn",
+    "type": "object"
+   },
    "app__routers__care__EntryIn": {
     "additionalProperties": false,
     "properties": {
@@ -3265,6 +3319,19 @@
     "title": "VoidIn",
     "type": "object"
    },
+   "app__routers__parent__ConsentIn": {
+    "properties": {
+     "photo_consent": {
+      "title": "Photo Consent",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "photo_consent"
+    ],
+    "title": "ConsentIn",
+    "type": "object"
+   },
    "app__routers__parent__HealthIn": {
     "additionalProperties": false,
     "properties": {
@@ -3370,6 +3437,47 @@
      }
     },
     "title": "PublishIn",
+    "type": "object"
+   },
+   "app__routers__sms__ConsentIn": {
+    "properties": {
+     "lead_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lead Id"
+     },
+     "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "title": "Phone",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "wording": {
+      "maxLength": 500,
+      "minLength": 10,
+      "title": "Wording",
+      "type": "string"
+     }
+    },
+    "required": [
+     "phone",
+     "source",
+     "wording"
+    ],
+    "title": "ConsentIn",
     "type": "object"
    },
    "app__routers__timeclock__EntryIn": {
@@ -4016,6 +4124,49 @@
     ]
    }
   },
+  "/api/care/bulk": {
+   "post": {
+    "operationId": "add_bulk_api_care_bulk_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Bulk Api Care Bulk Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Bulk",
+    "tags": [
+     "care"
+    ]
+   }
+  },
   "/api/care/children/{cid}": {
    "get": {
     "operationId": "child_day_api_care_children__cid__get",
@@ -4126,6 +4277,114 @@
      }
     },
     "summary": "Add Entry",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/children/{cid}/photo-consent": {
+   "put": {
+    "operationId": "set_consent_api_care_children__cid__photo_consent_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__care__ConsentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Set Consent Api Care Children  Cid  Photo Consent Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Consent",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/children/{cid}/photos": {
+   "post": {
+    "operationId": "upload_photo_api_care_children__cid__photos_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_photo_api_care_children__cid__photos_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Upload Photo Api Care Children  Cid  Photos Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload Photo",
     "tags": [
      "care"
     ]
@@ -4563,6 +4822,90 @@
      }
     },
     "summary": "Send Message",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/photos/{pid}": {
+   "get": {
+    "operationId": "view_photo_api_care_photos__pid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "pid",
+      "required": true,
+      "schema": {
+       "title": "Pid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "View Photo",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/photos/{pid}/void": {
+   "post": {
+    "operationId": "void_photo_api_care_photos__pid__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "pid",
+      "required": true,
+      "schema": {
+       "title": "Pid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Void Photo Api Care Photos  Pid  Void Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Photo",
     "tags": [
      "care"
     ]
@@ -8494,6 +8837,110 @@
     ]
    }
   },
+  "/api/parent/children/{child_id}/photo-consent": {
+   "put": {
+    "operationId": "photo_consent_api_parent_children__child_id__photo_consent_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__parent__ConsentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Photo Consent Api Parent Children  Child Id  Photo Consent Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Photo Consent",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/photos/{photo_id}": {
+   "get": {
+    "description": "Only photos from days the teachers have sent, only for the parent's own child.",
+    "operationId": "view_photo_api_parent_children__child_id__photos__photo_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "photo_id",
+      "required": true,
+      "schema": {
+       "title": "Photo Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "View Photo",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
   "/api/parent/children/{child_id}/pickups": {
    "get": {
     "operationId": "pickups_api_parent_children__child_id__pickups_get",
@@ -10228,7 +10675,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/ConsentIn"
+        "$ref": "#/components/schemas/app__routers__sms__ConsentIn"
        }
       }
      },

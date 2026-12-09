@@ -2,14 +2,15 @@
 
 import datetime as dt
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import require_roles
-from ..models import CareEntry, Child, Role, User, utcnow
-from ..services import audit, daily_care, parent_messages
+from ..models import CareEntry, CarePhoto, Child, Role, User, utcnow
+from ..services import audit, daily_care, parent_messages, photos
 from ..services import timeclock as tc
 
 router = APIRouter(prefix="/api/care", tags=["care"])
@@ -24,6 +25,19 @@ class EntryIn(BaseModel):
     detail: str | None = Field(default=None, max_length=300)
     minutes: int | None = None
     at: dt.datetime | None = None
+
+
+class BulkIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    child_ids: list[int]
+    kind: str
+    detail: str | None = Field(default=None, max_length=300)
+    minutes: int | None = None
+    at: dt.datetime | None = None
+
+
+class ConsentIn(BaseModel):
+    photo_consent: bool
 
 
 class PublishIn(BaseModel):
@@ -56,7 +70,7 @@ def _child(db: Session, cid: int) -> Child:
 def _run(fn, *a, **kw):
     try:
         return fn(*a, **kw)
-    except (daily_care.CareError, parent_messages.MessageError) as e:
+    except (daily_care.CareError, parent_messages.MessageError, photos.PhotoError) as e:
         raise HTTPException(422, str(e)) from e
 
 
@@ -83,6 +97,8 @@ def child_day(
         "child": c.name, "day": d,
         "entries": [daily_care.entry_dict(e) for e in daily_care.entries(db, c.id, d)],
         "summary": rep.summary if rep else None, "published": bool(rep and rep.published_at),
+        "photo_consent": c.photo_consent,
+        "photos": [photos.meta(p) for p in photos.for_day(db, c.id, d)],
     }  # fmt: skip
 
 
@@ -97,6 +113,59 @@ def add_entry(
     audit.log(db, user, "create", "care_entry", e.id, after={"child_id": c.id, "kind": e.kind})
     db.commit()
     return {"id": e.id}
+
+
+@router.post("/bulk", status_code=201)
+def add_bulk(body: BulkIn, db: Session = Depends(get_db), user: User = Depends(FLOOR)) -> dict:
+    res = _run(daily_care.add_bulk, db, body.child_ids, user, utcnow(), body.kind, body.detail, body.minutes, body.at)  # fmt: skip
+    audit.log(db, user, "create", "care_entry_bulk", len(res["entry_ids"]), after={"kind": body.kind, "children": res["added"]})  # fmt: skip
+    db.commit()
+    return res
+
+
+@router.put("/children/{cid}/photo-consent")
+def set_consent(cid: int, body: ConsentIn, db: Session = Depends(get_db), user: User = Depends(MANAGERS)) -> dict:  # fmt: skip
+    c = _child(db, cid)
+    before = c.photo_consent
+    c.photo_consent = body.photo_consent
+    audit.log(db, user, "update", "photo_consent", c.id, before=before, after=body.photo_consent)
+    db.commit()
+    return {"photo_consent": c.photo_consent}
+
+
+@router.post("/children/{cid}/photos", status_code=201)
+async def upload_photo(
+    cid: int, file: UploadFile = File(...), caption: str | None = Form(default=None),
+    db: Session = Depends(get_db), user: User = Depends(FLOOR),
+) -> dict:  # fmt: skip
+    c = _child(db, cid)
+    raw = await file.read(photos.MAX_BYTES + 1)
+    p = _run(photos.add, db, c, user, utcnow(), raw, caption)
+    audit.log(db, user, "create", "care_photo", p.id, after={"child_id": c.id})
+    db.commit()
+    return photos.meta(p)
+
+
+@router.get("/photos/{pid}")
+def view_photo(pid: int, db: Session = Depends(get_db), _: User = Depends(FLOOR)) -> Response:
+    p = db.get(CarePhoto, pid)
+    if p is None or p.voided:
+        raise HTTPException(404, "photo not found")
+    return Response(p.data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})  # fmt: skip
+
+
+@router.post("/photos/{pid}/void")
+def void_photo(pid: int, db: Session = Depends(get_db), user: User = Depends(FLOOR)) -> dict:
+    p = db.get(CarePhoto, pid)
+    if p is None or p.voided:
+        raise HTTPException(404, "photo not found")
+    rep = daily_care.report_for(db, p.child_id, p.day)
+    if rep is not None and rep.published_at is not None and user.role not in Role.MANAGERS:
+        raise HTTPException(403, "this day was already sent; ask the director to remove it")
+    p.voided = True
+    audit.log(db, user, "void", "care_photo", p.id)
+    db.commit()
+    return {"ok": True}
 
 
 @router.post("/entries/{eid}/void")

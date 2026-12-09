@@ -14,6 +14,7 @@ from ..models import (
     Room,
     User,
 )
+from . import attendance as att
 from . import families, notifications
 from . import requirements as req
 from . import timeclock as tc
@@ -56,6 +57,36 @@ def add_entry(
     return e
 
 
+def add_bulk(
+    db: Session, child_ids: list[int], user: User, now: dt.datetime, kind: str,
+    detail: str | None, minutes: int | None, at: dt.datetime | None,
+) -> dict:  # fmt: skip
+    """Same entry for many children (a room nap, a group snack). Children whose day is already
+    sent, or who are not checked in, are skipped and named so the teacher can see why."""
+    if not child_ids:
+        raise CareError("choose at least one child")
+    if len(child_ids) > 40:
+        raise CareError("40 children at most at once")
+    today = tc.local_date(db, now)
+    added, skipped = [], []
+    for cid in dict.fromkeys(child_ids):
+        child = db.get(Child, cid)
+        if child is None or not child.active:
+            raise CareError("a chosen child was not found")
+        if att.open_visit(db, cid, today) is None:
+            skipped.append({"child_id": cid, "name": child.name, "reason": "not checked in"})
+            continue
+        try:
+            e = add_entry(db, child, user, now, kind, detail, minutes, at)
+        except CareError as err:
+            if str(err).startswith("this day was already sent"):
+                skipped.append({"child_id": cid, "name": child.name, "reason": "day already sent"})
+                continue
+            raise
+        added.append(e.id)
+    return {"added": len(added), "entry_ids": added, "skipped": skipped}
+
+
 def report_for(db: Session, child_id: int, day: dt.date) -> DailyReport | None:
     return db.query(DailyReport).filter_by(child_id=child_id, day=day).one_or_none()
 
@@ -77,9 +108,11 @@ def publish(
 ) -> DailyReport:
     if day > tc.local_date(db, now):
         raise CareError("a future day cannot be sent")
+    from . import photos
+
     rows = entries(db, child.id, day)
-    if not rows and not (summary or "").strip():
-        raise CareError("add at least one entry or a short summary first")
+    if not rows and not (summary or "").strip() and not photos.for_day(db, child.id, day):
+        raise CareError("add at least one entry, photo or a short summary first")
     rep = report_for(db, child.id, day)
     if rep is None:
         rep = DailyReport(child_id=child.id, day=day)
@@ -106,9 +139,12 @@ def publish(
 
 
 def parent_report(db: Session, rep: DailyReport) -> dict:
+    from . import photos
+
     return {
         "day": rep.day, "summary": rep.summary, "published_at": rep.published_at,
         "entries": [entry_dict(e) for e in entries(db, rep.child_id, rep.day)],
+        "photos": [photos.meta(p) for p in photos.for_day(db, rep.child_id, rep.day)],
     }  # fmt: skip
 
 

@@ -565,6 +565,12 @@ DEFAULTS.update(
             "Most messages one parent may send in a day (stops runaway use).",
             False,
         ),
+        "photo_max_per_child_day": (
+            10,
+            "operations",
+            "Most photos a teacher may add for one child in one day.",
+            False,
+        ),
         "portal_invite_days": (
             7,
             "operations",

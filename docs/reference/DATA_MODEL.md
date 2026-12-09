@@ -20,6 +20,8 @@ erDiagram
     users ||--o{ availability_windows : "user_id"
     children ||--o{ care_entries : "child_id"
     users ||--o{ care_entries : "created_by_id"
+    children ||--o{ care_photos : "child_id"
+    users ||--o{ care_photos : "uploaded_by_id"
     users ||--o{ change_requests : "user_id"
     users ||--o{ change_requests : "decided_by_id"
     safety_checklists ||--o{ checklist_runs : "checklist_id"
@@ -178,6 +180,21 @@ erDiagram
 | created_by_id | INTEGER | no | FK users.id |
 | voided | BOOLEAN | no | default False |
 
+## care_photos
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| day | DATE | no | index |
+| data | BLOB | no |  |
+| width | INTEGER | no |  |
+| height | INTEGER | no |  |
+| caption | VARCHAR(200) | yes |  |
+| uploaded_by_id | INTEGER | no | FK users.id |
+| created_at | DATETIME | no |  |
+| voided | BOOLEAN | no | default False |
+
 ## change_requests
 
 | Column | Type | Null | Notes |
@@ -278,6 +295,7 @@ Unique together: child_id, guardian_id
 | lead_id | INTEGER | yes | FK leads.id |
 | active | BOOLEAN | no | default True |
 | notes | VARCHAR(500) | yes |  |
+| photo_consent | BOOLEAN | no | default False |
 
 ## closed_days
 

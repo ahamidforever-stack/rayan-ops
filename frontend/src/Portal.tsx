@@ -2,8 +2,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { api, User } from "./api";
 
 type Today = { status: "not_here_yet" | "here" | "picked_up" | "absent"; checked_in_at: string | null; checked_out_at: string | null; picked_up_by: string | null };
-type Me = { guardian: { id: number; name: string }; checkin_enabled: boolean; children: { id: number; name: string; can_pickup: boolean; unread_messages: number; today: Today }[] };
-type Update = { day: string; summary: string | null; entries: { at: string; kind: string; detail: string | null; minutes: number | null }[] };
+type Me = { guardian: { id: number; name: string }; checkin_enabled: boolean; children: { id: number; name: string; can_pickup: boolean; unread_messages: number; photo_consent: boolean; today: Today }[] };
+type Update = { day: string; summary: string | null; photos: { id: number; caption: string | null }[]; entries: { at: string; kind: string; detail: string | null; minutes: number | null }[] };
 type Inc = { id: number; occurred_at: string; location: string | null; category: string; severity: string; description: string; action_taken: string | null; medical_attention: boolean; acknowledged: boolean };
 type Msg = { id: number; from_parent: boolean; sender: string; body: string; created_at: string };
 type Hist = { day: string; status: string; checked_in_at: string | null; checked_out_at: string | null; dropped_off_by: string | null; picked_up_by: string | null };
@@ -56,6 +56,7 @@ function Updates({ childId, name }: { childId: number; name: string }) {
         <article key={r.day}>
           <h3>{new Date(r.day + "T12:00:00").toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}</h3>
           {r.summary && <p>{r.summary}</p>}
+          {r.photos.map((p) => <img key={p.id} src={`/api/parent/children/${childId}/photos/${p.id}`} alt={p.caption ?? `Photo of ${name}`} style={{ maxWidth: "100%", height: 180, margin: 4 }} />)}
           <ul>{r.entries.map((e, i) => <li key={i}>{time(e.at)} · {e.kind}{e.minutes ? ` ${e.minutes} min` : ""}{e.detail ? `: ${e.detail}` : ""}</li>)}</ul>
         </article>
       ))}
@@ -155,7 +156,12 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
                 </table>
               )
             )}
-            {open?.id === c.id && open.what === "updates" && <Updates childId={c.id} name={c.name} />}
+            {open?.id === c.id && open.what === "updates" && (
+              <>
+                <p><label><input type="checkbox" checked={c.photo_consent} onChange={async (e) => { try { await api(`/api/parent/children/${c.id}/photo-consent`, "PUT", { photo_consent: e.target.checked }); load(); } catch (err) { setError((err as Error).message); } }} /> Teachers may add photos of {c.name} to daily updates</label></p>
+                <Updates childId={c.id} name={c.name} />
+              </>
+            )}
             {open?.id === c.id && open.what === "incidents" && <Incidents childId={c.id} name={c.name} />}
             {open?.id === c.id && open.what === "messages" && <Messages childId={c.id} name={c.name} onRead={load} />}
             {open?.id === c.id && open.what === "health" && <HealthForm childId={c.id} name={c.name} />}

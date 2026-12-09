@@ -9,6 +9,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     Time,
@@ -485,6 +486,7 @@ class Child(Base):
     lead_id: Mapped[int | None] = mapped_column(ForeignKey("leads.id"), nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     notes: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    photo_consent: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     slots: Mapped[list[ChildSlot]] = relationship(
         back_populates="child", cascade="all, delete-orphan", order_by="ChildSlot.weekday"
     )
@@ -961,3 +963,20 @@ class CorrectiveAction(Base):
     done_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
     done_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class CarePhoto(Base):
+    """A photo of one child for the family's daily update. Re-encoded to strip location data."""
+
+    __tablename__ = "care_photos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    day: Mapped[dt.date] = mapped_column(Date, index=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    caption: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    uploaded_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    voided: Mapped[bool] = mapped_column(Boolean, default=False)

@@ -201,3 +201,5 @@ Starting guesses to confirm:
 - **Locked days.** Once a day is sent to the family its entries cannot change; add a message instead.
 - **Sample checklists** (playground, classroom walk, fire drill and emergency, kitchen) are examples for the director to edit.
 - **Not checked by the system:** fire-drill timing, temperatures, state licensing report formats.
+- **Photos.** Permission is per child and starts **off**. Either the office or the parent can change it; turning it off stops new photos but does not remove photos already sent (the director can remove those). One child per photo: do not photograph or caption other children. Photos are stored in the database (included in backups), re-encoded to JPEG at most 1600 pixels on the long side, and are only reachable by signed-in staff or the child's own parents, never by a public link. Emails never include photos. Videos are not supported.
+- **Room-wide entries** go only to children who are checked in; the same text and time are used for each.

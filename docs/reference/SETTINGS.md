@@ -65,6 +65,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `payroll_employer_cost_pct` | `7.65` | operations | yes | Employer payroll costs added on top of wages in finance reports, in percent (7.65 = Social Security and Medicare only; ask your accountant about unemployment tax and workers' compensation) |
 | `payroll_period_anchor` | `"2026-11-30"` | operations | yes | A Monday that starts a pay period (periods repeat every 14 days; Nov 30 2026 = the Monday after the 27 Nov payday) |
 | `payroll_period_days` | `14` | operations | yes | Length of a pay period in days (14 = bi-weekly) |
+| `photo_max_per_child_day` | `10` | operations |  | Most photos a teacher may add for one child in one day. |
 | `physical_valid_months` | `12` | operations | yes | A child's physical exam is listed as overdue this many months after its date. |
 | `pin_lock_minutes` | `5` | system |  | Minutes a person is locked out after too many wrong PINs |
 | `pin_max_failures` | `5` | system |  | Wrong PIN tries before a person is locked out |

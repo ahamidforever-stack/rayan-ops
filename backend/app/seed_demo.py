@@ -138,6 +138,7 @@ def seed_demo_center(db: Session, as_of: dt.date | None = None) -> None:
 def seed_phase9_demo(db: Session) -> None:
     """Fake care entries, one shared incident, and two meal records for the demo screens."""
     from .models import (
+        Attendance,
         CareEntry,
         Child,
         ChildGuardian,
@@ -165,6 +166,15 @@ def seed_phase9_demo(db: Session) -> None:
         action_taken="Washed, bandage applied", reported_by_id=teacher.id, parent_notified_at=now,
         parent_notified_by_id=teacher.id, parent_notified_how="portal", shared_with_parent=True,
     ))  # fmt: skip
+    # a second child, checked in with photo permission and nothing sent yet, for the daily care demo
+    second = db.query(ChildGuardian).order_by(ChildGuardian.id).offset(1).first()
+    if second is not None:
+        kid = db.get(Child, second.child_id)
+        assert kid is not None
+        kid.photo_consent = True
+        child.photo_consent = True
+        if not db.query(Attendance).filter_by(child_id=kid.id, day=day).count():
+            db.add(Attendance(child_id=kid.id, day=day, status="present", checked_in_at=now, in_by_user_id=teacher.id, dropped_off_by="Demo Parent"))  # fmt: skip
     room = db.query(Room).order_by(Room.sort_order).first()
     if room:
         db.add(MealRecord(day=day, meal="lunch", room_id=room.id, menu="Sample: chicken, rice, peas, milk", components=["milk", "fruit_veg", "grain", "protein"], children_served=5, recorded_by_id=teacher.id))  # fmt: skip

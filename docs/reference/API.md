@@ -65,8 +65,11 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
+| POST | `/api/care/bulk` | admin, director, office_assistant, teacher, substitute |  | BulkIn |
 | GET | `/api/care/children/{cid}` | admin, director, office_assistant, teacher, substitute | day |  |
 | POST | `/api/care/children/{cid}/entries` | admin, director, office_assistant, teacher, substitute |  | app__routers__care__EntryIn |
+| PUT | `/api/care/children/{cid}/photo-consent` | admin, director, office_assistant |  | app__routers__care__ConsentIn |
+| POST | `/api/care/children/{cid}/photos` | admin, director, office_assistant, teacher, substitute |  |  |
 | POST | `/api/care/children/{cid}/publish` | admin, director, office_assistant, teacher, substitute |  | app__routers__care__PublishIn |
 | GET | `/api/care/day` | admin, director, office_assistant, teacher, substitute | day, room_id |  |
 | POST | `/api/care/entries/{eid}/void` | admin, director, office_assistant, teacher, substitute |  |  |
@@ -76,6 +79,8 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/care/messages/inbox` | admin, director, office_assistant, teacher, substitute |  |  |
 | GET | `/api/care/messages/{cid}` | admin, director, office_assistant, teacher, substitute |  |  |
 | POST | `/api/care/messages/{cid}` | admin, director, office_assistant, teacher, substitute |  | MessageIn |
+| GET | `/api/care/photos/{pid}` | admin, director, office_assistant, teacher, substitute |  |  |
+| POST | `/api/care/photos/{pid}/void` | admin, director, office_assistant, teacher, substitute |  |  |
 
 ## children
 
@@ -255,6 +260,8 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/parent/children/{child_id}/incidents/{incident_id}/acknowledge` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/messages` | parent_user |  |  |
 | POST | `/api/parent/children/{child_id}/messages` | parent_user |  | MessageIn |
+| PUT | `/api/parent/children/{child_id}/photo-consent` | parent_user |  | app__routers__parent__ConsentIn |
+| GET | `/api/parent/children/{child_id}/photos/{photo_id}` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/pickups` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/updates` | parent_user | days |  |
 | GET | `/api/parent/me` | parent_user |  |  |
@@ -311,7 +318,7 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
 | GET | `/api/sms/consents` | admin, director, office_assistant |  |  |
-| POST | `/api/sms/consents` | admin, director, office_assistant |  | ConsentIn |
+| POST | `/api/sms/consents` | admin, director, office_assistant |  | app__routers__sms__ConsentIn |
 | POST | `/api/sms/consents/{cid}/opt-out` | admin, director, office_assistant |  |  |
 | GET | `/api/sms/status` | admin, director, office_assistant |  |  |
 | POST | `/api/webhooks/sms-inbound` | public (own secret, token or device code) |  |  |

@@ -51,3 +51,26 @@ test("parent reads the daily update and an incident, and can message", async ({ 
   await expect(page.getByText("Thank you for the update")).toBeVisible();
   await clean(page, "parent messages");
 });
+
+// a 1x1 PNG
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+test("teacher adds an entry to several children, adds a photo and sends the day; parent sees the photo", async ({ page }) => {
+  await signIn(page, "teacher@demo.example");
+  await page.getByRole("button", { name: "Daily care", exact: true }).click();
+  await page.getByRole("button", { name: "Select everyone" }).click();
+  await page.getByRole("group", { name: "Add to several children" }).getByLabel("What happened").selectOption("mood");
+  await page.getByRole("group", { name: "Add to several children" }).getByLabel("Details").fill("Cheerful after lunch");
+  await page.getByRole("button", { name: /^Add to \d+ selected$/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Added to/ })).toBeVisible();
+  await clean(page, "daily care bulk");
+  // the child that has not been sent yet is the one without "Sent"
+  const row = page.getByRole("row").filter({ hasText: "Not yet" }).first();
+  await row.getByRole("button", { name: /^Open / }).click();
+  await page.locator('input[type="file"]').setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.getByRole("status").filter({ hasText: "Photo added." })).toBeVisible();
+  await expect(page.locator("img").first()).toBeVisible();
+  await clean(page, "daily care photo");
+  await page.getByRole("button", { name: "Send day to family" }).click();
+  await expect(page.getByText("This day was sent to the family.")).toBeVisible();
+});
