@@ -1,0 +1,65 @@
+# Phase 12 plan: parent mobile app (installable app, Brightwheel-style)
+
+Status: **PROPOSED, questions answered, waiting for the director's go-ahead to start 12a.** Nothing is built yet.
+
+Roadmap: Phases 0 to 11 and the time clock are done. **Phase 12 (this)** makes the parent side feel like the app parents already use. Phase 13 (optional) puts the same app in the Apple and Google stores.
+
+## Why
+Parents are used to Brightwheel: they open an app on the phone, see their child's day, get a notification, message the room and pay. A web page they must remember to visit will feel like a step backwards. So the parent side becomes a phone-first app with notifications. It is the same system, the same login rules and the same data as the web portal. No second system.
+
+## Approach in two steps
+1. **Phase 12: installable app (PWA).** Parents add it to the home screen from the browser (or from a link or QR code). It opens full screen with the Rayan icon, remembers the login, and sends push notifications. Works on iPhone (iOS 16.4 or newer, after "Add to Home Screen") and Android. One codebase, no store review, fixes reach everyone at once.
+2. **Phase 13 (only if wanted): store apps.** The same app wrapped for the App Store and Google Play so it can be found by searching. Needs an Apple developer account (yearly fee), a Google Play account (one-time fee), store review, a privacy policy page and screenshots. Decide after the pilot.
+
+## What parents get (Phase 12)
+1. **Today.** Is my child checked in; who dropped off and picked up and when; meals, naps and diapers from daily care; the day's activity note.
+2. **Photos and daily report.** A teacher posts a short note and photos for a child or a room. Parents see only their own child's items. Photos appear only for children with photo consent on file.
+3. **Messages.** Parent writes to the center or the child's room; replies from the office or the room's teachers. Teachers never see other families' conversations. Messages are not instant chat: they arrive as a notification and a thread.
+4. **Announcements.** Closures, events, reminders, to everyone or one room.
+5. **Absence report.** One tap "my child is out today" with a reason. Goes to the room and the office.
+6. **Pickup people.** See the authorized pickup list; add a one-time pickup person (needs the director or admin to confirm before it counts).
+7. **Invoices and payments.** Already built in Phase 11, moved into the app layout with big buttons.
+8. **Forms and documents.** Sign the agreement and consents, upload immunization records.
+9. **Calendar.** Closures, tours, events.
+10. **Notifications (push).** Check-in and check-out, new message, new photo or report, invoice ready, payment failed, closure. Each parent chooses which ones to get. Quiet hours come from settings and nothing is sent at night except urgent closures.
+
+## Staff side (needed to feed the app)
+- Teacher screen on a tablet or phone: post a note or photos for a child or room, one tap to mark a note as seen by parents.
+- Office screen: send an announcement, answer messages, confirm one-time pickup people.
+- Photo consent flag per child, shown before a teacher can attach a photo.
+
+## Who sees what
+Parents see only their own children and their own family's invoices (family part only). Teachers see only their room. Office sees all. Director and admin see and supervise all messages. Every read of a child's photo or message by staff is not logged, but every post, delete and pickup confirmation is.
+
+## Rules
+- Numbers (quiet hours, notification defaults, photo size limit, message length, how long photos are kept) live in settings, never in code.
+- Notification text carries **no child name, no amounts, no details**: "New update from Rayan Academy". Details are shown only after the parent opens the app and is signed in.
+- Photos are stored privately and served only through signed, short-lived links to signed-in parents of that child. No public image links. Metadata such as GPS is stripped on upload.
+- Push needs the parent's permission on the phone. Nobody is forced to turn it on; email stays as the fallback.
+- Login: email link or code, then the phone remembers the device. Staff accounts keep their current rules, including the authenticator code for office users.
+- **Test mode stays ON by default.** In development and CI, push, email and text are held or faked. No real child, parent or staff data in the repo; seed data is fake.
+- Messages and photos are never deleted by parents' requests inside the app; the center decides retention (setting) and deletion is audited.
+
+## Technical outline
+- Web manifest, icons, service worker for offline shell and push, install prompt.
+- Push through the standard Web Push protocol with keys kept in environment variables; a fake sender for tests.
+- New tables for messages, announcements, daily notes, photos, push subscriptions, notification preferences, absence reports, pickup requests (Alembic 0018 and later).
+- Photo storage behind a small storage interface (local disk in dev and CI, object storage in production).
+- Phone-first layout of the parent portal: bottom navigation (Today, Messages, Pay, Calendar, More), large touch targets, accessibility scans kept.
+- Playwright tests at phone size; backend tests for permissions (a parent can never read another family's photo or message).
+
+## Decisions from the director (9 Dec 2026)
+1. **Photos.** A teacher picks the child first, then shares the photo with that child's parents only. Group or community photos go out as announcements (to everyone or one room) so any parent can see them. A group photo is only allowed if every child in it has photo consent on file; the teacher confirms this when posting.
+2. **Messages.** Teachers answer parents directly (for their own room's families). Director and admin can see and supervise all messages.
+3. **Absence reports.** Allowed at any hour.
+4. **Store apps.** Not decided. Default: decide after the pilot (Phase 13 stays optional).
+5. **Language.** English only for the parent app. No Spanish or Arabic work in this phase.
+
+## Still open
+- **Photo-consent wording.** Not chosen yet. A draft will be written for the director and the center's attorney to review before parents see it. It should cover: photos shared only with that child's own family in the app; group photos shared in announcements only with consent on file; no public posting or social media; parents can withdraw consent at any time; how long photos are kept.
+
+## Not in this phase
+Store listing, live video, real-time chat, in-app billing for anything but invoices, learning-story portfolios, and automatic translation of messages.
+
+## Proposed order inside the phase
+12a app shell, install and phone layout; 12b Today, daily notes and photos; 12c messages and announcements; 12d notifications; 12e absence, pickup people, forms, calendar. I would stop for your approval after each part.
