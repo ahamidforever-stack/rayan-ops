@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, User } from "./api";
 import { CheckOut, Row } from "./Attendance";
 import Announcements from "./Announcements";
-import DailyCare from "./DailyCare";
+import StaffCare from "./StaffCare";
 import Incidents from "./Incidents";
 import Meals from "./Meals";
 import Safety from "./Safety";
@@ -12,7 +12,7 @@ import { MyProfile } from "./Requests";
 import InstallHelp from "./Install";
 
 type Ratio = { room: string; children: number; here: number; required: number; teachers_in: number; status: string; ratio_limit: number };
-type Today = { day: string; my_shifts: { shift_id: number; start: string; end: string; room: string | null }[]; my_rooms: string[]; ratio: { open: boolean; rooms: Ratio[] }; idle_lock_minutes: number };
+type Today = { day: string; my_shifts: { shift_id: number; start: string; end: string; room_id: number | null; room: string | null }[]; my_rooms: string[]; ratio: { open: boolean; rooms: Ratio[] }; idle_lock_minutes: number };
 type Board = { day: string; children: Row[] };
 
 const time = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "");
@@ -150,7 +150,7 @@ export default function StaffApp({ user, onLogout, fullSite }: { user: User; onL
       <header><strong>Rayan Academy</strong> <span>{user.name}</span></header>
       <main>
         {tab === "today" && <Roster today={today} />}
-        {tab === "care" && <DailyCare user={user} />}
+        {tab === "care" && <StaffCare mine={{ room_ids: (today?.my_shifts ?? []).map((s) => s.room_id).filter((x): x is number => x !== null), names: today?.my_rooms ?? [] }} />}
         {tab === "day" && <><MyDay /><MySchedule user={user} /></>}
         {tab === "more" && <More user={user} onLogout={onLogout} fullSite={fullSite} />}
       </main>

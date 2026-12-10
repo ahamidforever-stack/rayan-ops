@@ -34,3 +34,12 @@ Not tested on real phones. A native store app for staff is a later decision afte
 - New: `GET /api/staff-app/today` (floor roles only): my shifts today, my rooms, room counts, `idle_lock_minutes`. No names in the answer. New setting `staff_idle_lock_minutes` (default 10, 0 turns off, director confirms): the app signs the person out after that long without use, including time in the background.
 - Tests: 5 backend (`tests/test_phase14a.py`), 3 phone-size browser tests (`e2e/phase14a.spec.ts`: tabs and accessibility scan, no manager screens, office unchanged, idle sign-out).
 - Not done yet by design: messages inbox and incident quick form (14c), quick tap care entries and camera photos (14b), staff notifications (14d). Not tried on a real phone.
+
+## 14a approved 10 Dec.
+
+## 14b built (10 Dec 2026), awaiting approval
+- **Care tab on the phone** (`frontend/src/StaffCare.tsx`, no backend change): children checked in today, only the room(s) on the teacher's shift unless "Show every room" is ticked. Tick one child, several, or **Select everyone**, pick what happened (Nap, Diaper, Potty, Bottle, Meal, Mood, Activity, Note) and tap a ready answer (for example Nap 60 min, Diaper Wet, Meal Ate most, Bottle 4 oz); Activity and Note take a short typed line. Buttons stay off until a child is ticked and while a save is in progress, so a double tap cannot add twice. An **Undo** appears after each add and removes exactly what was just added. Children not checked in, or whose day was already sent, are skipped and named.
+- **One child's day:** the list of that child's entries (Remove until the day is sent), photos, the short message to the family and **Send day to family**.
+- **Photos:** only for children whose family agreed to photos (shown plainly when not); one child per photo; the file picker offers the camera or the photo library on a phone. The server still re-encodes photos, removes location data and refuses a child without consent.
+- Uses the existing, already tested care endpoints (`/api/care/day`, `/bulk`, `/children/{id}/entries`, `/photos`, `/publish`). New browser test `e2e/phase14b.spec.ts` (taps, disabled until ticked, undo, child page, accessibility scans).
+- Not tested on a real phone camera. Messages stay on the desktop Daily care screen until 14c.

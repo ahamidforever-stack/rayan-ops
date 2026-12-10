@@ -117,3 +117,18 @@ tfoot th { border-top: 2px solid #90a4ae; }
 .staffapp .menu { list-style: none; padding: 0; }
 .staffapp .menu button { width: 100%; min-height: 52px; margin: 6px 0; text-align: left; font-size: 17px; }
 button.secondary { background: #fff; color: #1f4e5f; border: 1px solid #1f4e5f; }
+
+/* Teacher phone app: care (Phase 14b) */
+.kid.picked { outline: 3px solid #1f4e5f; background: #eaf2f5; }
+.kid .pick { font-size: 18px; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+.kid .pick input { width: 24px; height: 24px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chip, .chips .big { min-height: 48px; padding: 0 14px; font-size: 16px; border-radius: 24px; border: 1px solid #1f4e5f; background: #fff; color: #1f4e5f; }
+.chip.on { background: #1f4e5f; color: #fff; font-weight: 700; }
+.chips .big { border-radius: 10px; min-width: 96px; background: #eaf2f5; }
+.entries { list-style: none; padding: 0; }
+.entries li { padding: 8px 0; border-bottom: 1px solid #e0e6eb; }
+.thumb { display: inline-block; margin: 4px; }
+.thumb img { height: 110px; border-radius: 8px; display: block; }
+.filebtn { display: inline-block; padding: 12px 14px; border: 1px dashed #1f4e5f; border-radius: 10px; }
+.staffapp textarea, .staffapp .panel input:not([type=checkbox]) { width: 100%; box-sizing: border-box; font-size: 16px; }
