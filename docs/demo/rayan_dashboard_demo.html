@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rayan Dashboard: interactive demo</title>
+<meta name="claude:search" content="An interactive executive dashboard for a child care center, shown with made-up sample data. Filters for period, room, marketing channel and payer, six KPI cards and six tabs: overview, marketing and admissions, students, staff, finance, and governance. Clickable like a Power BI style report.">
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#1f2937;--mute:#64748b;--line:#dbe3ea;--brand:#1f4e5f;--brand2:#2f7f8f;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--c1:#2f7f8f;--c2:#e0a030;--c3:#8aa7b4;--c4:#b5473c;--soft:#eaf2f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17262e;--ink:#e6edf1;--mute:#9db0bb;--line:#2a3d48;--brand:#2f7f8f;--brand2:#6bb6c4;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--c1:#5fb2c2;--c2:#e8b04a;--c3:#6c8794;--c4:#e0786d;--soft:#1d3038}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#app{max-width:1280px;margin:0 auto;padding:0 12px 40px}
+#app[dir=rtl]{font-family:"Segoe UI",Tahoma,Arial,system-ui,sans-serif}
+.top{background:var(--brand);color:#fff;margin:0 -12px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:18px}.top small{opacity:.85}
+.demo{background:#fff7e0;color:#6b4a00;border:1px solid #f0d58a;border-radius:6px;padding:6px 10px;margin:10px 0;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+.bar label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px;min-width:120px}
+.bar select,.bar input[type=search]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-height:34px}
+.bar input[type=range]{width:170px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:6px 10px;min-height:34px}
+button:hover{background:var(--soft)}button.pri{background:var(--brand);color:#fff;border-color:var(--brand)}button.pri:hover{filter:brightness(1.1)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--c2);outline-offset:1px}
+.filt{font-size:12px;color:var(--mute);margin:0 0 6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--brand2);border-radius:10px;padding:10px 12px}
+.kpi h3{margin:0 0 4px;font-size:12px;color:var(--mute);font-weight:600}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.15}.kpi .s{font-size:12px;color:var(--mute);margin-top:2px}
+.kpi.bad{border-top-color:var(--bad)}.kpi.warn{border-top-color:var(--c2)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 0;border-bottom:2px solid var(--line)}
+.tabs button{border:none;border-radius:8px 8px 0 0;background:transparent;padding:9px 14px;color:var(--mute);font-weight:600}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--brand2);border:1px solid var(--line);border-bottom:2px solid var(--card);margin-bottom:-2px}
+.panel{background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;padding:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.box h2{margin:0 0 8px;font-size:15px}.box p.note{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-bottom:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:-1px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 6px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child{white-space:normal}
+th{font-size:12px;color:var(--mute);font-weight:600}th button{border:none;background:none;padding:0;min-height:0;font-weight:600;color:var(--mute)}
+tfoot td{font-weight:700}
+.b{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600}
+.b.ok{background:#dcfce7;color:#14532d}.b.warn{background:#fef3c7;color:#78350f}.b.bad{background:#fee2e2;color:#7f1d1d}.b.mute{background:#e5e7eb;color:#374151}
+.hb{display:grid;grid-template-columns:minmax(110px,32%) 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.hb .t{background:var(--soft);border-radius:4px;height:16px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--c1);border-radius:4px}
+ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.prog{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;background:var(--c1)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat div{background:var(--soft);border-radius:8px;padding:8px 10px}.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--mute)}
+#tip{position:fixed;pointer-events:none;background:#111c22;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;display:none;z-index:9;max-width:240px;white-space:pre-line}
+#toast{position:fixed;inset-inline:12px;bottom:14px;margin:0 auto;max-width:520px;background:#111c22;color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:10}
+svg{display:block;max-width:100%;direction:ltr}svg text{fill:var(--mute);font-size:11px}
+.form{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.form input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-height:34px}
+.sr{position:absolute;left:-9999px}
+@media print{.bar .btns,.tabs,#tip,#toast{display:none}.panel{border:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ---------- language ---------- */
+const AR={"Rayan Dashboard":"لوحة رايان","Rayan Academy":"أكاديمية رايان","Licensed places":"الأماكن المرخصة","Demo with made-up sample data. Every number on every tab comes from the same sample records, so the figures agree.":"عرض تجريبي ببيانات وهمية. كل رقم في كل تبويب يأتي من السجلات التجريبية نفسها، لذلك تتطابق الأرقام.","Period":"الفترة","Room":"الغرفة","Marketing channel":"قناة التسويق","Payer":"جهة الدفع","Search":"بحث","Child, campaign or staff":"طفل أو حملة أو موظف","Time of day (demo)":"وقت اليوم (تجريبي)","This week":"هذا الأسبوع","This month":"هذا الشهر","Quarter (13 weeks)":"ربع سنة (13 أسبوعًا)","Year (52 weeks)":"سنة (52 أسبوعًا)","All rooms":"كل الغرف","All":"الكل","All payers":"كل الجهات","Private pay":"دفع خاص","Iowa CCA":"دعم أيوا CCA","Infant":"الرضّع","Toddler and Transition":"الأطفال الصغار والانتقال","Preschool":"ما قبل المدرسة","Google Business Profile":"ملف جوجل التجاري","Facebook and Instagram":"فيسبوك وإنستجرام","Winnie.com":"Winnie.com","Care.com":"Care.com","Rayan website and quiz":"موقع رايان والاختبار","Parent referrals":"ترشيحات أولياء الأمور","Run follow-up engine":"تشغيل المتابعة","Copy for Excel":"نسخ إلى إكسل","Print or PDF":"طباعة أو PDF","Refresh":"تحديث","العربية":"English","Active filters":"المرشحات الحالية","Enrollment and occupancy":"التسجيل والإشغال","Weekly revenue run rate":"معدل الإيراد الأسبوعي","Marketing return and pipeline":"عائد التسويق وقائمة الأسر","Student mastery and health":"إتقان الطلاب والصحة","Staff compliance and routines":"التزام الموظفين والروتين","Alerts and director queue":"التنبيهات وقائمة المدير","of":"من","open":"شاغر","net":"الصافي","margin":"الهامش","active leads":"أسر قيد المتابعة","Mastery":"الإتقان","immunized":"محصّنون","quiz average":"متوسط الاختبارات","compliant":"ملتزمون","routines done so far":"روتين منجز حتى الآن","pending swaps":"تبديلات معلقة","open alerts":"تنبيهات مفتوحة","held emails":"رسائل محجوزة","CCA items":"بنود CCA","Executive overview":"نظرة تنفيذية","Marketing and admissions":"التسويق والقبول","Students and academics":"الطلبة والتقدم","Staff, shifts and compliance":"الموظفون والمناوبات والالتزام","Finance, P&L and payroll":"المالية والأرباح والرواتب","Governance and audit":"الحوكمة والتدقيق","12-week staffing forecast":"توقع التوظيف لـ 12 أسبوعًا","Confirmed":"مؤكد","Expected":"متوقع","Available":"متاح","hours per week":"ساعات أسبوعيًا","Room status and ratios":"حالة الغرف والنسب","Children":"الأطفال","Teachers":"المعلمون","Needed":"المطلوب","Status":"الحالة","OK":"سليم","Short":"نقص","Children present through the day":"حضور الأطفال خلال اليوم","Urgent items":"بنود عاجلة","Nothing urgent right now.":"لا شيء عاجل الآن.","Open":"فتح","Admissions funnel":"قمع القبول","Where families are now. Click a channel above to focus.":"أين الأسر الآن. اختر قناة في الأعلى للتركيز.","Scheduled tours":"الجولات المجدولة","No tours scheduled in this view.":"لا جولات مجدولة في هذا العرض.","Referrals and events":"الترشيحات والفعاليات","referrals in this view":"ترشيحات في هذا العرض","Open house, Saturday morning":"يوم مفتوح، صباح السبت","Open house, weekday evening":"يوم مفتوح، مساء يوم عمل","Campaign performance":"أداء الحملات","Campaign":"الحملة","Spend":"الإنفاق","Leads":"الأسر","Tours":"الجولات","Enrolled":"المسجلون","Cost per lead":"تكلفة الأسرة","Cost per enrollment":"تكلفة التسجيل","Tuition per $1":"الرسوم لكل $1","Total":"الإجمالي","Tuition per $1 is the first-year tuition of children enrolled through the channel divided by what was spent. It is an estimate, not collected money.":"الرسوم لكل $1 هي رسوم السنة الأولى للأطفال المسجلين عبر القناة مقسومة على الإنفاق. وهي تقدير وليست أموالًا محصّلة.","Add a campaign":"إضافة حملة","Name":"الاسم","Spend ($)":"الإنفاق ($)","Add":"إضافة","Mastery by developmental area":"الإتقان حسب المجال","Cognitive":"المعرفي","Language":"اللغة","Social-emotional":"اجتماعي وعاطفي","Motor":"الحركي","Arabic and Quran":"العربية والقرآن","Self-help":"الاعتماد على النفس","Upcoming room moves":"انتقالات الغرف القادمة","Confirm":"تأكيد","Confirmed.":"تم التأكيد.","No moves due in this view.":"لا انتقالات مستحقة في هذا العرض.","moves to":"ينتقل إلى","Student scorecard":"بطاقة الطلاب","Child":"الطفل","Age (months)":"العمر (أشهر)","Immunization":"التطعيم","Allergy":"الحساسية","Here now":"موجود الآن","Up to date":"مكتمل","Due":"مستحق","Yes":"نعم","No":"لا","Absent":"غائب","Licensing and clearances":"التراخيص والتصاريح","Employee":"الموظف","Role":"الدور","FBI check":"فحص FBI","CPR and first aid":"CPR والإسعافات","TB test":"فحص السل","Mandated reporter":"المُبلِّغ الإلزامي","I-9":"I-9","Pay type":"نوع الأجر","Training hours":"ساعات التدريب","Valid":"ساري","Expiring":"قارب","Expired":"منتهي","On file":"موجود","Non-exempt":"غير معفى","Exempt":"معفى","days left":"يوم متبقٍ","expired":"منتهٍ","Pending shift swaps":"تبديلات المناوبة المعلقة","Approve":"موافقة","Approved.":"تمت الموافقة.","No swaps waiting.":"لا تبديلات بانتظار القرار.","Recent time clock entries":"آخر تسجيلات الساعة","Clocked in":"سجّل الدخول","Period revenue":"إيراد الفترة","Period expenses":"مصروفات الفترة","Net income":"صافي الدخل","Collected":"المحصّل","Invoiced":"المفوتر","Revenue and expenses, six months":"الإيراد والمصروفات لستة أشهر","Revenue":"الإيراد","Expenses":"المصروفات","Payroll summary, two weeks (estimate)":"ملخص الرواتب لأسبوعين (تقدير)","Gross pay":"إجمالي الأجر","Federal withholding (estimate 12%)":"الضريبة الفدرالية (تقدير 12%)","Employee FICA (7.65%)":"تأمينات الموظف FICA (7.65%)","Iowa income tax (estimate 4.4%)":"ضريبة أيوا (تقدير 4.4%)","Net pay to employees":"صافي الأجر للموظفين","Employer FICA (7.65%)":"تأمينات صاحب العمل FICA (7.65%)","Employer unemployment taxes":"ضرائب البطالة على صاحب العمل","Not set. Ask the accountant. Rates should come from Settings or Gusto.":"غير محددة. اسأل المحاسب. يجب أن تأتي النسب من الإعدادات أو Gusto.","Held emails waiting for you":"رسائل محجوزة بانتظارك","Release":"إرسال","Released.":"تم الإرسال.","Nothing is waiting.":"لا شيء بانتظارك.","Settings you have confirmed":"الإعدادات التي أكدتها","Confirm 5 more":"تأكيد 5 أخرى","Email wording approved":"صياغة الرسائل المعتمدة","Test mode":"وضع التجربة","ON: emails and texts are held, nothing real is sent":"مفعّل: الرسائل محجوزة ولا يُرسل شيء حقيقي","Combined care windows":"فترات الرعاية المشتركة","Early opening 6:30 to 8:00 and late closing 4:30 to 6:00, one teacher for 7 children":"الفتح المبكر 6:30 إلى 8:00 والإغلاق المتأخر 4:30 إلى 6:00، معلم لكل 7 أطفال","Recent audit trail":"سجل التدقيق الأخير","Child care center":"مركز رعاية أطفال","Hours":"ساعات","Rate":"الأجر","per $1":"لكل $1","Estimates only":"تقديرات فقط","Copied the tables on this tab. Paste them into Excel.":"تم نسخ جداول هذا التبويب. الصقها في إكسل.","Copy was blocked here. Open the standalone file and try again.":"النسخ محظور هنا. افتح الملف المستقل وحاول مرة أخرى.","If nothing opened, press Ctrl+P (Cmd+P on Mac). Printing is blocked inside this preview. The filters are shown at the top of the page.":"إن لم يُفتح شيء فاضغط Ctrl+P (أو Cmd+P). الطباعة محجوبة داخل هذه المعاينة. المرشحات ظاهرة أعلى الصفحة.","Follow-up engine ran. Two reminders were made and held for the director.":"عمل محرك المتابعة. أُنشئ تذكيران وحُجزا للمدير.","Refreshed.":"تم التحديث.","Added.":"تمت الإضافة.","Staffing gap":"نقص في التوظيف","hiring gap":"فجوة التوظيف","h":"س","wk":"أسبوع","week of":"أسبوع","children":"أطفال","at":"في","Need a clearance renewed":"تصريح يحتاج تجديدًا","Ratio short":"نقص في النسبة","held for approval":"محجوز للموافقة","Waiting for CCA":"بانتظار CCA","staffing gap weeks":"أسابيع بنقص توظيف","ratio":"نسبة","clearances":"تصاريح","staffing":"توظيف","Presence":"الحضور","New enquiry":"استفسار جديد","Tour scheduled":"جولة مجدولة","Toured":"تمت الجولة","Interested":"مهتمة","Paperwork pending":"أوراق معلقة","Waiting for CCA ":"بانتظار CCA","Active":"مسجّل","Waitlist":"قائمة الانتظار","Sample":"عيّنة","Print":"طباعة","Home":"الرئيسية","Opened clearance review":"فُتحت مراجعة التصاريح","Pay":"الأجر","Weekly hours":"الساعات الأسبوعية","Weeks":"أسابيع","Closed":"مغلق","min":"د","Director":"المدير"};
+let lang="en";
+const t=s=>lang==="ar"?(AR[s]||s):s;
+/* ---------- sample data (seeded, deterministic) ---------- */
+let sd=20261209;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const wpick=(w)=>{let r=rnd()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0};
+const ROOMS=[{id:"inf",en:"Infant",cap:16,ratio:4,n:6,age:[4,13],base:430,cca:2},{id:"tod",en:"Toddler and Transition",cap:24,ratio:4,n:8,age:[14,35],base:380,cca:3},{id:"pre",en:"Preschool",cap:18,ratio:10,n:10,age:[36,59],base:330,cca:3}];
+const CH=[{id:"google",en:"Google Business Profile",spend:640},{id:"meta",en:"Facebook and Instagram",spend:1680},{id:"winnie",en:"Winnie.com",spend:900},{id:"care",en:"Care.com",spend:980},{id:"web",en:"Rayan website and quiz",spend:300},{id:"ref",en:"Parent referrals",spend:150}];
+const DOM=["Cognitive","Language","Social-emotional","Motor","Arabic and Quran","Self-help"];
+const KIDS=[];let kn=0;
+ROOMS.forEach(r=>{for(let i=0;i<r.n;i++){kn++;const cca=i<r.cca;const fam=cca?50:r.base,st=cca?Math.round(r.base*0.82-50):0;
+KIDS.push({id:kn,name:"Demo Child "+String(kn).padStart(2,"0"),room:r.id,age:ri(r.age[0],r.age[1]),payer:cca?"cca":"private",fam,st,ch:CH[wpick([5,5,3,3,4,4])].id,enrolled:ri(25,420),
+mastery:DOM.map(()=>ri(72,97)),quiz:ri(84,98),imm:kn%11!==0,allergy:kn%6===0,absent:kn%8===0,arrive:ri(0,6)*30+390,depart:ri(0,5)*30+900,paid:kn%7!==0})}});
+const STAGES=["new","tour_scheduled","toured","interested","paperwork","cca","active","waitlist"];
+const STAGE_EN={new:"New enquiry",tour_scheduled:"Tour scheduled",toured:"Toured",interested:"Interested",paperwork:"Paperwork pending",cca:"Waiting for CCA",active:"Active",waitlist:"Waitlist"};
+const TOURED=new Set(["toured","interested","paperwork","cca","active","waitlist"]);
+const LEADS=[];
+KIDS.forEach(k=>LEADS.push({stage:"active",ch:k.ch,room:k.room,ago:k.enrolled+14,name:k.name}));
+const mix={new:9,tour_scheduled:6,toured:8,interested:7,paperwork:5,cca:4,waitlist:7};
+Object.keys(mix).forEach(s=>{for(let i=0;i<mix[s];i++)LEADS.push({stage:s,ch:CH[wpick([5,5,3,3,4,4])].id,room:ROOMS[wpick([2,3,3])].id,ago:ri(1,110),name:"Family "+(LEADS.length+1),tour:s==="tour_scheduled"?ri(1,12):0})});
+const STAFF=[
+{n:"Teacher 01",role:"Lead teacher",room:"inf",rate:19.5,hrs:40,in:390,out:900,teach:1,fbi:300,cpr:140,tb:200,mr:250,i9:1,ce:14},
+{n:"Teacher 02",role:"Assistant teacher",room:"inf",rate:16.5,hrs:40,in:570,out:1080,teach:1,fbi:210,cpr:-12,tb:90,mr:180,i9:1,ce:9},
+{n:"Teacher 03",role:"Lead teacher",room:"tod",rate:19,hrs:40,in:420,out:930,teach:1,fbi:330,cpr:75,tb:26,mr:310,i9:1,ce:17},
+{n:"Teacher 04",role:"Assistant teacher",room:"tod",rate:16,hrs:40,in:600,out:1080,teach:1,fbi:260,cpr:200,tb:150,mr:140,i9:1,ce:12},
+{n:"Teacher 05",role:"Lead teacher",room:"pre",rate:19.5,hrs:40,in:450,out:960,teach:1,fbi:180,cpr:110,tb:240,mr:210,i9:1,ce:20},
+{n:"Teacher 06",role:"Assistant teacher",room:"pre",rate:16,hrs:40,in:630,out:1080,teach:1,fbi:340,cpr:160,tb:120,mr:270,i9:1,ce:11},
+{n:"Cook 01",role:"Cook",room:"all",rate:16,hrs:20,in:420,out:780,teach:0,fbi:220,cpr:130,tb:170,mr:190,i9:1,ce:8},
+{n:"Office 01",role:"Office assistant",room:"all",rate:18,hrs:20,in:480,out:780,teach:0,fbi:290,cpr:100,tb:210,mr:230,i9:1,ce:10}];
+const SWAPS=[{id:1,t:"Teacher 02 and Teacher 04, Thursday afternoon"},{id:2,t:"Teacher 06 asks to leave early on Friday"}];
+const MOVES=KIDS.filter(k=>(k.room==="inf"&&k.age>=12)||(k.room==="tod"&&k.age>=33)).map(k=>({id:k.id,name:k.name,from:k.room,to:k.room==="inf"?"tod":"pre",age:k.age}));
+const HELD0=[{id:1,t:"Rate quote to a family (needs your release)"},{id:2,t:"Tour reminder in Arabic (template not yet approved)"},{id:3,t:"CCA follow-up to a family"}];
+const ROUT=[450,480,540,600,660,720,780,840,900,960];
+const OVER_WEEK=800,BURDEN=0.0765;
+const P={week:{d:7,m:1,l:"This week"},month:{d:30,m:52/12,l:"This month"},quarter:{d:91,m:13,l:"Quarter (13 weeks)"},year:{d:365,m:52,l:"Year (52 weeks)"}};
+const S={period:"quarter",room:"all",ch:"all",payer:"all",q:"",tab:"exec",time:630,swaps:new Set(),moves:new Set(),released:new Set(),extraHeld:0,conf:47,extraCamp:[],audit:[["Settings screen opened","Director"],["Email wording reviewed","Director"],["Template change cancelled its approval","System"]],sort:{col:"name",dir:1},asOf:new Date(2026,11,9,10,30)};
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $$=n=>"$"+Math.round(n).toLocaleString("en-US");
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const hm=m=>{const h=Math.floor(m/60),mm=m%60;return(h>12?h-12:h)+":"+String(mm).padStart(2,"0")+(h>=12?" PM":" AM")};
+const rname=id=>t(ROOMS.find(r=>r.id===id).en);const chname=id=>t(CH.find(c=>c.id===id).en);
+const badge=(c,s)=>`<span class="b ${c}">${esc(s)}</span>`;
+function kids(useQ){return KIDS.filter(k=>(S.room==="all"||k.room===S.room)&&(S.payer==="all"||k.payer===S.payer)&&(S.ch==="all"||k.ch===S.ch)&&(!useQ||!S.q||k.name.toLowerCase().includes(S.q.toLowerCase())))}
+function staff(useQ){return STAFF.filter(s=>(S.room==="all"||s.room===S.room||s.room==="all")&&(!useQ||!S.q||s.n.toLowerCase().includes(S.q.toLowerCase())))}
+const capNow=()=>S.room==="all"?58:ROOMS.find(r=>r.id===S.room).cap;
+function here(k,T){return !k.absent&&k.arrive<=T&&T<k.depart}
+function weekly(ks){return ks.reduce((a,k)=>a+k.fam+k.st,0)}
+function payrollWeek(ss){return ss.reduce((a,s)=>a+s.rate*s.hrs,0)*(1+BURDEN)}
+function overWeek(){return OVER_WEEK*(capNow()/58)}
+function winLeads(){const d=P[S.period].d;return LEADS.filter(l=>l.ago<=d&&(S.ch==="all"||l.ch===S.ch)&&(S.room==="all"||l.room===S.room))}
+function clr(v){return v<0?"bad":v<=30?"warn":"ok"}
+function teachersAt(room,T){return STAFF.filter(s=>s.teach&&(room==="all"||s.room===room)&&s.in<=T&&T<s.out).length}
+function ratioStatus(T){
+ const comb=(T>=390&&T<480)||(T>=990&&T<1080);const out=[];
+ if(comb){const all=KIDS.filter(k=>here(k,T));const need=Math.ceil(all.length/7),have=teachersAt("all",T);out.push({room:"all",kids:all.length,have,need,short:have<need,comb:true});return out}
+ ROOMS.forEach(r=>{const c=KIDS.filter(k=>k.room===r.id&&here(k,T)).length,need=Math.ceil(c/r.ratio),have=teachersAt(r.id,T);out.push({room:r.id,kids:c,have,need,short:have<need})});return out}
+function forecast(){
+ const seas=[1,.97,.88,.86,1,1.02,1.03,1.05,1.06,1.08,1.1,1.1],w={new:.05,tour_scheduled:.1,toured:.2,interested:.4,paperwork:.7,cca:.8,waitlist:.5};
+ const ks=kids(false).length;const lead=LEADS.filter(l=>l.stage!=="active"&&(S.room==="all"||l.room===S.room)&&(S.ch==="all"||l.ch===S.ch)).reduce((a,l)=>a+w[l.stage],0);
+ const av=staff(false).filter(s=>s.teach).reduce((a,s)=>a+s.hrs,0);const d0=new Date(2026,11,7);
+ return seas.map((f,i)=>{const dt=new Date(d0.getTime()+i*7*864e5);const conf=ks*10.4*f,exp=(ks+lead)*10.4*f,avail=av*(i===2||i===3?.85:1);
+ return{label:(dt.getMonth()+1)+"/"+dt.getDate(),conf,exp,avail,gap:Math.max(0,exp-avail)}})}
+function alerts(){
+ const rs=ratioStatus(S.time).filter(x=>x.short);const cl=staff(false).reduce((a,s)=>a+["fbi","cpr","tb","mr"].filter(k=>s[k]<=30).length,0);
+ const fg=forecast().slice(0,8).filter(f=>f.gap>0).length;return{ratio:rs.length,clear:cl,gap:fg,total:rs.length+cl+fg,list:rs}}
+const heldCount=()=>HELD0.filter(h=>!S.released.has(h.id)).length+S.extraHeld;
+function items(){ // urgent list
+ const L=[];const a=alerts();
+ a.list.forEach(r=>L.push({t:`${t("Ratio short")}: ${r.room==="all"?t("Combined care windows"):rname(r.room)} (${r.have}/${r.need})`,tab:"exec",c:"bad"}));
+ staff(false).forEach(s=>["cpr","tb","fbi","mr"].forEach(k=>{if(s[k]<=30)L.push({t:`${t("Need a clearance renewed")}: ${s.n}, ${t({cpr:"CPR and first aid",tb:"TB test",fbi:"FBI check",mr:"Mandated reporter"}[k])} (${s[k]<0?t("expired"):s[k]+" "+t("days left")})`,tab:"staff",c:s[k]<0?"bad":"warn"})}));
+ if(SWAPS.length-S.swaps.size)L.push({t:`${SWAPS.length-S.swaps.size} ${t("pending swaps")}`,tab:"staff",c:"warn"});
+ if(heldCount())L.push({t:`${heldCount()} ${t("held emails")}`,tab:"gov",c:"warn"});
+ const cca=winLeadsAll().filter(l=>l.stage==="cca").length;if(cca)L.push({t:`${cca} ${t("Waiting for CCA")}`,tab:"mkt",c:"warn"});
+ if(a.gap)L.push({t:`${a.gap} ${t("staffing gap weeks")}`,tab:"exec",c:"warn"});return L}
+function winLeadsAll(){return LEADS.filter(l=>(S.ch==="all"||l.ch===S.ch)&&(S.room==="all"||l.room===S.room))}
+/* ---------- charts ---------- */
+const W=el=>Math.max(300,el.clientWidth||600);
+function gbars(el,o){const w=W(el),h=o.h||220,m={l:42,r:8,t:8,b:26},iw=w-m.l-m.r,ih=h-m.t-m.b;const n=o.cats.length,sN=o.series.length;
+ const max=Math.max(1,...o.series.flatMap(s=>s.vals))*1.1;const gw=iw/n,bw=Math.min(26,(gw*.8)/sN);let s=`<svg width="${w}" height="${h}" role="img" aria-label="${esc(o.aria||"")}">`;
+ for(let i=0;i<=4;i++){const y=m.t+ih-ih*i/4;s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${m.l-6}" y="${y+4}" text-anchor="end">${(o.afmt||o.fmt||(v=>Math.round(v)))(max*i/4)}</text>`}
+ const every=Math.ceil(n/Math.floor(iw/46));
+ o.cats.forEach((c,i)=>{const x0=m.l+gw*i+(gw-bw*sN)/2;if(i%every===0)s+=`<text x="${m.l+gw*i+gw/2}" y="${h-8}" text-anchor="middle">${esc(c)}</text>`;
+  o.series.forEach((se,j)=>{const v=se.vals[i],bh=ih*v/max;const hi=o.hi===i;s+=`<rect x="${x0+bw*j}" y="${m.t+ih-bh}" width="${bw-1}" height="${Math.max(0,bh)}" rx="2" fill="${se.color}" ${hi?'stroke="var(--ink)" stroke-width="2"':""} data-tip="${esc(c+"\n"+se.name+": "+(o.fmt||(x=>Math.round(x)))(v))}"/>`;
+  if(o.labels&&bw>14)s+=`<text x="${x0+bw*j+bw/2}" y="${m.t+ih-bh-3}" text-anchor="middle" style="font-size:10px">${(o.fmt||(x=>Math.round(x)))(v)}</text>`})});
+ el.innerHTML=`<div class="legend">${o.series.map(se=>`<span><i style="background:${se.color}"></i>${esc(se.name)}</span>`).join("")}</div>`+s+"</svg>"}
+function hbars(items,fmt,mx){const m=mx||Math.max(1,...items.map(i=>i.v));return items.map(i=>`<div class="hb" data-tip="${esc(i.l+": "+(fmt?fmt(i.v):i.v))}"><span>${esc(i.l)}</span><div class="t"><i style="width:${Math.max(1,i.v/m*100)}%;${i.c?"background:"+i.c:""}"></i></div><b>${fmt?fmt(i.v):i.v}</b></div>`).join("")}
+/* ---------- render ---------- */
+const TABS=[["exec","Executive overview"],["mkt","Marketing and admissions"],["stu","Students and academics"],["staff","Staff, shifts and compliance"],["fin","Finance, P&L and payroll"],["gov","Governance and audit"]];
+function sel(id,label,opts,val){return `<label>${t(label)}<select id="${id}">${opts.map(o=>`<option value="${o[0]}" ${o[0]===val?"selected":""}>${esc(t(o[1]))}</option>`).join("")}</select></label>`}
+function filterText(){return `${t("Period")}: ${t(P[S.period].l)} · ${t("Room")}: ${S.room==="all"?t("All rooms"):rname(S.room)} · ${t("Marketing channel")}: ${S.ch==="all"?t("All"):chname(S.ch)} · ${t("Payer")}: ${S.payer==="all"?t("All payers"):S.payer==="cca"?t("Iowa CCA"):t("Private pay")}${S.q?` · ${t("Search")}: ${esc(S.q)}`:""}`}
+function kpis(){
+ const ks=kids(false),wk=weekly(ks),pay=payrollWeek(staff(false)),net=wk-pay-overWeek();const a=alerts();
+ const wl=winLeads(),act=wl.filter(l=>l.stage!=="active").length;
+ const spend=CH.filter(c=>S.ch==="all"||c.id===S.ch).reduce((x,c)=>x+c.spend,0)*P[S.period].d/365;
+ const enr=ks.filter(k=>k.enrolled<=P[S.period].d);const tp=enr.length&&spend?(weekly(enr)*52/spend):0;
+ const mas=ks.length?ks.reduce((x,k)=>x+k.mastery.reduce((p,q)=>p+q,0)/6,0)/ks.length:0;
+ const st=staff(false),ok=st.filter(s=>["fbi","cpr","tb","mr"].every(k=>s[k]>=0)).length;
+ const due=ROUT.filter(r=>r<=S.time).length,done=due>=6?due-1:due;
+ const cards=[
+ [t("Enrollment and occupancy"),`${ks.length} ${t("of")} ${capNow()}`,`${pct(ks.length,capNow())}% · ${capNow()-ks.length} ${t("open")}`,""],
+ [t("Weekly revenue run rate"),$$(wk),`${t("net")} ${net<0?"-":""}${$$(Math.abs(net))} · ${t("margin")} ${wk?pct(net,wk):0}%`,net<0?"bad":""],
+ [t("Marketing return and pipeline"),tp?tp.toFixed(1)+"× "+t("per $1"):"—",`${act} ${t("active leads")} · ${enr.length?$$(spend/enr.length)+" / "+t("Cost per enrollment").toLowerCase():"—"}`,""],
+ [t("Student mastery and health"),Math.round(mas)+"%",`${pct(ks.filter(k=>k.imm).length,ks.length)}% ${t("immunized")} · ${t("quiz average")} ${ks.length?Math.round(ks.reduce((x,k)=>x+k.quiz,0)/ks.length):0}%`,""],
+ [t("Staff compliance and routines"),pct(ok,st.length)+"%",`${ok}/${st.length} ${t("compliant")} · ${done}/${due} ${t("routines done so far")} · ${SWAPS.length-S.swaps.size} ${t("pending swaps")}`,ok<st.length?"warn":""],
+ [t("Alerts and director queue"),String(a.total),`${a.total} ${t("open alerts")} · ${heldCount()} ${t("held emails")} · ${winLeadsAll().filter(l=>l.stage==="cca").length} ${t("CCA items")}`,a.total?"warn":""]];
+ return cards.map(c=>`<div class="kpi ${c[3]}"><h3>${esc(c[0])}</h3><div class="v">${esc(c[1])}</div><div class="s">${esc(c[2])}</div></div>`).join("")}
+function header(){
+ return `<div class="top"><div><h1>${t("Rayan Dashboard")}</h1><small>${t("Rayan Academy")} · ${t("Child care center")} · ${t("Licensed places")} 58</small></div></div>
+<p class="demo">${t("Demo with made-up sample data. Every number on every tab comes from the same sample records, so the figures agree.")}</p>
+<div class="bar" role="group" aria-label="Filters">
+${sel("fPeriod","Period",Object.entries(P).map(([k,v])=>[k,v.l]),S.period)}
+${sel("fRoom","Room",[["all","All rooms"]].concat(ROOMS.map(r=>[r.id,r.en])),S.room)}
+${sel("fCh","Marketing channel",[["all","All"]].concat(CH.map(c=>[c.id,c.en])),S.ch)}
+${sel("fPayer","Payer",[["all","All payers"],["private","Private pay"],["cca","Iowa CCA"]],S.payer)}
+<label>${t("Search")}<input type="search" id="fQ" placeholder="${esc(t("Child, campaign or staff"))}" value="${esc(S.q)}"></label>
+<label>${t("Time of day (demo)")}: <b id="tv">${hm(S.time)}</b><input type="range" id="fT" min="390" max="1050" step="30" value="${S.time}"></label>
+<div class="btns"><button id="bRun" class="pri">${t("Run follow-up engine")}</button><button id="bCopy">${t("Copy for Excel")}</button><button id="bPrint">${t("Print or PDF")}</button><button id="bRef">${t("Refresh")}</button></div></div>
+<p class="filt" id="filt"><b>${t("Active filters")}:</b> ${filterText()}</p>
+<div class="kpis" id="kpis">${kpis()}</div>
+<div class="tabs" role="tablist">${TABS.map(x=>`<button role="tab" data-tab="${x[0]}" aria-selected="${S.tab===x[0]}">${t(x[1])}</button>`).join("")}</div>
+<div class="panel" id="panel" role="tabpanel"></div>`}
+/* tabs */
+function tExec(){
+ const rs=ratioStatus(S.time).filter(x=>S.room==="all"||x.room==="all"||x.room===S.room);
+ const rows=rs.map(r=>`<tr><td>${r.room==="all"?t("Combined care windows"):rname(r.room)}</td><td>${r.kids}</td><td>${r.have}</td><td>${r.need}</td><td>${r.short?badge("bad",t("Short")):badge("ok",t("OK"))}</td></tr>`).join("");
+ const u=items();
+ return `<div class="grid"><div class="box" style="grid-column:1/-1"><h2>${t("12-week staffing forecast")}</h2><div id="cFc"></div><p class="note">${t("hours per week")}. ${forecast().filter(f=>f.gap>0).length?`${t("Staffing gap")}: ${forecast().filter(f=>f.gap>0).map(f=>`${t("week of")} ${f.label} (+${Math.round(f.gap)}${t("h")})`).slice(0,5).join(", ")}`:""}</p></div>
+ <div class="box"><h2>${t("Room status and ratios")} · ${hm(S.time)}</h2><div class="tw"><table><thead><tr><th>${t("Room")}</th><th>${t("Children")}</th><th>${t("Teachers")}</th><th>${t("Needed")}</th><th>${t("Status")}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+ <div class="box"><h2>${t("Urgent items")}</h2>${u.length?`<ul class="list">${u.slice(0,7).map(x=>`<li><span>${badge(x.c,"!")} ${esc(x.t)}</span><button data-go="${x.tab}">${t("Open")}</button></li>`).join("")}</ul>`:`<p>${t("Nothing urgent right now.")}</p>`}</div>
+ <div class="box" style="grid-column:1/-1"><h2>${t("Children present through the day")}</h2><div id="cPr"></div></div></div>`}
+function tMkt(){
+ const wl=winLeads();const cnt=s=>wl.filter(l=>l.stage===s).length;const mx=Math.max(1,...STAGES.map(cnt));
+ const fun=hbars(STAGES.map(s=>({l:t(STAGE_EN[s]),v:cnt(s),c:s==="active"?"var(--ok)":""})),null,mx);
+ const tours=winLeads().filter(l=>l.stage==="tour_scheduled").sort((a,b)=>a.tour-b.tour);
+ const camps=CH.filter(c=>(S.ch==="all"||c.id===S.ch)&&(!S.q||c.en.toLowerCase().includes(S.q.toLowerCase())||t(c.en).includes(S.q))).map(c=>{
+  const d=P[S.period].d,L=LEADS.filter(l=>l.ch===c.id&&l.ago<=d&&(S.room==="all"||l.room===S.room)),E=KIDS.filter(k=>k.ch===c.id&&k.enrolled<=d&&(S.room==="all"||k.room===S.room)&&(S.payer==="all"||k.payer===S.payer));
+  const sp=c.spend*d/365,tr=L.filter(l=>TOURED.has(l.stage)).length;return{n:t(c.en),sp,l:L.length,tr,e:E.length,cpl:L.length?sp/L.length:0,cpe:E.length?sp/E.length:0,tp:E.length&&sp?weekly(E)*52/sp:0}}).concat(S.extraCamp.map(x=>({n:x.n,sp:x.sp*P[S.period].d/365,l:0,tr:0,e:0,cpl:0,cpe:0,tp:0})));
+ const tot=camps.reduce((a,c)=>({sp:a.sp+c.sp,l:a.l+c.l,tr:a.tr+c.tr,e:a.e+c.e}),{sp:0,l:0,tr:0,e:0});
+ const dash=v=>v?$$(v):"—";
+ return `<div class="grid"><div class="box"><h2>${t("Admissions funnel")}</h2>${fun}<p class="note">${t("Where families are now. Click a channel above to focus.")}</p></div>
+ <div class="box"><h2>${t("Scheduled tours")}</h2>${tours.length?`<ul class="list">${tours.map(x=>`<li><span>${esc(x.name)} · ${chname(x.ch)}</span><span>+${x.tour} ${t("Weeks")==="أسابيع"?"يوم":"days"}</span></li>`).join("")}</ul>`:`<p>${t("No tours scheduled in this view.")}</p>`}
+ <h2 style="margin-top:14px">${t("Referrals and events")}</h2><p>${LEADS.filter(l=>l.ch==="ref"&&l.ago<=P[S.period].d).length} ${t("referrals in this view")}</p><ul class="list"><li>${t("Open house, Saturday morning")}</li><li>${t("Open house, weekday evening")}</li></ul></div>
+ <div class="box" style="grid-column:1/-1"><h2>${t("Campaign performance")}</h2><div class="tw"><table class="exp"><thead><tr><th>${t("Campaign")}</th><th>${t("Spend")}</th><th>${t("Leads")}</th><th>${t("Tours")}</th><th>${t("Enrolled")}</th><th>${t("Cost per lead")}</th><th>${t("Cost per enrollment")}</th><th>${t("Tuition per $1")}</th></tr></thead><tbody>${camps.map(c=>`<tr><td>${esc(c.n)}</td><td>${$$(c.sp)}</td><td>${c.l}</td><td>${c.tr}</td><td>${c.e}</td><td>${dash(c.cpl)}</td><td>${dash(c.cpe)}</td><td>${c.tp?c.tp.toFixed(1)+"×":"—"}</td></tr>`).join("")}</tbody><tfoot><tr><td>${t("Total")}</td><td>${$$(tot.sp)}</td><td>${tot.l}</td><td>${tot.tr}</td><td>${tot.e}</td><td>${tot.l?$$(tot.sp/tot.l):"—"}</td><td>${tot.e?$$(tot.sp/tot.e):"—"}</td><td></td></tr></tfoot></table></div>
+ <p class="note">${t("Tuition per $1 is the first-year tuition of children enrolled through the channel divided by what was spent. It is an estimate, not collected money.")}</p>
+ <div class="form"><b>${t("Add a campaign")}</b><input id="cName" placeholder="${esc(t("Name"))}" aria-label="${esc(t("Name"))}"><input id="cSp" inputmode="decimal" placeholder="${esc(t("Spend ($)"))}" aria-label="${esc(t("Spend ($)"))}"><button id="cAdd">${t("Add")}</button></div></div></div>`}
+function tStu(){
+ const ks=kids(true);const avg=DOM.map((d,i)=>({l:t(d),v:ks.length?Math.round(ks.reduce((a,k)=>a+k.mastery[i],0)/ks.length):0}));
+ const mv=MOVES.filter(m=>kids(false).some(k=>k.id===m.id));
+ const cols=[["name","Child"],["room","Room"],["age","Age (months)"],["payer","Payer"],["m","Mastery"],["imm","Immunization"],["al","Allergy"],["here","Here now"]];
+ const val=k=>({name:k.name,room:k.room,age:k.age,payer:k.payer,m:k.mastery.reduce((a,b)=>a+b,0)/6,imm:k.imm?1:0,al:k.allergy?1:0,here:here(k,S.time)?1:0});
+ const sorted=ks.slice().sort((a,b)=>{const x=val(a)[S.sort.col],y=val(b)[S.sort.col];return(x>y?1:x<y?-1:0)*S.sort.dir});
+ return `<div class="grid"><div class="box"><h2>${t("Mastery by developmental area")}</h2>${hbars(avg,v=>v+"%",100)}</div>
+ <div class="box"><h2>${t("Upcoming room moves")}</h2>${mv.length?`<ul class="list">${mv.map(m=>`<li><span>${esc(m.name)}: ${rname(m.from)} ${t("moves to")} ${rname(m.to)} (${m.age} ${t("min")==="د"?"شهرًا":"mo"})</span>${S.moves.has(m.id)?badge("ok",t("Confirmed.")):`<button data-move="${m.id}">${t("Confirm")}</button>`}</li>`).join("")}</ul>`:`<p>${t("No moves due in this view.")}</p>`}</div>
+ <div class="box" style="grid-column:1/-1"><h2>${t("Student scorecard")}</h2><div class="tw"><table class="exp"><thead><tr>${cols.map(c=>`<th><button data-sort="${c[0]}" aria-label="Sort by ${esc(t(c[1]))}">${t(c[1])}${S.sort.col===c[0]?(S.sort.dir>0?" ▲":" ▼"):""}</button></th>`).join("")}</tr></thead><tbody>${sorted.map(k=>`<tr><td>${k.name}</td><td>${rname(k.room)}</td><td>${k.age}</td><td>${k.payer==="cca"?t("Iowa CCA"):t("Private pay")}</td><td>${Math.round(k.mastery.reduce((a,b)=>a+b,0)/6)}%</td><td>${k.imm?badge("ok",t("Up to date")):badge("warn",t("Due"))}</td><td>${k.allergy?t("Yes"):t("No")}</td><td>${k.absent?badge("mute",t("Absent")):here(k,S.time)?badge("ok",t("Yes")):badge("mute",t("No"))}</td></tr>`).join("")}</tbody></table></div></div></div>`}
+function dchip(v,lab){const c=clr(v);return `<td>${badge(c==="ok"?"ok":c==="warn"?"warn":"bad",v<0?t("Expired"):v<=30?`${v} ${t("days left")}`:t("Valid"))}</td>`}
+function tStaff(){
+ const ss=staff(true);
+ return `<div class="grid"><div class="box" style="grid-column:1/-1"><h2>${t("Licensing and clearances")}</h2><div class="tw"><table class="exp"><thead><tr><th>${t("Employee")}</th><th>${t("Role")}</th><th>${t("FBI check")}</th><th>${t("CPR and first aid")}</th><th>${t("TB test")}</th><th>${t("Mandated reporter")}</th><th>${t("I-9")}</th><th>${t("Pay type")}</th><th>${t("Training hours")}</th></tr></thead><tbody>${ss.map(s=>`<tr><td>${s.n}</td><td>${esc(s.role)}</td>${dchip(s.fbi)}${dchip(s.cpr)}${dchip(s.tb)}${dchip(s.mr)}<td>${badge("ok",t("On file"))}</td><td>${t("Non-exempt")}</td><td>${s.ce} / 20</td></tr>`).join("")}</tbody></table></div></div>
+ <div class="box"><h2>${t("Pending shift swaps")}</h2>${SWAPS.length-S.swaps.size?`<ul class="list">${SWAPS.filter(x=>!S.swaps.has(x.id)).map(x=>`<li><span>${esc(x.t)}</span><button data-swap="${x.id}">${t("Approve")}</button></li>`).join("")}</ul>`:`<p>${t("No swaps waiting.")}</p>`}</div>
+ <div class="box"><h2>${t("Recent time clock entries")}</h2><div class="tw"><table class="exp"><thead><tr><th>${t("Employee")}</th><th>${t("Clocked in")}</th><th>${t("Hours")}</th></tr></thead><tbody>${ss.map((s,i)=>{const d=((i*7)%11)-4;const inn=s.in+d;return `<tr><td>${s.n}</td><td>${hm(inn)}</td><td>${(((s.out-s.in)/60)-0.5+(i%3)*0.1).toFixed(1)}</td></tr>`}).join("")}</tbody></table></div></div></div>`}
+function tFin(){
+ const ks=kids(false),st=staff(false),m=P[S.period].m;const wk=weekly(ks),pay=payrollWeek(st),ov=overWeek();const rev=wk*m,exp=(pay+ov)*m,net=rev-exp;
+ const col=ks.filter(k=>k.paid).reduce((a,k)=>a+k.fam+k.st,0)/Math.max(1,wk)*rev;
+ const gross=st.reduce((a,s)=>a+s.rate*s.hrs,0)*2,fed=gross*.12,fica=gross*BURDEN,ia=gross*.044,netpay=gross-fed-fica-ia;
+ return `<div class="stat"><div><b>${$$(rev)}</b><span>${t("Period revenue")}</span></div><div><b>${$$(exp)}</b><span>${t("Period expenses")}</span></div><div><b style="color:${net<0?"var(--bad)":"var(--ok)"}">${net<0?"-":""}${$$(Math.abs(net))}</b><span>${t("Net income")}</span></div><div><b>${$$(col)} (${pct(col,rev)}%)</b><span>${t("Collected")} / ${t("Invoiced")} ${$$(rev)}</span></div></div>
+ <div class="grid"><div class="box"><h2>${t("Revenue and expenses, six months")}</h2><div id="cTr"></div><p class="note">${t("Estimates only")}</p></div>
+ <div class="box"><h2>${t("Payroll summary, two weeks (estimate)")}</h2><div class="tw"><table class="exp"><tbody><tr><td>${t("Gross pay")}</td><td>${$$(gross)}</td></tr><tr><td>${t("Federal withholding (estimate 12%)")}</td><td>-${$$(fed)}</td></tr><tr><td>${t("Employee FICA (7.65%)")}</td><td>-${$$(fica)}</td></tr><tr><td>${t("Iowa income tax (estimate 4.4%)")}</td><td>-${$$(ia)}</td></tr><tr><td><b>${t("Net pay to employees")}</b></td><td><b>${$$(netpay)}</b></td></tr><tr><td>${t("Employer FICA (7.65%)")}</td><td>${$$(fica)}</td></tr><tr><td>${t("Employer unemployment taxes")}</td><td>${badge("warn","—")}</td></tr></tbody></table></div><p class="note">${t("Not set. Ask the accountant. Rates should come from Settings or Gusto.")}</p></div></div>`}
+function tGov(){
+ const held=HELD0.filter(h=>!S.released.has(h.id));const extra=[];for(let i=0;i<S.extraHeld;i++)extra.push({id:100+i,t:"Follow-up reminder made by the engine (held)"});
+ const all=held.concat(extra.filter(x=>!S.released.has(x.id)));
+ return `<div class="grid"><div class="box"><h2>${t("Held emails waiting for you")}</h2>${all.length?`<ul class="list">${all.map(h=>`<li><span>${esc(h.t)}</span><button data-rel="${h.id}">${t("Release")}</button></li>`).join("")}</ul>`:`<p>${t("Nothing is waiting.")}</p>`}</div>
+ <div class="box"><h2>${t("Settings you have confirmed")}</h2><div class="prog" role="progressbar" aria-valuenow="${S.conf}" aria-valuemin="0" aria-valuemax="108"><i style="width:${S.conf/108*100}%"></i></div><p>${S.conf} ${t("of")} 108 (${pct(S.conf,108)}%) <button data-conf="1">${t("Confirm 5 more")}</button></p>
+ <h2 style="margin-top:12px">${t("Email wording approved")}</h2><p>12 ${t("of")} 35</p><h2>${t("Test mode")}</h2><p>${badge("warn","ON")} ${t("ON: emails and texts are held, nothing real is sent")}</p><h2>${t("Combined care windows")}</h2><p>${t("Early opening 6:30 to 8:00 and late closing 4:30 to 6:00, one teacher for 7 children")}</p></div>
+ <div class="box" style="grid-column:1/-1"><h2>${t("Recent audit trail")}</h2><ul class="list">${S.audit.slice(0,10).map(a=>`<li><span>${esc(a[0])}</span><span>${esc(a[1])}</span></li>`).join("")}</ul></div></div>`}
+const VIEW={exec:tExec,mkt:tMkt,stu:tStu,staff:tStaff,fin:tFin,gov:tGov};
+function charts(){
+ if(S.tab==="exec"){const f=forecast();const e=$("#cFc");if(e)gbars(e,{cats:f.map(x=>x.label),aria:"Staffing forecast",series:[{name:t("Confirmed"),vals:f.map(x=>x.conf),color:"var(--c1)"},{name:t("Expected"),vals:f.map(x=>x.exp),color:"var(--c2)"},{name:t("Available"),vals:f.map(x=>x.avail),color:"var(--c3)"}],fmt:v=>Math.round(v)+" "+t("h"),afmt:v=>Math.round(v)});
+  const p=$("#cPr");if(p){const b=[];for(let m=390;m<=1050;m+=30)b.push(m);const ks=kids(false);gbars(p,{cats:b.map(hm),aria:"Children present",hi:b.indexOf(S.time),h:180,series:[{name:t("Presence"),vals:b.map(m=>ks.filter(k=>here(k,m)).length),color:"var(--c1)"}],fmt:v=>Math.round(v)+" "+t("children"),afmt:v=>Math.round(v)})}}
+ if(S.tab==="fin"){const e=$("#cTr");if(e){const ks=kids(false),st=staff(false);const mo=[];const mn=["Jul","Aug","Sep","Oct","Nov","Dec"];
+  for(let i=0;i<6;i++){const dAgo=(5-i)*30;const en=ks.filter(k=>k.enrolled>=dAgo);mo.push({r:weekly(en)*52/12,x:(payrollWeek(st)+overWeek())*52/12*(1+((i*37)%7-3)/100)})}
+  gbars(e,{cats:mn,aria:"Revenue and expenses",labels:true,series:[{name:t("Revenue"),vals:mo.map(x=>x.r),color:"var(--c1)"},{name:t("Expenses"),vals:mo.map(x=>x.x),color:"var(--c4)"}],fmt:v=>$$(v)})}}}
+function draw(){$("#kpis").innerHTML=kpis();$("#filt").innerHTML=`<b>${t("Active filters")}:</b> ${filterText()}`;$("#panel").innerHTML=VIEW[S.tab]();charts()}
+function full(){const a=$("#app");a.dir=lang==="ar"?"rtl":"ltr";a.lang=lang;a.innerHTML=header();draw()}
+/* ---------- events ---------- */
+function toast(m){const e=$("#toast");e.textContent=t(m);e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4200)}
+function log(x){S.audit.unshift([x,t("Director")==="المدير"?"المدير":"Director"])}
+document.addEventListener("change",e=>{const i=e.target.id;if(i==="fPeriod")S.period=e.target.value;else if(i==="fRoom")S.room=e.target.value;else if(i==="fCh")S.ch=e.target.value;else if(i==="fPayer")S.payer=e.target.value;else return;draw()});
+document.addEventListener("input",e=>{const i=e.target.id;if(i==="fQ"){S.q=e.target.value;draw()}else if(i==="fT"){S.time=+e.target.value;$("#tv").textContent=hm(S.time);draw()}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(b.id==="lang"){lang=lang==="en"?"ar":"en";full();return}
+ if(d.tab){S.tab=d.tab;full();return}
+ if(d.go){S.tab=d.go;full();return}
+ if(d.sort){S.sort={col:d.sort,dir:S.sort.col===d.sort?-S.sort.dir:1};draw();return}
+ if(d.move){S.moves.add(+d.move);log("Room move confirmed for "+KIDS.find(k=>k.id==d.move).name);draw();toast("Confirmed.");return}
+ if(d.swap){S.swaps.add(+d.swap);log("Shift swap approved");draw();toast("Approved.");return}
+ if(d.rel){S.released.add(+d.rel);log("Held email released");draw();toast("Released.");return}
+ if(d.conf){S.conf=Math.min(108,S.conf+5);log("Five settings confirmed");draw();return}
+ if(b.id==="bRun"){S.extraHeld+=2;log("Follow-up engine run (2 reminders held)");draw();toast("Follow-up engine ran. Two reminders were made and held for the director.");return}
+ if(b.id==="bRef"){S.asOf=new Date();draw();toast("Refreshed.");return}
+ if(b.id==="bPrint"){try{window.print()}catch(x){}toast("If nothing opened, press Ctrl+P (Cmd+P on Mac). Printing is blocked inside this preview. The filters are shown at the top of the page.");return}
+ if(b.id==="bCopy"){const tb=[...document.querySelectorAll("#panel table.exp")];const txt=filterText().replace(/<[^>]+>/g,"")+"\n\n"+tb.map(x=>[...x.rows].map(r=>[...r.cells].map(c=>c.innerText.trim()).join("\t")).join("\n")).join("\n\n");
+  try{navigator.clipboard.writeText(txt).then(()=>toast("Copied the tables on this tab. Paste them into Excel."),()=>toast("Copy was blocked here. Open the standalone file and try again."))}catch(x){toast("Copy was blocked here. Open the standalone file and try again.")}return}
+ if(b.id==="cAdd"){const n=$("#cName").value.trim(),s=parseFloat($("#cSp").value);if(n&&s>0){S.extraCamp.push({n,sp:s});log("Campaign added: "+n);draw();toast("Added.")}return}});
+const tip=$("#tip");
+document.addEventListener("mousemove",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(!el){tip.style.display="none";return}tip.textContent=el.dataset.tip;tip.style.display="block";const x=Math.min(e.clientX+12,innerWidth-250);tip.style.left=Math.max(4,x)+"px";tip.style.top=(e.clientY+14)+"px"});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>charts(),150)});
+full();
+</script>
+</body>
+</html>

@@ -41,3 +41,13 @@ test("parent asks for a one-time pickup and sends a record; the director answers
   await expect(page.getByText(new RegExp(`${who} will pick up`))).toBeVisible();
   await clean(page, "parent calendar");
 });
+
+test("settings are grouped, searchable and use plain inputs", async ({ page }) => {
+  await signInDirector(page);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByText("Messages and quiet hours")).toBeVisible();
+  await page.getByLabel("Find a setting").fill("quiet");
+  await expect(page.getByRole("table", { name: "Messages and quiet hours" })).toBeVisible();
+  await expect(page.getByLabel("Value of urgent_bypasses_quiet_hours")).toBeVisible();
+  await clean(page, "settings");
+});
