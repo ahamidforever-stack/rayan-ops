@@ -77,3 +77,12 @@ tfoot th { border-top: 2px solid #90a4ae; }
 .badge.bad { background: #b00020; }
 .portal { max-width: 720px; margin: 0 auto; }
 .portal button { min-height: 44px; font-size: 16px; }
+
+/* Phase 12a: phone-first parent app */
+.appbar { padding-top: max(12px, env(safe-area-inset-top)); }
+.portal { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #fff; border-top: 1px solid #c9d1d9; padding: 0 0 env(safe-area-inset-bottom); z-index: 20; }
+.tabbar button { flex: 1; min-height: 56px; margin: 0; border: 0; background: transparent; font-size: 16px; color: #37474f; border-top: 3px solid transparent; }
+.tabbar button.on { color: #1f4e5f; font-weight: 700; border-top-color: #1f4e5f; background: #eaf2f5; }
+.portal section button { margin-right: 4px; }
+@media (max-width: 600px) { .portal h1 { font-size: 22px; } .portal section { padding: 12px; } .portal section p button { display: block; width: 100%; margin: 6px 0; text-align: left; } }

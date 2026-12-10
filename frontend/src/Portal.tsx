@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
+import InstallHelp from "./Install";
 import { api, User } from "./api";
 
 type Today = { status: "not_here_yet" | "here" | "picked_up" | "absent"; checked_in_at: string | null; checked_out_at: string | null; picked_up_by: string | null };
@@ -266,6 +267,7 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
   const [error, setError] = useState(""); const [note, setNote] = useState("");
   const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "messages" | "incidents" | "agreements" } | null>(null);
   const [hist, setHist] = useState<Hist[]>([]);
+  const [tab, setTab] = useState<"today" | "pay" | "more">(new URLSearchParams(window.location.search).has("pay") ? "pay" : "today");
   const load = () => api<Me>("/api/parent/me").then(setMe).catch((e) => setError((e as Error).message));
   useEffect(() => { load(); }, []);
   async function act(id: number, what: "check-in" | "check-out", name: string) {
@@ -279,13 +281,19 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
   }
   return (
     <>
-      <header><strong>Rayan Academy Families</strong><span>{user.name} <button onClick={onLogout}>Sign out</button></span></header>
+      <header className="appbar"><strong>Rayan Academy</strong><span>{user.name}</span></header>
       <main className="portal">
-        <h1>Welcome{me ? `, ${me.guardian.name}` : ""}</h1>
+        <h1>{tab === "pay" ? "Pay" : tab === "more" ? "More" : `Welcome${me ? `, ${me.guardian.name}` : ""}`}</h1>
         <p className="ok" role="status">{note}</p><p className="error" role="alert">{error}</p>
-        {me && <Invoices onNote={setNote} />}
-        {me && me.children.length === 0 && <p>No children are linked to your account yet. Please ask the front desk.</p>}
-        {me?.children.map((c) => (
+        {tab === "pay" && me && <Invoices onNote={setNote} />}
+        {tab === "more" && (
+          <>
+            <InstallHelp />
+            <section aria-label="Account"><h2>Your account</h2><p>Signed in as {user.name}.</p><button onClick={onLogout}>Sign out</button></section>
+          </>
+        )}
+        {tab === "today" && me && me.children.length === 0 && <p>No children are linked to your account yet. Please ask the front desk.</p>}
+        {tab === "today" && me?.children.map((c) => (
           <section key={c.id} aria-label={c.name}>
             <h2>{c.name}</h2>
             <p><strong>{LABEL[c.today.status]}</strong>
@@ -323,6 +331,11 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
           </section>
         ))}
       </main>
+      <nav className="tabbar" aria-label="Main">
+        {([["today", "Today"], ["pay", "Pay"], ["more", "More"]] as const).map(([k, label]) => (
+          <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => { setTab(k); setNote(""); setError(""); window.scrollTo(0, 0); }}>{label}</button>
+        ))}
+      </nav>
     </>
   );
 }

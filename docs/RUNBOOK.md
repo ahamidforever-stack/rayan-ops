@@ -104,3 +104,7 @@ Phase 9 add-on (photos, room-wide entries): `make migrate` also applies migratio
 6. **Going live** is a separate decision: a live key is refused until `STRIPE_ALLOW_LIVE=true`. Do it only after the director's approval, an attorney's review of the auto-pay wording, and a fee review.
 
 `make migrate` also applies migration 0017 (per-child billing schedule, auto-pay cancel reason).
+
+
+## Parent app on the phone (Phase 12a)
+The parent screen is an installable web app. Serve it over HTTPS (phones refuse to install it otherwise) and use the nginx rules in `deploy/nginx.conf.example` so `sw.js` and `manifest.webmanifest` are never cached for long. Parents open the site on their phone, then on iPhone choose Share, Add to Home Screen; on Android choose Install app. The service worker keeps only the app page and its build files. It never stores anything from `/api`, so no child data stays on the phone through it. Not yet tried on real phones: do that on a staging copy first.

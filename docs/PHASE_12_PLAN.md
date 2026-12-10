@@ -1,6 +1,6 @@
 # Phase 12 plan: parent mobile app (installable app, Brightwheel-style)
 
-Status: **PROPOSED, questions answered, waiting for the director's go-ahead to start 12a.** Nothing is built yet.
+Status: **12a built and tested, waiting for the director's approval before 12b.** Nothing is built yet.
 
 Roadmap: Phases 0 to 11 and the time clock are done. **Phase 12 (this)** makes the parent side feel like the app parents already use. Phase 13 (optional) puts the same app in the Apple and Google stores.
 
@@ -57,6 +57,10 @@ Parents see only their own children and their own family's invoices (family part
 
 ## Still open
 - **Photo-consent wording.** Not chosen yet. A draft will be written for the director and the center's attorney to review before parents see it. It should cover: photos shared only with that child's own family in the app; group photos shared in announcements only with consent on file; no public posting or social media; parents can withdraw consent at any time; how long photos are kept.
+
+## Progress
+- **12a done (9 Dec 2026):** installable app (manifest, icons, home-screen install help), a service worker that keeps only the app shell and never stores children's data, messages or invoices, and a phone-first parent screen with a bottom menu (Today, Pay, More). Existing parent features (check-in and out, daily updates with photos and per-child photo consent, messages, incident reports, agreements, health form, invoices and auto-pay) were already built in earlier phases and now sit inside this layout. Browser tests: 30 pass, including 2 new phone tests. Not yet tried on a real iPhone or Android phone.
+- 12b to 12e: not started.
 
 ## Not in this phase
 Store listing, live video, real-time chat, in-app billing for anything but invoices, learning-story portfolios, and automatic translation of messages.

@@ -10,7 +10,8 @@ async function clean(page: Page, where: string) {
 
 test("parent pays an invoice on the practice page, then sets up and turns off auto-pay", async ({ page }) => {
   await signIn(page, "demoparent01@demo.example");
-  await expect(page.getByRole("heading", { name: "Invoices and payments" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Pay" }).click();
+  await expect(page.getByRole("heading", { name: "Invoices and payments" }).first()).toBeVisible();
   const table = page.getByRole("table", { name: "Your invoices" });
   await expect(table).toBeVisible();
   await expect(page.getByText(/state's Child Care Assistance/)).toHaveCount(0); // only shown inside details

@@ -20,6 +20,8 @@ server {
 
     location /api/auth/login { limit_req zone=login burst=5 nodelay; proxy_pass http://127.0.0.1:8000; include proxy_params; }
     location ~ ^/(api|u|calendar|healthz) { proxy_pass http://127.0.0.1:8000; include proxy_params; }
+    location = /sw.js { add_header Cache-Control "no-cache" always; try_files $uri =404; }   # the phone app must pick up new versions
+    location = /manifest.webmanifest { add_header Cache-Control "no-cache" always; try_files $uri =404; }
     location / { try_files $uri /index.html; }   # the app handles /kiosk itself
 }
 server { listen 80; server_name ops.example.org; return 301 https://$host$request_uri; }
