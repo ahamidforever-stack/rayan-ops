@@ -19,6 +19,9 @@ PUBLIC = {
     ("GET", "/u/{token}"),  # unsubscribe link (signed token)
     ("GET", "/api/kiosk/staff"),  # tablet device token
     ("POST", "/api/kiosk/punch"),
+    ("POST", "/api/mobile/login"),
+    ("POST", "/api/mobile/refresh"),
+    ("POST", "/api/mobile/logout"),  # own secret
     ("POST", "/api/auth/set-password"),  # parent portal invitation link
     ("POST", "/api/webhooks/stripe"),  # Stripe signature; 404 unless the stripe provider is on
 }

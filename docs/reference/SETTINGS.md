@@ -64,6 +64,9 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `message_reply_target_hours` | `24` | operations |  | Hours a family message may wait for a reply before it is marked late for the director |
 | `min_adults_on_site` | `2` | operations |  | Minimum adults on site every block |
 | `min_punch_gap_seconds` | `20` | system |  | Ignore a second punch by the same person within this many seconds (double taps) |
+| `mobile_access_minutes` | `15` | system |  | How long a store-app access token works before the app refreshes it, in minutes |
+| `mobile_max_devices` | `5` | operations |  | Most phones a parent may be signed in on at once; the oldest is signed out |
+| `mobile_refresh_days` | `60` | operations |  | How many days a phone stays signed in without being used before it must sign in again |
 | `open_entry_alert_hours` | `14` | operations |  | A clock-in with no clock-out after this many hours is flagged as missing a clock-out |
 | `open_time` | `"06:30"` | operations |  | Opening time (America/Chicago) |
 | `overstaff_min_weeks` | `2` | operations | yes | Weeks in a row of overstaffing before it is flagged |

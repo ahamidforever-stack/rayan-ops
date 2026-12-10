@@ -36,7 +36,7 @@ Apple may reject an app that is only a website (guideline 4.2 minimum functional
 
 These are **not built yet**. They are the work for the backend side of Phase 13.
 
-1. **Token sign-in for native clients.** Today sign-in sets two cookies: `session` (HttpOnly, signed, 12 hours) and `csrf_token`; every unsafe request must send header `X-CSRF-Token` equal to the cookie. A wrapped app in a web view can keep using cookies. A true native client should get a bearer token flow (short access token plus refresh token stored in Keychain/Keystore) so it does not depend on cookies. Needs: new endpoints, revocation on sign-out and password change, and a tested rule that bearer calls skip CSRF but nothing else.
+1. **Token sign-in for native clients. BUILT in Phase 13a** (see `docs/PHASE_13_PLAN.md` and section 5 below). For reference, web sign-in sets two cookies: `session` (HttpOnly, signed, 12 hours) and `csrf_token`; every unsafe request must send header `X-CSRF-Token` equal to the cookie. A wrapped app in a web view can keep using cookies. A true native client should get a bearer token flow (short access token plus refresh token stored in Keychain/Keystore) so it does not depend on cookies. Needs: new endpoints, revocation on sign-out and password change, and a tested rule that bearer calls skip CSRF but nothing else.
 2. **Native push (APNs and FCM).** Today push is Web Push with VAPID (`services/push.py`, tables `push_subscriptions`, `push_prefs`, `push_messages`). Add a device-token table and an APNs/FCM provider behind the existing provider interface. Keep the existing rules: generic text only, quiet hours, per-kind preferences, closure and test always on, expire old messages, test mode holds everything.
 3. **Universal Links and App Links.** Needed for the invite link (`/?invite=<token>`), the return from Stripe (`/?pay=done&session_id=...`) and opening a notification on the right tab (`?tab=`).
 4. **Account deletion in the app.** Apple requires it. Needs a director-approved process because child records have legal retention; at minimum "request deletion" that creates a task for the office.
@@ -48,6 +48,8 @@ These are **not built yet**. They are the work for the backend side of Phase 13.
 Base: same host as the web app, paths under `/api/parent` plus `/api/auth`. Errors are JSON `{"detail": "<message safe to show>"}` with 401, 403, 404, 422 or 429. Full list with schemas: `docs/reference/API.md` and `docs/reference/openapi.json` (generated from code; do not edit by hand).
 
 ### Sign-in and account
+- **Store app: `POST /api/mobile/login`** `{email, password, device_name, totp_code?}` returns `{access_token, refresh_token, expires_in, user}`. Send `Authorization: Bearer <access_token>`; no CSRF header. When it expires (or on 401), `POST /api/mobile/refresh` `{refresh_token}`; every refresh token works once, so always store the newest. `POST /api/mobile/logout` `{refresh_token}`; `GET /api/mobile/devices`; `DELETE /api/mobile/devices/{id}`. Parents only. Keep both tokens in Keychain or Keystore. If a refresh answer is 401, show the sign-in screen.
+- Web (cookies):
 - `POST /api/auth/login` body `{email, password}` sets cookies. 429 after repeated failures (15-minute lock).
 - `GET /api/auth/me`, `POST /api/auth/logout`, `POST /api/auth/password`.
 - New parent: the office makes an invite link (`/?invite=<token>`, valid `portal_invite_days`); the parent sets a password. A new account may be forced to change password first (403 `password_change_required`).

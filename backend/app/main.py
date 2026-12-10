@@ -21,6 +21,7 @@ from .routers import (
     insights,
     leads,
     messaging,
+    mobile,
     parent,
     safety,
     scheduling,
@@ -87,6 +88,7 @@ app.include_router(parent.router, dependencies=[Depends(csrf_protect)])
 app.include_router(incidents.router, dependencies=[Depends(csrf_protect)])
 app.include_router(care.router, dependencies=[Depends(csrf_protect)])
 app.include_router(announcements.router, dependencies=[Depends(csrf_protect)])
+app.include_router(mobile.router, dependencies=[Depends(csrf_protect)])
 app.include_router(family_desk.parent, dependencies=[Depends(csrf_protect)])
 app.include_router(family_desk.staff, dependencies=[Depends(csrf_protect)])
 app.include_router(contracts.router, dependencies=[Depends(csrf_protect)])

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from ..config import get_config
 from ..models import AuthorizedPickup, Child, ChildGuardian, Guardian, Role, User, utcnow
 from ..security import hash_password
+from . import mobile_auth
 from . import timeclock as tc
 from .settings_service import get_setting
 
@@ -47,6 +48,7 @@ def redeem_invite(db: Session, token: str, new_password: str) -> User:
     user.password_hash = hash_password(new_password)
     user.must_change_password = False
     user.sessions_valid_after = utcnow() - dt.timedelta(seconds=1)
+    mobile_auth.revoke_all(db, user.id, reason="password_reset")
     return user
 
 

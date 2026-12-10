@@ -6,14 +6,28 @@ from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from .db import get_db
-from .models import Role, User
+from .models import Role, User, utcnow
 from .security import read_session
+from .services import mobile_auth
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 PASSWORD_CHANGE_OK = {"/api/auth/me", "/api/auth/password", "/api/auth/logout"}
 
 
+def _bearer(request: Request) -> str | None:
+    h = request.headers.get("authorization", "")
+    return h[7:].strip() if h[:7].lower() == "bearer " else None
+
+
 def _user_from_cookie(request: Request, db: Session) -> tuple[User, dict]:
+    token = _bearer(request)
+    if token is not None:  # store app: tokens only, cookies are ignored
+        try:
+            m_user, sess = mobile_auth.user_from_access(db, token, utcnow())
+        except mobile_auth.MobileAuthError as e:
+            raise HTTPException(401, "not signed in") from e
+        request.state.mobile_session_id = sess.id
+        return m_user, {"mfa": True, "uid": m_user.id, "bearer": True}
     data = read_session(request.cookies.get("session"))
     if not data:
         raise HTTPException(401, "not signed in")
@@ -29,8 +43,8 @@ def _user_from_cookie(request: Request, db: Session) -> tuple[User, dict]:
 
 def csrf_protect(request: Request) -> None:
     """Double-submit token: unsafe requests from a signed-in browser must echo the CSRF cookie."""
-    if request.method in SAFE_METHODS:
-        return
+    if request.method in SAFE_METHODS or _bearer(request) is not None:
+        return  # a token in a header cannot be sent by another website
     data = read_session(request.cookies.get("session"))
     if not data:
         return  # no session, nothing to forge (login itself lands here)

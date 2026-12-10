@@ -1088,6 +1088,23 @@ class Announcement(Base):
     )  # a closure or safety notice
 
 
+class MobileSession(Base):
+    """A signed-in phone for the store app. Parents only. The refresh token is stored hashed."""
+
+    __tablename__ = "mobile_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    refresh_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    prev_refresh_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    device_name: Mapped[str] = mapped_column(String(80), default="phone")
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    last_used_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[dt.datetime] = mapped_column(UTCDateTime)
+    revoked: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    revoked_reason: Mapped[str | None] = mapped_column(String(40), nullable=True)
+
+
 class PushSubscription(Base):
     """One phone or browser that agreed to notifications. Holds the push address only."""
 

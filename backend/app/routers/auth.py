@@ -8,7 +8,7 @@ from ..db import get_db
 from ..deps import any_user, partial_user
 from ..models import Role, User, utcnow
 from ..security import hash_password, make_session, read_session, throttle, verify_password
-from ..services import audit
+from ..services import audit, mobile_auth
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -124,6 +124,7 @@ class PasswordIn(BaseModel):
 @router.post("/password")
 def change_password(
     body: PasswordIn,
+    request: Request,
     response: Response,
     db: Session = Depends(get_db),
     user: User = Depends(any_user),
@@ -135,6 +136,7 @@ def change_password(
     user.password_hash = hash_password(body.new_password)
     user.must_change_password = False
     user.sessions_valid_after = utcnow()  # signs out every other device
+    mobile_auth.revoke_all(db, user.id, except_id=getattr(request.state, "mobile_session_id", None))
     audit.log(db, user, "password_change", "user", user.id)
     db.commit()
     _set_cookies(response, user.id, True)  # this device stays signed in

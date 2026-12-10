@@ -82,6 +82,7 @@ erDiagram
     rooms ||--o{ meal_records : "room_id"
     users ||--o{ meal_records : "recorded_by_id"
     template_versions ||--o{ messages : "template_version_id"
+    users ||--o{ mobile_sessions : "user_id"
     leads ||--o{ paperwork_items : "lead_id"
     children ||--o{ parent_messages : "child_id"
     users ||--o{ parent_messages : "sender_user_id"
@@ -748,6 +749,21 @@ Unique together: key, language, channel
 | related_id | VARCHAR(50) | yes |  |
 | test_mode | BOOLEAN | no | default False |
 | attachments | JSON | yes |  |
+
+## mobile_sessions
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| user_id | INTEGER | no | FK users.id, index |
+| refresh_hash | VARCHAR(64) | no | unique, index |
+| prev_refresh_hash | VARCHAR(64) | yes | index |
+| device_name | VARCHAR(80) | no | default 'phone' |
+| created_at | DATETIME | no |  |
+| last_used_at | DATETIME | no |  |
+| expires_at | DATETIME | no |  |
+| revoked | BOOLEAN | no | default False |
+| revoked_reason | VARCHAR(40) | yes |  |
 
 ## paperwork_items
 

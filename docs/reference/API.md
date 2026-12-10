@@ -310,6 +310,16 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/templates/{tid}/approve` | director |  |  |
 | POST | `/api/templates/{tid}/dry-run` | admin, director, office_assistant |  | PreviewIn |
 
+## mobile
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/mobile/devices` | parent_user |  |  |
+| DELETE | `/api/mobile/devices/{sid}` | parent_user |  |  |
+| POST | `/api/mobile/login` | public (own secret, token or device code) |  | MobileLoginIn |
+| POST | `/api/mobile/logout` | public (own secret, token or device code) |  | TokenIn |
+| POST | `/api/mobile/refresh` | public (own secret, token or device code) |  | TokenIn |
+
 ## other
 
 | Method | Path | Who | Query | Body |

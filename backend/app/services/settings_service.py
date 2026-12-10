@@ -559,6 +559,24 @@ DEFAULTS.update(
             "Largest file a family may upload (immunization record, physical form), in MB",
             False,
         ),
+        "mobile_access_minutes": (
+            15,
+            "system",
+            "How long a store-app access token works before the app refreshes it, in minutes",
+            False,
+        ),
+        "mobile_refresh_days": (
+            60,
+            "operations",
+            "How many days a phone stays signed in without being used before it must sign in again",
+            False,
+        ),
+        "mobile_max_devices": (
+            5,
+            "operations",
+            "Most phones a parent may be signed in on at once; the oldest is signed out",
+            False,
+        ),
         "push_enabled": (
             False,
             "operations",

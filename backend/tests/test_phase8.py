@@ -175,7 +175,7 @@ def test_parent_cannot_touch_another_family(world):
 def test_every_staff_route_refuses_a_parent_session(world):
     """Call every route as a parent. Only parent routes and sign-in may ever succeed."""
     pa = world["pa"]
-    skipped = ("/api/parent", "/api/auth/")
+    skipped = ("/api/parent", "/api/auth/", "/api/mobile/devices")  # parent routes
     checked = 0
     for path, ops in app.openapi()["paths"].items():
         if not path.startswith("/api") or path.startswith(skipped):
