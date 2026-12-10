@@ -6224,6 +6224,80 @@
     ]
    }
   },
+  "/api/care/messages/oversight": {
+   "get": {
+    "description": "All family conversations for the director and admin. Reading never marks messages as read.",
+    "operationId": "message_oversight_api_care_messages_oversight_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Message Oversight Api Care Messages Oversight Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Message Oversight",
+    "tags": [
+     "care"
+    ]
+   }
+  },
+  "/api/care/messages/oversight/{cid}": {
+   "get": {
+    "operationId": "message_oversight_thread_api_care_messages_oversight__cid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Message Oversight Thread Api Care Messages Oversight  Cid  Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Message Oversight Thread",
+    "tags": [
+     "care"
+    ]
+   }
+  },
   "/api/care/messages/{cid}": {
    "get": {
     "operationId": "read_thread_api_care_messages__cid__get",

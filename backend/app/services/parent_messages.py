@@ -108,3 +108,34 @@ def inbox(db: Session) -> list[dict]:
 def msg_dict(db: Session, m: ParentMessage) -> dict:
     u = db.get(User, m.sender_user_id)
     return {"id": m.id, "from_parent": m.from_parent, "sender": u.name if u else "", "body": m.body, "created_at": m.created_at, "read": m.read_at is not None}  # fmt: skip
+
+
+def oversight(db: Session, now: dt.datetime) -> list[dict]:
+    """Every conversation, newest first, for the director and admin to supervise.
+    Looking at this list never marks anything as read."""
+    target = float(get_setting(db, "message_reply_target_hours") or 24)
+    out = []
+    for c in db.query(Child).filter(Child.active.is_(True)):
+        msgs = (
+            db.query(ParentMessage)
+            .filter(ParentMessage.child_id == c.id)
+            .order_by(ParentMessage.id)
+            .all()
+        )
+        if not msgs:
+            continue
+        last = msgs[-1]
+        waiting = None
+        if (
+            last.from_parent
+        ):  # the family had the last word: count from their first message after the last reply
+            replies = [i for i, m in enumerate(msgs) if not m.from_parent]
+            start = msgs[(replies[-1] + 1) if replies else 0]
+            waiting = round((now - start.created_at).total_seconds() / 3600, 1)
+        out.append({
+            "child_id": c.id, "child": c.name, "messages": len(msgs), "last_at": last.created_at,
+            "last_from_parent": last.from_parent,
+            "unread_by_staff": sum(1 for m in msgs if m.from_parent and m.read_at is None),
+            "waiting_hours": waiting, "late": waiting is not None and waiting > target,
+        })  # fmt: skip
+    return sorted(out, key=lambda r: r["last_at"], reverse=True)

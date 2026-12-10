@@ -155,3 +155,68 @@ def test_family_cannot_see_a_voided_photo(world):
     t.post(f"/api/announcements/{made['id']}/void")
     assert pa.get(f"/api/parent/announcements/photos/{made['photos'][0]}").status_code == 404
     assert world["db"].query(Child).count() >= 2
+
+
+# ---------------------------------------------------------------- 12c: messages and oversight
+
+
+def say(c, cid, text, parent=False):
+    url = f"/api/parent/children/{cid}/messages" if parent else f"/api/care/messages/{cid}"
+    r = c.post(url, json={"body": text})
+    assert r.status_code == 201, r.text
+    return r
+
+
+def test_teacher_replies_and_director_supervises_without_marking_read(world):
+    import datetime as dt
+
+    from app.models import ParentMessage
+
+    t, d, pa, a, db = world["teacher"], world["director"], world["pa"], world["a"], world["db"]
+    say(pa, a.id, "Is he eating well?", parent=True)
+    rows = d.get("/api/care/messages/oversight").json()
+    assert len(rows) == 1 and rows[0]["child"] == "Demo Child A" and rows[0]["unread_by_staff"] == 1
+    assert rows[0]["last_from_parent"] is True and rows[0]["late"] is False
+    thread = d.get(f"/api/care/messages/oversight/{a.id}").json()
+    assert [m["body"] for m in thread] == ["Is he eating well?"]
+    assert (
+        d.get("/api/care/messages/oversight").json()[0]["unread_by_staff"] == 1
+    )  # supervising does not read it
+    assert [x["child_id"] for x in t.get("/api/care/messages/inbox").json()] == [
+        a.id
+    ]  # teacher still sees it new
+    t.get(f"/api/care/messages/{a.id}")  # the teacher opens it
+    assert t.get("/api/care/messages/inbox").json() == []
+    say(t, a.id, "Yes, a full lunch.")
+    row = d.get("/api/care/messages/oversight").json()[0]
+    assert row["last_from_parent"] is False and row["waiting_hours"] is None
+    # an old unanswered family message is late
+    say(pa, a.id, "Thank you. And his nap?", parent=True)
+    m = db.query(ParentMessage).order_by(ParentMessage.id.desc()).first()
+    m.created_at = m.created_at - dt.timedelta(hours=30)
+    db.commit()
+    row = d.get("/api/care/messages/oversight").json()[0]
+    assert row["late"] is True and 29 < row["waiting_hours"] < 31
+    assert db.query(AuditEntry).filter_by(entity="message_thread", action="view").count() == 1
+    dump = " ".join(str(x.after) + str(x.before) for x in db.query(AuditEntry))
+    assert (
+        "full lunch" not in dump and "eating well" not in dump
+    )  # words never go to the audit trail
+
+
+def test_only_director_and_admin_can_supervise_messages(world, as_user):
+    a = world["a"]
+    say(world["pa"], a.id, "Hello", parent=True)
+    for who in (world["teacher"], world["cook"], world["office"], world["pa"]):
+        assert who.get("/api/care/messages/oversight").status_code == 403
+        assert who.get(f"/api/care/messages/oversight/{a.id}").status_code == 403
+    assert as_user("admin@demo.example").get("/api/care/messages/oversight").status_code == 200
+    assert world["director"].get("/api/care/messages/oversight/9999").status_code == 404
+
+
+def test_a_family_never_sees_another_familys_messages(world):
+    a, b = world["a"], world["b"]
+    say(world["pa"], a.id, "Private to family A", parent=True)
+    r = world["pa"].get(f"/api/parent/children/{b.id}/messages")
+    assert r.status_code == 404
+    assert world["pa"].post(f"/api/parent/children/{b.id}/messages", json={"body": "hi"}).status_code == 404  # fmt: skip

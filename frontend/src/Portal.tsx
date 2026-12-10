@@ -288,7 +288,8 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
   const [error, setError] = useState(""); const [note, setNote] = useState("");
   const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "messages" | "incidents" | "agreements" } | null>(null);
   const [hist, setHist] = useState<Hist[]>([]);
-  const [tab, setTab] = useState<"today" | "pay" | "more">(new URLSearchParams(window.location.search).has("pay") ? "pay" : "today");
+  const [tab, setTab] = useState<"today" | "messages" | "pay" | "more">(new URLSearchParams(window.location.search).has("pay") ? "pay" : "today");
+  const unread = me ? me.children.reduce((n, c) => n + c.unread_messages, 0) : 0;
   const load = () => api<Me>("/api/parent/me").then(setMe).catch((e) => setError((e as Error).message));
   useEffect(() => { load(); }, []);
   async function act(id: number, what: "check-in" | "check-out", name: string) {
@@ -304,9 +305,16 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
     <>
       <header className="appbar"><strong>Rayan Academy</strong><span>{user.name}</span></header>
       <main className="portal">
-        <h1>{tab === "pay" ? "Pay" : tab === "more" ? "More" : `Welcome${me ? `, ${me.guardian.name}` : ""}`}</h1>
+        <h1>{tab === "pay" ? "Pay" : tab === "messages" ? "Messages" : tab === "more" ? "More" : `Welcome${me ? `, ${me.guardian.name}` : ""}`}</h1>
         <p className="ok" role="status">{note}</p><p className="error" role="alert">{error}</p>
         {tab === "pay" && me && <Invoices onNote={setNote} />}
+        {tab === "messages" && me && (me.children.length === 0 ? <p>No children are linked to your account yet.</p> : me.children.map((c) => (
+          <section key={c.id} aria-label={`Messages for ${c.name}`}>
+            <h2>{c.name}</h2>
+            <p><small>Your message goes to {c.name}'s teachers. The director can also see conversations. For anything urgent, please call the front desk.</small></p>
+            <Messages childId={c.id} name={c.name} onRead={load} />
+          </section>
+        )))}
         {tab === "more" && (
           <>
             <InstallHelp />
@@ -354,7 +362,7 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
         ))}
       </main>
       <nav className="tabbar" aria-label="Main">
-        {([["today", "Today"], ["pay", "Pay"], ["more", "More"]] as const).map(([k, label]) => (
+        {([["today", "Today"], ["messages", unread ? `Messages (${unread})` : "Messages"], ["pay", "Pay"], ["more", "More"]] as const).map(([k, label]) => (
           <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => { setTab(k); setNote(""); setError(""); window.scrollTo(0, 0); }}>{label}</button>
         ))}
       </nav>

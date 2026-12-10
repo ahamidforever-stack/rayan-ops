@@ -229,6 +229,23 @@ def meals_month(
 
 
 # ---------- messages (staff side) ----------
+OVERSIGHT = require_roles(Role.ADMIN, Role.DIRECTOR)
+
+
+@router.get("/messages/oversight")
+def message_oversight(db: Session = Depends(get_db), user: User = Depends(OVERSIGHT)) -> list[dict]:
+    """All family conversations for the director and admin. Reading never marks messages as read."""
+    return parent_messages.oversight(db, utcnow())
+
+
+@router.get("/messages/oversight/{cid}")
+def message_oversight_thread(cid: int, db: Session = Depends(get_db), user: User = Depends(OVERSIGHT)) -> list[dict]:  # fmt: skip
+    c = _child(db, cid)
+    audit.log(db, user, "view", "message_thread", c.id)  # who looked, never what was said
+    db.commit()
+    return [parent_messages.msg_dict(db, m) for m in parent_messages.thread(db, c.id, limit=500)]
+
+
 @router.get("/messages/inbox")
 def inbox(db: Session = Depends(get_db), _: User = Depends(FLOOR)) -> list[dict]:
     return parent_messages.inbox(db)

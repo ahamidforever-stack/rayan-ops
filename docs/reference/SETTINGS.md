@@ -59,6 +59,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `licensed_capacity` | `58` | operations |  | Total licensed capacity; rooms must add up to it |
 | `max_messages_per_run` | `100` | system |  | Rate limit per queue run |
 | `max_weekly_hours` | `40` | operations |  | Hard weekly cap per person |
+| `message_reply_target_hours` | `24` | operations |  | Hours a family message may wait for a reply before it is marked late for the director |
 | `min_adults_on_site` | `2` | operations |  | Minimum adults on site every block |
 | `min_punch_gap_seconds` | `20` | system |  | Ignore a second punch by the same person within this many seconds (double taps) |
 | `open_entry_alert_hours` | `14` | operations |  | A clock-in with no clock-out after this many hours is flagged as missing a clock-out |

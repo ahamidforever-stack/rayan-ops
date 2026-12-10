@@ -541,6 +541,12 @@ DEFAULTS.update(
             "Most photos on one announcement (everyone or one room)",
             False,
         ),
+        "message_reply_target_hours": (
+            24,
+            "operations",
+            "Hours a family message may wait for a reply before it is marked late for the director",
+            False,
+        ),
         "announcement_visible_days": (
             30,
             "operations",
