@@ -467,6 +467,12 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/training/types` | admin, director |  | TypeIn |
 | PUT | `/api/training/types/{type_id}` | admin, director |  | TypeIn |
 
+## staff-app
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/staff-app/today` | admin, director, office_assistant, teacher, substitute |  |  |
+
 ## timeclock
 
 | Method | Path | Who | Query | Body |

@@ -577,6 +577,12 @@ DEFAULTS.update(
             "Most phones a parent may be signed in on at once; the oldest is signed out",
             False,
         ),
+        "staff_idle_lock_minutes": (
+            10,
+            "operations",
+            "Minutes without use before the staff phone app signs the person out (0 turns it off)",
+            True,
+        ),
         "push_enabled": (
             False,
             "operations",

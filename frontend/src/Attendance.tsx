@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, User } from "./api";
 
-type Row = {
+export type Row = {
   child_id: number; name: string; room: string | null; start: string | null; end: string | null;
   status: "expected" | "here" | "left" | "absent"; visit_id: number | null; checked_in_at: string | null;
   checked_out_at: string | null; dropped_off_by: string | null; picked_up_by: string | null; note: string | null;
@@ -13,7 +13,7 @@ type Option = { kind: "guardian" | "authorized"; id: number; name: string; relat
 const time = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "");
 const STATUS: Record<Row["status"], string> = { expected: "Expected", here: "Here", left: "Picked up", absent: "Absent" };
 
-function CheckOut({ row, manager, onDone, onCancel }: { row: Row; manager: boolean; onDone: (m: string) => void; onCancel: () => void }) {
+export function CheckOut({ row, manager, onDone, onCancel }: { row: Row; manager: boolean; onDone: (m: string) => void; onCancel: () => void }) {
   const [options, setOptions] = useState<Option[]>([]);
   const [choice, setChoice] = useState("");
   const [other, setOther] = useState("");

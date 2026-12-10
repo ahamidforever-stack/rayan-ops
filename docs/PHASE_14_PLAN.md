@@ -1,4 +1,4 @@
-# Phase 14 plan: teacher phone app (proposal, awaiting approval)
+# Phase 14 plan: teacher phone app
 
 Decisions (10 Dec 2026): build as a **phone-first installable web app (PWA)**, the same way as the parent app; first release covers check-in and roster, daily care and photos, incidents and messages, and my day, schedule and tasks. **No phone time clock**: clock-in stays on the kiosk tablet.
 
@@ -28,3 +28,9 @@ Not tested on real phones. A native store app for staff is a later decision afte
 1. Do teachers use their own phones or center-owned devices? (affects the idle lock and policy wording)
 2. May substitutes use the app? (planned yes, same screens)
 3. Which room does a teacher see by default: the room on today's published shift (planned) or all rooms?
+
+## 14a built (10 Dec 2026), awaiting approval
+- Teachers and substitutes on a phone-width screen (700 px or less) now get the phone app: bottom tabs **Today, Care, My day, More**. Today shows the room(s) on their published shift today (or every room if they have none, with a tick box to show every room), each child as a card with status, allergy/medication/diet badges, big **Check in**, **Absent**, **Check out** buttons (check out still asks who is picking up, from the allowed list only), and the room's live status (children here, teachers clocked in of needed; "short" is shown in red). Care, My day, Incidents, Announcements, Safety checks, Meals, My training and requests and Add to Home Screen reuse the existing screens inside the phone layout. "Open the full site" switches to the desktop layout for the session. Office, director, admin and cook keep the existing layout.
+- New: `GET /api/staff-app/today` (floor roles only): my shifts today, my rooms, room counts, `idle_lock_minutes`. No names in the answer. New setting `staff_idle_lock_minutes` (default 10, 0 turns off, director confirms): the app signs the person out after that long without use, including time in the background.
+- Tests: 5 backend (`tests/test_phase14a.py`), 3 phone-size browser tests (`e2e/phase14a.spec.ts`: tabs and accessibility scan, no manager screens, office unchanged, idle sign-out).
+- Not done yet by design: messages inbox and incident quick form (14c), quick tap care entries and camera photos (14b), staff notifications (14d). Not tried on a real phone.

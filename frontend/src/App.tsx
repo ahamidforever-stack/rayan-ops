@@ -19,6 +19,7 @@ import Finance from "./Finance";
 import Forecast from "./Forecast";
 import Operations from "./Operations";
 import Portal from "./Portal";
+import StaffApp from "./StaffApp";
 import Settings from "./Settings";
 import { RateSheets, Tasks, Waitlist } from "./Manage";
 import ReportsHub from "./Reports";
@@ -117,6 +118,18 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
     } catch (err) {
       setMsg((err as Error).message);
     }
+  }
+
+  const [narrow, setNarrow] = useState(() => window.matchMedia("(max-width: 700px)").matches);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 700px)");
+    const f = () => setNarrow(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  const [full, setFull] = useState(() => { try { return sessionStorage.getItem("fullsite") === "1"; } catch { return false; } });
+  if (floor && narrow && !full) {
+    return <StaffApp user={user} onLogout={onLogout} fullSite={() => { try { sessionStorage.setItem("fullsite", "1"); } catch { /* ignore */ } setFull(true); }} />;
   }
 
   return (

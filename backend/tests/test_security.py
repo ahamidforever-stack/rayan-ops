@@ -113,6 +113,7 @@ STAFF_ALLOWED = {
 # The check-in board is for teachers and substitutes, not the cook.
 FLOOR_ONLY = {
     ("GET", "/api/attendance/board"), ("GET", "/api/attendance/pickup-options/{child_id}"),
+    ("GET", "/api/staff-app/today"),
     ("POST", "/api/attendance/check-in"), ("POST", "/api/attendance/check-out"),
     ("POST", "/api/attendance/absent"), ("GET", "/api/health/safety/{child_id}"),
     ("GET", "/api/health/children/{child_id}/caregivers"),

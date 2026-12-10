@@ -27,6 +27,7 @@ from .routers import (
     scheduling,
     sms,
     staff,
+    staff_app,
     tasks,
     timeclock,
     wellknown,
@@ -90,6 +91,7 @@ app.include_router(incidents.router, dependencies=[Depends(csrf_protect)])
 app.include_router(care.router, dependencies=[Depends(csrf_protect)])
 app.include_router(announcements.router, dependencies=[Depends(csrf_protect)])
 app.include_router(wellknown.router)
+app.include_router(staff_app.router, dependencies=[Depends(csrf_protect)])
 app.include_router(mobile.router, dependencies=[Depends(csrf_protect)])
 app.include_router(family_desk.parent, dependencies=[Depends(csrf_protect)])
 app.include_router(family_desk.staff, dependencies=[Depends(csrf_protect)])

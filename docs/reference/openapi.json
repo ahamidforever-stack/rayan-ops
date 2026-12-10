@@ -15684,6 +15684,30 @@
     ]
    }
   },
+  "/api/staff-app/today": {
+   "get": {
+    "description": "My shifts today (published schedule only), room counts and the idle-lock setting.\n\nRoom status carries counts only: no child or staff names.",
+    "operationId": "today_api_staff_app_today_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Today Api Staff App Today Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Today",
+    "tags": [
+     "staff-app"
+    ]
+   }
+  },
   "/api/staff/{user_id}": {
    "get": {
     "operationId": "staff_detail_api_staff__user_id__get",
