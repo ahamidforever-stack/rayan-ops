@@ -366,7 +366,10 @@ def _push(fn, *a, **kw):
 def push_state(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:
     cfg = get_config()
     return {
-        "available": cfg.push_provider != "off" and bool(get_setting(db, "push_enabled")),
+        "available": (cfg.push_provider != "off" or cfg.native_push_provider != "off")
+        and bool(get_setting(db, "push_enabled")),
+        "native_available": cfg.native_push_provider != "off"
+        and bool(get_setting(db, "push_enabled")),
         "public_key": cfg.vapid_public_key if cfg.push_provider == "webpush" else "",
         "devices": push_svc.device_count(db, user.id),
         "prefs": push_svc.prefs_for(db, user.id),
@@ -381,6 +384,34 @@ def push_subscribe(body: SubIn, db: Session = Depends(get_db), user: User = Depe
     _guardian(db, user)
     _push(push_svc.subscribe, db, user.id, body.endpoint, body.p256dh, body.auth)
     audit.log(db, user, "create", "push_subscription", user.id)
+    db.commit()
+    return {"devices": push_svc.device_count(db, user.id)}
+
+
+class DeviceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    platform: str = Field(max_length=10)
+    token: str = Field(max_length=512)
+
+
+class DeviceTokenIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(max_length=512)
+
+
+@router.post("/push/device", status_code=201)
+def push_device(body: DeviceIn, request: Request, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    """The store app registers this phone's notification token (Firebase)."""
+    _push(push_svc.register_device, db, user.id, body.platform, body.token, getattr(request.state, "mobile_session_id", None))  # fmt: skip
+    audit.log(db, user, "create", "device_token", user.id)
+    db.commit()
+    return {"devices": push_svc.device_count(db, user.id)}
+
+
+@router.post("/push/device/remove")
+def push_device_remove(body: DeviceTokenIn, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    push_svc.remove_device(db, user.id, body.token.strip())
+    audit.log(db, user, "delete", "device_token", user.id)
     db.commit()
     return {"devices": push_svc.device_count(db, user.id)}
 

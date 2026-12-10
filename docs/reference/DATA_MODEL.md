@@ -61,6 +61,8 @@ erDiagram
     users ||--o{ corrective_actions : "done_by_id"
     children ||--o{ daily_reports : "child_id"
     users ||--o{ daily_reports : "published_by_id"
+    users ||--o{ device_tokens : "user_id"
+    mobile_sessions ||--o{ device_tokens : "mobile_session_id"
     users ||--o{ expenses : "created_by_id"
     users ||--o{ guardians : "user_id"
     children ||--o{ incidents : "child_id"
@@ -533,6 +535,17 @@ Unique together: child_id, guardian_id
 | published_by_id | INTEGER | yes | FK users.id |
 
 Unique together: child_id, day
+
+## device_tokens
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| user_id | INTEGER | no | FK users.id, index |
+| platform | VARCHAR(10) | no |  |
+| token | VARCHAR(512) | no | unique |
+| mobile_session_id | INTEGER | yes | FK mobile_sessions.id, index |
+| created_at | DATETIME | no |  |
 
 ## expenses
 

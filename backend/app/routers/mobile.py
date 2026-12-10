@@ -88,7 +88,7 @@ def sign_out_device(
     s = db.get(MobileSession, sid)
     if s is None or s.user_id != user.id:
         raise HTTPException(404, "device not found")
-    s.revoked, s.revoked_reason = True, "signed_out_by_user"
+    mobile_auth.close(db, s, "signed_out_by_user")
     audit.log(db, user, "mobile_sign_out_device", "mobile_session", s.id)
     db.commit()
     return {"ok": True}

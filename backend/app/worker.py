@@ -91,7 +91,8 @@ def tick(provider, last_forecast: float) -> float:
 
         if not get_setting(db, "push_enabled"):
             return
-        push.run_pending(db, push.get_push_provider(get_config()), utcnow())
+        cfg = get_config()
+        push.run_pending(db, push.get_push_provider(cfg), utcnow(), push.get_native_provider(cfg))
 
     _step("app notifications", run(pushes))
     with SessionLocal() as db:

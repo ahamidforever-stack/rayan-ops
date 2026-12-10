@@ -836,6 +836,42 @@
     "title": "DeclineIn",
     "type": "object"
    },
+   "DeviceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "platform": {
+      "maxLength": 10,
+      "title": "Platform",
+      "type": "string"
+     },
+     "token": {
+      "maxLength": 512,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "platform",
+     "token"
+    ],
+    "title": "DeviceIn",
+    "type": "object"
+   },
+   "DeviceTokenIn": {
+    "additionalProperties": false,
+    "properties": {
+     "token": {
+      "maxLength": 512,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token"
+    ],
+    "title": "DeviceTokenIn",
+    "type": "object"
+   },
    "DoneIn": {
     "properties": {
      "note": {
@@ -13404,6 +13440,93 @@
      }
     },
     "summary": "Push State",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/push/device": {
+   "post": {
+    "description": "The store app registers this phone's notification token (Firebase).",
+    "operationId": "push_device_api_parent_push_device_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Device Api Parent Push Device Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Push Device",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/push/device/remove": {
+   "post": {
+    "operationId": "push_device_remove_api_parent_push_device_remove_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceTokenIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Device Remove Api Parent Push Device Remove Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Push Device Remove",
     "tags": [
      "parent"
     ]

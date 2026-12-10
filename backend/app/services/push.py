@@ -18,7 +18,7 @@ from typing import Protocol
 from sqlalchemy.orm import Session
 
 from ..config import Config
-from ..models import Child, Guardian, PushMessage, PushPref, PushSubscription, utcnow
+from ..models import Child, DeviceToken, Guardian, PushMessage, PushPref, PushSubscription, utcnow
 from . import families, quiet_hours
 from .settings_service import get_setting
 
@@ -78,6 +78,142 @@ class WebPushProvider:
             return "gone" if status in (404, 410) else f"push service said {status or 'error'}"
         except Exception as e:  # network trouble: try again later is not needed, just record it
             return f"could not reach the push service ({type(e).__name__})"
+
+
+class NativeProvider(Protocol):
+    def send(self, dev: DeviceToken, payload: dict) -> str:
+        """Return "ok", "gone" (forget this phone) or an error text."""
+
+
+class FakeNativeProvider:
+    """Records what would be sent to phones running the store app. Nothing leaves the machine."""
+
+    sent: list[dict] = []
+
+    def send(self, dev: DeviceToken, payload: dict) -> str:
+        FakeNativeProvider.sent.append(
+            {"platform": dev.platform, "token": dev.token, "payload": payload}
+        )
+        return "ok"
+
+
+class FcmProvider:
+    """Firebase Cloud Messaging, HTTP v1. One provider covers iPhone (through Apple's service) and Android.
+
+    Sign-in to Google uses a service account file kept on the server only. The message carries the
+    same fixed generic text as web push and the tab to open; never a name, amount or message text."""
+
+    SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
+    TOKEN_URL = "https://oauth2.googleapis.com/token"
+
+    def __init__(self, project_id: str, service_account_file: str, http=None) -> None:
+        self.project_id, self.file = project_id, service_account_file
+        self._http = http
+        self._access: tuple[str, float] | None = None
+
+    def _session(self):
+        if self._http is None:
+            import requests
+
+            self._http = requests.Session()
+        return self._http
+
+    def _access_token(self, now: float) -> str:
+        if self._access and self._access[1] > now + 60:
+            return self._access[0]
+        import base64
+        import json as _json
+
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import padding, rsa
+
+        with open(self.file) as f:
+            sa = _json.load(f)
+
+        def b64(b: bytes) -> bytes:
+            return base64.urlsafe_b64encode(b).rstrip(b"=")
+
+        head = b64(_json.dumps({"alg": "RS256", "typ": "JWT"}).encode())
+        claims = b64(_json.dumps({"iss": sa["client_email"], "scope": self.SCOPE, "aud": self.TOKEN_URL, "iat": int(now), "exp": int(now) + 3600}).encode())  # fmt: skip
+        key = serialization.load_pem_private_key(sa["private_key"].encode(), password=None)
+        if not isinstance(key, rsa.RSAPrivateKey):
+            raise ValueError("service account key must be RSA")
+        sig = key.sign(head + b"." + claims, padding.PKCS1v15(), hashes.SHA256())
+        r = self._session().post(self.TOKEN_URL, data={"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": (head + b"." + claims + b"." + b64(sig)).decode()}, timeout=10)  # fmt: skip
+        r.raise_for_status()
+        body = r.json()
+        self._access = (body["access_token"], now + int(body.get("expires_in", 3600)))
+        return self._access[0]
+
+    def send(self, dev: DeviceToken, payload: dict) -> str:
+        import time
+
+        try:
+            access = self._access_token(time.time())
+            msg = {
+                "token": dev.token,
+                "notification": {"title": payload["title"], "body": payload["body"]},
+                "data": {"tab": payload["tab"], "kind": payload["kind"]},
+                "android": {"priority": "high", "ttl": "3600s"},
+                "apns": {"headers": {"apns-expiration": str(int(time.time()) + 3600)}, "payload": {"aps": {"sound": "default"}}},
+            }  # fmt: skip
+            r = self._session().post(
+                f"https://fcm.googleapis.com/v1/projects/{self.project_id}/messages:send",
+                json={"message": msg}, headers={"Authorization": f"Bearer {access}"}, timeout=10,
+            )  # fmt: skip
+        except Exception as e:
+            return f"could not reach the push service ({type(e).__name__})"
+        if r.status_code == 200:
+            return "ok"
+        if r.status_code in (404, 400) and any(
+            t in r.text for t in ("UNREGISTERED", "INVALID_ARGUMENT", "NOT_FOUND")
+        ):
+            return "gone"
+        if r.status_code == 401:
+            self._access = None
+        return f"push service said {r.status_code}"
+
+
+def get_native_provider(cfg: Config) -> NativeProvider | None:
+    if cfg.native_push_provider == "off":
+        return None
+    if cfg.native_push_provider == "fcm":
+        if not (cfg.fcm_project_id and cfg.fcm_service_account_file):
+            raise PushError("native push settings are missing")
+        return FcmProvider(cfg.fcm_project_id, cfg.fcm_service_account_file)
+    if cfg.is_production:
+        raise PushError("the practice push provider is not allowed in production")
+    return FakeNativeProvider()
+
+
+MAX_NATIVE = 5
+
+
+def register_device(db: Session, user_id: int, platform: str, token: str, mobile_session_id: int | None) -> DeviceToken:  # fmt: skip
+    token = (token or "").strip()
+    if platform not in ("ios", "android"):
+        raise PushError("platform must be ios or android")
+    if not 20 <= len(token) <= 512 or any(c.isspace() for c in token):
+        raise PushError("that notification token is not valid")
+    dev = db.query(DeviceToken).filter_by(token=token).one_or_none()
+    if dev is None:
+        mine = db.query(DeviceToken).filter_by(user_id=user_id).order_by(DeviceToken.id).all()
+        while len(mine) >= MAX_NATIVE:
+            db.delete(mine.pop(0))
+        dev = DeviceToken(user_id=user_id, platform=platform, token=token)
+        db.add(dev)
+    dev.user_id, dev.platform, dev.mobile_session_id = user_id, platform, mobile_session_id
+    db.flush()
+    return dev
+
+
+def remove_device(db: Session, user_id: int, token: str) -> bool:
+    dev = db.query(DeviceToken).filter_by(token=token, user_id=user_id).one_or_none()
+    if dev is None:
+        return False
+    db.delete(dev)
+    db.flush()
+    return True
 
 
 def get_push_provider(cfg: Config) -> PushProvider | None:
@@ -144,7 +280,10 @@ def unsubscribe(db: Session, user_id: int, endpoint: str) -> bool:
 
 
 def device_count(db: Session, user_id: int) -> int:
-    return db.query(PushSubscription).filter_by(user_id=user_id).count()
+    return (
+        db.query(PushSubscription).filter_by(user_id=user_id).count()
+        + db.query(DeviceToken).filter_by(user_id=user_id).count()
+    )
 
 
 def notify_user(
@@ -188,10 +327,14 @@ def payload_for(kind: str) -> dict:
     return {"title": TITLE, "body": text, "tab": tab, "kind": kind}
 
 
-def run_pending(db: Session, provider: PushProvider | None, now: dt.datetime) -> dict:
+def run_pending(db: Session, provider: PushProvider | None, now: dt.datetime, native: NativeProvider | None = None) -> dict:  # fmt: skip
     """Send what is due. Called by the worker every minute."""
     out = {"sent": 0, "failed": 0, "expired": 0, "waiting": 0}
-    if provider is None or not get_setting(db, "push_enabled") or get_setting(db, "test_mode"):
+    if (
+        (provider is None and native is None)
+        or not get_setting(db, "push_enabled")
+        or get_setting(db, "test_mode")
+    ):
         return out
     expire = dt.timedelta(hours=int(get_setting(db, "push_expire_hours") or 24))
     for m in db.query(PushMessage).filter(PushMessage.status == "pending").order_by(PushMessage.id):
@@ -202,12 +345,18 @@ def run_pending(db: Session, provider: PushProvider | None, now: dt.datetime) ->
         if m.send_after > now:
             out["waiting"] += 1
             continue
-        subs = db.query(PushSubscription).filter_by(user_id=m.user_id).all()
+        subs = db.query(PushSubscription).filter_by(user_id=m.user_id).all() if provider else []
+        devs = db.query(DeviceToken).filter_by(user_id=m.user_id).all() if native else []
         results = []
         for sub in subs:
-            r = provider.send(sub, payload_for(m.kind))
+            r = provider.send(sub, payload_for(m.kind))  # type: ignore[union-attr]
             if r == "gone":
                 db.delete(sub)
+            results.append(r)
+        for dev in devs:
+            r = native.send(dev, payload_for(m.kind))  # type: ignore[union-attr]
+            if r == "gone":
+                db.delete(dev)
             results.append(r)
         if any(r == "ok" for r in results):
             m.status, m.sent_at = "sent", now
@@ -230,4 +379,7 @@ def summary(db: Session, now: dt.datetime | None = None) -> dict:
     by: dict[str, int] = {}
     for r in rows:
         by[r.status] = by.get(r.status, 0) + 1
-    return {"last_7_days": by, "devices": db.query(PushSubscription).count()}
+    return {
+        "last_7_days": by,
+        "devices": db.query(PushSubscription).count() + db.query(DeviceToken).count(),
+    }

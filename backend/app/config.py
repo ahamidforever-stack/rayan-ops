@@ -35,6 +35,11 @@ class Config(BaseSettings):
     vapid_public_key: str = ""
     vapid_private_key: str = ""
     vapid_subject: str = "mailto:office@example.org"
+    # store app notifications through Firebase Cloud Messaging (covers iPhone and Android):
+    # "fake" records only, "fcm" sends for real, "off" sends nothing.
+    native_push_provider: str = ""  # empty = "fake" in development and tests, "off" in production
+    fcm_project_id: str = ""
+    fcm_service_account_file: str = ""  # path to the service account JSON file, never in the repo
     session_hours: int = 12
     upload_dir: str = "uploads"
 
@@ -42,6 +47,8 @@ class Config(BaseSettings):
     def _push_default(self) -> "Config":
         if not self.push_provider:
             self.push_provider = "off" if self.env == "production" else "fake"
+        if not self.native_push_provider:
+            self.native_push_provider = "off" if self.env == "production" else "fake"
         return self
 
     @property
@@ -65,6 +72,12 @@ class Config(BaseSettings):
             self.vapid_public_key and self.vapid_private_key
         ):
             problems.append("VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are needed when PUSH_PROVIDER=webpush")  # fmt: skip
+        if self.native_push_provider not in ("off", "fcm"):
+            problems.append("NATIVE_PUSH_PROVIDER must be fcm or off in production")
+        if self.native_push_provider == "fcm" and not (
+            self.fcm_project_id and self.fcm_service_account_file
+        ):
+            problems.append("FCM_PROJECT_ID and FCM_SERVICE_ACCOUNT_FILE are needed when NATIVE_PUSH_PROVIDER=fcm")  # fmt: skip
         if self.payments_provider not in ("fake", "stripe"):
             problems.append("PAYMENTS_PROVIDER must be fake or stripe")
         if self.payments_provider == "stripe":

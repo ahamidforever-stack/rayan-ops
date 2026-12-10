@@ -13,7 +13,7 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from sqlalchemy.orm import Session
 
 from ..config import get_config
-from ..models import MobileSession, Role, User
+from ..models import DeviceToken, MobileSession, Role, User
 from . import audit
 from .settings_service import get_setting
 
@@ -24,6 +24,12 @@ class MobileAuthError(Exception):
 
 def _ser() -> URLSafeTimedSerializer:
     return URLSafeTimedSerializer(get_config().secret_key, salt="mobile-access")
+
+
+def close(db: Session, s: MobileSession, reason: str) -> None:
+    """Sign a phone out and forget its notification token."""
+    s.revoked, s.revoked_reason = True, reason
+    db.query(DeviceToken).filter_by(mobile_session_id=s.id).delete()
 
 
 def _hash(token: str) -> str:
@@ -53,7 +59,7 @@ def login(db: Session, user: User, device_name: str, now: dt.datetime) -> dict:
     limit = int(get_setting(db, "mobile_max_devices") or 5)
     live = db.query(MobileSession).filter_by(user_id=user.id, revoked=False).order_by(MobileSession.last_used_at).all()  # fmt: skip
     for old in live[: max(0, len(live) - limit + 1)]:
-        old.revoked, old.revoked_reason = True, "too_many_devices"
+        close(db, old, "too_many_devices")
     s = MobileSession(user_id=user.id, refresh_hash=secrets.token_hex(32), device_name=(device_name or "phone").strip()[:80] or "phone", created_at=now, last_used_at=now, expires_at=now)  # fmt: skip
     db.add(s)
     db.flush()
@@ -66,7 +72,7 @@ def refresh(db: Session, token: str, now: dt.datetime) -> dict:
     if s is None:
         reused = db.query(MobileSession).filter_by(prev_refresh_hash=h).one_or_none()
         if reused is not None and not reused.revoked:
-            reused.revoked, reused.revoked_reason = True, "token_reuse"
+            close(db, reused, "token_reuse")
             audit.log(
                 db, db.get(User, reused.user_id), "mobile_token_reuse", "mobile_session", reused.id
             )
@@ -87,13 +93,13 @@ def refresh(db: Session, token: str, now: dt.datetime) -> dict:
 def revoke_token(db: Session, token: str) -> None:
     s = db.query(MobileSession).filter_by(refresh_hash=_hash(token or "")).one_or_none()
     if s is not None and not s.revoked:
-        s.revoked, s.revoked_reason = True, "signed_out"
+        close(db, s, "signed_out")
 
 
 def revoke_all(db: Session, user_id: int, *, except_id: int | None = None, reason: str = "password_changed") -> None:  # fmt: skip
     for s in db.query(MobileSession).filter_by(user_id=user_id, revoked=False):
         if s.id != except_id:
-            s.revoked, s.revoked_reason = True, reason
+            close(db, s, reason)
 
 
 def user_from_access(db: Session, token: str, now: dt.datetime) -> tuple[User, MobileSession]:

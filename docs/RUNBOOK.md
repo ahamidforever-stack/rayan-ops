@@ -118,3 +118,15 @@ Off until you turn them on. Steps for a staging copy first: (1) `python -m app.s
 - One-time pickup requests are answered by the director or admin only. Approval adds the person to the pickup list for that day only; on other days they do not appear and cannot check the child out.
 - Records land in "Family desk" for the office to review. Accepting a record does not change the child's health record; update it by hand. Files are kept in the database, shown to managers only, and downloaded as attachments. Size limit: setting `family_document_max_mb`.
 - Events for the calendar are added in "Family desk". Closed days come from the existing closed-days list.
+
+
+## Store app notifications (Phase 13b)
+
+Only needed if a store app is built. Off until you turn them on, and nothing is sent while `test_mode` is on.
+
+1. The store app developer creates a Firebase project and adds the iPhone and Android apps. Firebase sends to iPhones through Apple, so one service covers both. Apple's push key is uploaded in the Firebase console, not on this server.
+2. In Firebase, Project settings, Service accounts, create a private key (a JSON file). Put it on the server **outside the repository**, readable only by the app user. Never email it or commit it.
+3. In `.env`: `NATIVE_PUSH_PROVIDER=fcm`, `FCM_PROJECT_ID=<project id>`, `FCM_SERVICE_ACCOUNT_FILE=/path/to/file.json`. Restart. In production the practice provider is refused at start-up, and `off` (the default) sends nothing.
+4. `push_enabled` (Settings) controls web and phone notifications together, and the same per-type switches, quiet hours and generic wording apply.
+5. The app registers its phone token with `POST /api/parent/push/device` after sign-in and removes it with `POST /api/parent/push/device/remove` on sign-out. The server also forgets a phone's token when that phone is signed out, when its password is changed elsewhere, and when Firebase says the token is dead.
+6. Test on a real phone with a test family account first: parent signs in on the app, "Send me a test" (More tab) arrives within a minute.

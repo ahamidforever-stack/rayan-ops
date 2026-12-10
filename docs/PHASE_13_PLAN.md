@@ -12,9 +12,16 @@ Why: the pilot may show families want an app-store app. The web app (Phase 12) s
 - A signed-out phone stops working at once (the server checks the session on every call). A password change or reset signs out all other phones. A deactivated account stops working at once.
 - Refresh tokens are stored only as a hash. Sign-ins and token reuse go to the audit log.
 
-## 13b: native push (not started)
+## 13a approved 10 Dec.
 
-Add a device-token table and APNs and FCM providers behind the existing push provider interface. Same rules as web push: generic text only, quiet hours, per-kind switches, test mode holds everything.
+## 13b: native push (built)
+
+- One provider for both phones: Firebase Cloud Messaging (it delivers to iPhone through Apple). `NATIVE_PUSH_PROVIDER` is `fake` in development, `off` by default in production, or `fcm` with `FCM_PROJECT_ID` and `FCM_SERVICE_ACCOUNT_FILE` (key file stays on the server, never in the repo).
+- The app registers a phone token with `POST /api/parent/push/device` `{platform: ios|android, token}` and removes it with `POST /api/parent/push/device/remove`. At most 5 phones per parent. A token belongs to one account at a time.
+- Same rules as web push: fixed generic text only, the screen to open travels as data, quiet hours, per-type switches, closure and test always on, test mode and `push_enabled` hold everything, old messages expire, dead tokens are forgotten.
+- A phone's token is deleted when that phone is signed out, when the password is changed or reset, when the session is closed for reuse, and when Firebase says it is gone.
+- The worker sends web and phone notifications in the same minute step. Counts on the director's screen include both.
+- **Not proven against the real service.** Tests use a stand-in for Firebase. The first real check is a test notification to a real iPhone and Android phone with a test family account.
 
 ## 13c: links, account deletion request, store forms (not started)
 

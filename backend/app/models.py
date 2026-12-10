@@ -1118,6 +1118,21 @@ class PushSubscription(Base):
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
+class DeviceToken(Base):
+    """A phone running the store app that agreed to notifications. Holds the push token only."""
+
+    __tablename__ = "device_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    platform: Mapped[str] = mapped_column(String(10))  # ios | android
+    token: Mapped[str] = mapped_column(String(512), unique=True)
+    mobile_session_id: Mapped[int | None] = mapped_column(
+        ForeignKey("mobile_sessions.id"), nullable=True, index=True
+    )
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
 class PushPref(Base):
     """Which kinds of notification a parent wants. Missing = everything on."""
 
