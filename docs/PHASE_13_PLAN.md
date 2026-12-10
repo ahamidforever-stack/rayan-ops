@@ -25,7 +25,9 @@ Why: the pilot may show families want an app-store app. The web app (Phase 12) s
 
 ## 13b approved 10 Dec.
 
-## 13c: links, account closing, store forms (built)
+## 13c: links, account closing, store forms (built, approved 10 Dec)
+
+**Phase 13 backend work is complete (13a, 13b, 13c approved).** What remains is outside the repo: developer accounts, app name, attorney review, real-phone tests.
 
 - Universal Links and App Links files are published only when `IOS_APP_ID`, `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` are set; otherwise "not found". Covered links: invite, payment return, notification tab.
 - Account closing: `POST /api/parent/account-deletion` (also in the web app: More, Close my account); one open request at a time; the parent can cancel it. The director or admin answers in Family desk. Completing it removes the login, signs out phones, forgets notification devices and unlinks the family entry from the login. Child records, agreements, billing history and the family contact entry are kept on purpose (licensing and tax rules). Declining needs a reason the parent can read.
