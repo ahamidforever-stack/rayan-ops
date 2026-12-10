@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import InstallHelp from "./Install";
 import Notifications from "./Notifications";
+import { AbsenceForm, Calendar, Documents, PickupRequests } from "./FamilyTools";
 import { api, User } from "./api";
 
 type Today = { status: "not_here_yet" | "here" | "picked_up" | "absent"; checked_in_at: string | null; checked_out_at: string | null; picked_up_by: string | null };
@@ -287,7 +288,7 @@ function Invoices({ onNote }: { onNote: (m: string) => void }) {
 export default function Portal({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState(""); const [note, setNote] = useState("");
-  const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "messages" | "incidents" | "agreements" } | null>(null);
+  const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "messages" | "incidents" | "agreements" | "absence" | "pickup" | "docs" } | null>(null);
   const [hist, setHist] = useState<Hist[]>([]);
   const [tab, setTab] = useState<"today" | "messages" | "pay" | "more">(new URLSearchParams(window.location.search).has("pay") ? "pay" : "today");
   useEffect(() => {
@@ -325,6 +326,7 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
         )))}
         {tab === "more" && (
           <>
+            <Calendar />
             <Notifications />
             <InstallHelp />
             <section aria-label="Account"><h2>Your account</h2><p>Signed in as {user.name}.</p><button onClick={onLogout}>Sign out</button></section>
@@ -347,7 +349,10 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
               <button onClick={() => setOpen({ id: c.id, what: "messages" })}>Messages about {c.name}{c.unread_messages ? ` (${c.unread_messages} new)` : ""}</button>{" "}
               <button onClick={() => setOpen({ id: c.id, what: "incidents" })}>Incident reports for {c.name}</button>{" "}
               <button onClick={() => setOpen({ id: c.id, what: "agreements" })}>Agreements for {c.name}</button>{" "}
-              <button onClick={() => setOpen({ id: c.id, what: "health" })}>Health information for {c.name}</button>
+              <button onClick={() => setOpen({ id: c.id, what: "health" })}>Health information for {c.name}</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "absence" })}>{c.name} will be away</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "pickup" })}>Someone else picks up {c.name}</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "docs" })}>Send a record for {c.name}</button>
             </p>
             {open?.id === c.id && open.what === "history" && (
               hist.length === 0 ? <p>No visits in the last two weeks.</p> : (
@@ -367,6 +372,9 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
             {open?.id === c.id && open.what === "incidents" && <Incidents childId={c.id} name={c.name} />}
             {open?.id === c.id && open.what === "messages" && <Messages childId={c.id} name={c.name} onRead={load} />}
             {open?.id === c.id && open.what === "health" && <HealthForm childId={c.id} name={c.name} />}
+            {open?.id === c.id && open.what === "absence" && <AbsenceForm childId={c.id} name={c.name} onChange={load} />}
+            {open?.id === c.id && open.what === "pickup" && <PickupRequests childId={c.id} name={c.name} />}
+            {open?.id === c.id && open.what === "docs" && <Documents childId={c.id} name={c.name} />}
           </section>
         ))}
       </main>

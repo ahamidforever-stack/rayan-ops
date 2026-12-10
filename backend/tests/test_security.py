@@ -124,7 +124,7 @@ FLOOR_ONLY = {
     ("GET", "/api/announcements"), ("POST", "/api/announcements"),
     ("GET", "/api/announcements/photos/{pid}"), ("POST", "/api/announcements/{aid}/void"),
     ("GET", "/api/safety/status"), ("POST", "/api/safety/checklists/{cid}/run"),
-    ("POST", "/api/safety/actions/{aid}/done"),
+    ("POST", "/api/safety/actions/{aid}/done"), ("GET", "/api/desk/absences"),
 }  # fmt: skip
 # The cook may record meals served and nothing else new.
 MEALS_ONLY = {("GET", "/api/care/meals"), ("POST", "/api/care/meals")}

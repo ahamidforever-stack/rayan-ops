@@ -8,6 +8,8 @@ One section per table. `FK` links to another table; `unique` and `index` as in t
 
 ```mermaid
 erDiagram
+    children ||--o{ absence_reports : "child_id"
+    users ||--o{ absence_reports : "reported_by_id"
     announcements ||--o{ announcement_photos : "announcement_id"
     rooms ||--o{ announcements : "room_id"
     users ||--o{ announcements : "created_by_id"
@@ -27,12 +29,16 @@ erDiagram
     users ||--o{ care_entries : "created_by_id"
     children ||--o{ care_photos : "child_id"
     users ||--o{ care_photos : "uploaded_by_id"
+    users ||--o{ center_events : "created_by_id"
     users ||--o{ change_requests : "user_id"
     users ||--o{ change_requests : "decided_by_id"
     safety_checklists ||--o{ checklist_runs : "checklist_id"
     users ||--o{ checklist_runs : "done_by_id"
     children ||--o{ child_billing : "child_id"
     users ||--o{ child_billing : "created_by_id"
+    children ||--o{ child_documents : "child_id"
+    users ||--o{ child_documents : "uploaded_by_id"
+    users ||--o{ child_documents : "reviewed_by_id"
     children ||--o{ child_guardians : "child_id"
     guardians ||--o{ child_guardians : "guardian_id"
     children ||--o{ child_health : "child_id"
@@ -84,6 +90,10 @@ erDiagram
     invoices ||--o{ payments : "invoice_id"
     payments ||--o{ payments : "refunds_payment_id"
     users ||--o{ payments : "recorded_by_id"
+    children ||--o{ pickup_requests : "child_id"
+    users ||--o{ pickup_requests : "requested_by_id"
+    users ||--o{ pickup_requests : "decided_by_id"
+    authorized_pickups ||--o{ pickup_requests : "pickup_id"
     children ||--o{ primary_caregivers : "child_id"
     users ||--o{ primary_caregivers : "user_id"
     users ||--o{ primary_caregivers : "created_by_id"
@@ -120,6 +130,20 @@ erDiagram
     leads ||--o{ waitlist_entries : "lead_id"
     rooms ||--o{ waitlist_entries : "room_id"
 ```
+
+## absence_reports
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| day | DATE | no | index |
+| reason | VARCHAR(200) | yes |  |
+| reported_by_id | INTEGER | no | FK users.id |
+| created_at | DATETIME | no |  |
+| cancelled | BOOLEAN | no | default False |
+
+Unique together: child_id, day
 
 ## announcement_photos
 
@@ -193,6 +217,7 @@ erDiagram
 | active | BOOLEAN | no | default True |
 | created_by_id | INTEGER | yes | FK users.id |
 | created_at | DATETIME | no |  |
+| valid_on | DATE | yes |  |
 
 ## autopay
 
@@ -281,6 +306,19 @@ Unique together: invoice_id, attempt_on
 | created_at | DATETIME | no |  |
 | voided | BOOLEAN | no | default False |
 
+## center_events
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| title | VARCHAR(120) | no |  |
+| day | DATE | no | index |
+| start_time | TIME | yes |  |
+| end_time | TIME | yes |  |
+| note | VARCHAR(300) | yes |  |
+| created_by_id | INTEGER | no | FK users.id |
+| voided | BOOLEAN | no | default False |
+
 ## change_requests
 
 | Column | Type | Null | Notes |
@@ -321,6 +359,24 @@ Unique together: invoice_id, attempt_on
 | voided | BOOLEAN | no | default False |
 | created_by_id | INTEGER | yes | FK users.id |
 | created_at | DATETIME | no |  |
+
+## child_documents
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| kind | VARCHAR(20) | no |  |
+| filename | VARCHAR(200) | no |  |
+| content_type | VARCHAR(40) | no |  |
+| data | BLOB | no |  |
+| size | INTEGER | no |  |
+| uploaded_by_id | INTEGER | no | FK users.id |
+| created_at | DATETIME | no |  |
+| status | VARCHAR(10) | no | default 'received' |
+| reviewed_by_id | INTEGER | yes | FK users.id |
+| reviewed_at | DATETIME | yes |  |
+| review_note | VARCHAR(300) | yes |  |
 
 ## child_guardians
 
@@ -747,6 +803,25 @@ Unique together: lead_id, item
 | voided | BOOLEAN | no | default False |
 | void_reason | VARCHAR(250) | yes |  |
 | recorded_by_id | INTEGER | yes | FK users.id |
+| created_at | DATETIME | no |  |
+
+## pickup_requests
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| child_id | INTEGER | no | FK children.id, index |
+| name | VARCHAR(200) | no |  |
+| phone | VARCHAR(40) | yes |  |
+| relationship_label | VARCHAR(40) | no | default 'other' |
+| day | DATE | no | index |
+| note | VARCHAR(300) | yes |  |
+| status | VARCHAR(10) | no | index, default 'pending' |
+| requested_by_id | INTEGER | no | FK users.id |
+| decided_by_id | INTEGER | yes | FK users.id |
+| decided_at | DATETIME | yes |  |
+| decision_note | VARCHAR(300) | yes |  |
+| pickup_id | INTEGER | yes | FK authorized_pickups.id |
 | created_at | DATETIME | no |  |
 
 ## primary_caregivers

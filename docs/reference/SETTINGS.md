@@ -6,6 +6,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 
 | Key | Default | Scope | Confirm | What it does |
 |---|---|---|---|---|
+| `absence_max_days_ahead` | `30` | operations |  | How many days ahead a family may report an absence |
 | `alert_scenario` | `"expected"` | operations | yes | Scenario that triggers the urgent shortfall email: confirmed, expected or optimistic |
 | `announcement_photos_max` | `6` | operations |  | Most photos on one announcement (everyone or one room) |
 | `announcement_visible_days` | `30` | operations |  | Days an announcement stays visible to families |
@@ -33,6 +34,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `director_display_name` | `"The Rayan Academy team"` | operations | yes | Name used to sign family emails |
 | `expense_categories` | `["Rent or mortgage", "Utilities", "Food and kitchen", "Classroom supplies", "Cleaning and maintenance", "Insurance", "Curriculum and training", "Software and phone", "Licensing and fees", "Salaries not on the time clock", "Other"]` | operations |  | Categories offered when entering an expense or overhead |
 | `expiry_alert_days` | `[60, 30, 7]` | operations |  | Days before expiry to alert |
+| `family_document_max_mb` | `6` | operations |  | Largest file a family may upload (immunization record, physical form), in MB |
 | `followup_cca_checkin_days` | `7` | operations | yes | Check in every N days while waiting for CCA |
 | `followup_paperwork_alert_days` | `10` | operations | yes | Alert the director after N days pending |
 | `followup_paperwork_repeat_days` | `3` | operations | yes | Repeat paperwork reminder every N days |
@@ -78,6 +80,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `payroll_period_days` | `14` | operations | yes | Length of a pay period in days (14 = bi-weekly) |
 | `photo_max_per_child_day` | `10` | operations |  | Most photos a teacher may add for one child in one day. |
 | `physical_valid_months` | `12` | operations | yes | A child's physical exam is listed as overdue this many months after its date. |
+| `pickup_request_max_days_ahead` | `14` | operations |  | How many days ahead a family may ask for a one-time pickup person |
 | `pin_lock_minutes` | `5` | system |  | Minutes a person is locked out after too many wrong PINs |
 | `pin_max_failures` | `5` | system |  | Wrong PIN tries before a person is locked out |
 | `portal_invite_days` | `7` | operations | yes | Days a parent portal set-password link stays valid. The link works once. |

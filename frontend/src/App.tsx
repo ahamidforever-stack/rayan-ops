@@ -8,6 +8,7 @@ import Contracts from "./Contracts";
 import DailyCare from "./DailyCare";
 import Incidents from "./Incidents";
 import MessageOversight from "./MessageOversight";
+import FamilyDesk from "./FamilyDesk";
 import Meals from "./Meals";
 import Safety from "./Safety";
 import RoomTasks, { MyDay } from "./ClassroomTasks";
@@ -97,7 +98,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [rooms, setRooms] = useState<{ rooms: Room[]; total_capacity: number; licensed_capacity: number } | null>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [msg, setMsg] = useState("");
-  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "settings" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me" | "myday" | "roomtasks" | "finance" | "attendance" | "families" | "health" | "contracts" | "billing" | "care" | "incidents" | "announce" | "oversight" | "meals" | "safety">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
+  const [tab, setTab] = useState<"home" | "dashboard" | "operations" | "settings" | "forecast" | "leads" | "tasks" | "waitlist" | "rates" | "reports" | "staff" | "training" | "requests" | "children" | "schedule" | "setup" | "timeclock" | "review" | "calendar" | "mine" | "me" | "myday" | "roomtasks" | "finance" | "attendance" | "families" | "health" | "contracts" | "billing" | "care" | "incidents" | "announce" | "oversight" | "familydesk" | "meals" | "safety">(["admin", "director", "office_assistant"].includes(user.role) ? "dashboard" : "home");
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
   const floor = ["teacher", "substitute"].includes(user.role); // may run the check-in board
   const money = ["admin", "director"].includes(user.role); // revenue, payroll and costs: director and admin only
@@ -131,7 +132,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
       )}
       {manager && (
         <nav>
-          <button onClick={() => setTab("dashboard")}>Dashboard</button> <button onClick={() => setTab("attendance")}>Check-in</button> <button onClick={() => setTab("care")}>Daily care</button> <button onClick={() => setTab("incidents")}>Incidents</button> <button onClick={() => setTab("announce")}>Announcements</button> <button onClick={() => setTab("meals")}>Meals</button> <button onClick={() => setTab("safety")}>Safety checks</button> <button onClick={() => setTab("operations")}>Operations</button> <button onClick={() => setTab("roomtasks")}>Room tasks</button> {money && <button onClick={() => setTab("oversight")}>Family messages</button>} {money && <button onClick={() => setTab("finance")}>Finance</button>} {money && <button onClick={() => setTab("billing")}>Billing</button>} <button onClick={() => setTab("forecast")}>Forecast</button>{" "}
+          <button onClick={() => setTab("dashboard")}>Dashboard</button> <button onClick={() => setTab("attendance")}>Check-in</button> <button onClick={() => setTab("care")}>Daily care</button> <button onClick={() => setTab("incidents")}>Incidents</button> <button onClick={() => setTab("announce")}>Announcements</button> <button onClick={() => setTab("meals")}>Meals</button> <button onClick={() => setTab("safety")}>Safety checks</button> <button onClick={() => setTab("operations")}>Operations</button> <button onClick={() => setTab("roomtasks")}>Room tasks</button> {money && <button onClick={() => setTab("oversight")}>Family messages</button>} <button onClick={() => setTab("familydesk")}>Family desk</button> {money && <button onClick={() => setTab("finance")}>Finance</button>} {money && <button onClick={() => setTab("billing")}>Billing</button>} <button onClick={() => setTab("forecast")}>Forecast</button>{" "}
           <button onClick={() => setTab("leads")}>Leads</button>{" "}
           <button onClick={() => setTab("tasks")}>Tasks</button>{" "}
           <button onClick={() => setTab("waitlist")}>Waitlist</button>{" "}
@@ -169,6 +170,7 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
           {tab === "incidents" && (manager || floor) && <Incidents user={user} />}
           {tab === "announce" && (manager || floor) && <Announcements user={user} />}
           {tab === "oversight" && money && <MessageOversight />}
+          {tab === "familydesk" && manager && <FamilyDesk canDecide={user.role === "admin" || user.role === "director"} />}
           {tab === "meals" && <Meals user={user} />}
           {tab === "safety" && (manager || floor) && <Safety user={user} />}
           {tab === "contracts" && manager && <Contracts user={user} />}

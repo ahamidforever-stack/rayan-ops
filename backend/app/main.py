@@ -14,6 +14,7 @@ from .routers import (
     contracts,
     extras,
     families,
+    family_desk,
     finance,
     health,
     incidents,
@@ -86,6 +87,8 @@ app.include_router(parent.router, dependencies=[Depends(csrf_protect)])
 app.include_router(incidents.router, dependencies=[Depends(csrf_protect)])
 app.include_router(care.router, dependencies=[Depends(csrf_protect)])
 app.include_router(announcements.router, dependencies=[Depends(csrf_protect)])
+app.include_router(family_desk.parent, dependencies=[Depends(csrf_protect)])
+app.include_router(family_desk.staff, dependencies=[Depends(csrf_protect)])
 app.include_router(contracts.router, dependencies=[Depends(csrf_protect)])
 app.include_router(billing.router, dependencies=[Depends(csrf_protect)])
 app.include_router(billing.public)  # Stripe signs its own requests

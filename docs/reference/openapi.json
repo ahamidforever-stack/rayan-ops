@@ -1,6 +1,37 @@
 {
  "components": {
   "schemas": {
+   "AbsenceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Day"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "title": "AbsenceIn",
+    "type": "object"
+   },
    "AbsentIn": {
     "properties": {
      "child_id": {
@@ -245,6 +276,25 @@
      "file"
     ],
     "title": "Body_upload_certificate_api_training_records__record_id__certificate_post",
+    "type": "object"
+   },
+   "Body_upload_document_api_parent_children__child_id__documents_post": {
+    "properties": {
+     "file": {
+      "contentMediaType": "application/octet-stream",
+      "title": "File",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "file"
+    ],
+    "title": "Body_upload_document_api_parent_children__child_id__documents_post",
     "type": "object"
    },
    "Body_upload_photo_api_care_children__cid__photos_post": {
@@ -707,6 +757,32 @@
     "title": "DayHoursIn",
     "type": "object"
    },
+   "DecideIn": {
+    "additionalProperties": false,
+    "properties": {
+     "approve": {
+      "title": "Approve",
+      "type": "boolean"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "approve"
+    ],
+    "title": "DecideIn",
+    "type": "object"
+   },
    "DecisionIn": {
     "properties": {
      "approve": {
@@ -826,6 +902,64 @@
      "endpoint"
     ],
     "title": "EndpointIn",
+    "type": "object"
+   },
+   "EventIn": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "end": {
+      "anyOf": [
+       {
+        "format": "time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "format": "time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     },
+     "title": {
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "day"
+    ],
+    "title": "EventIn",
     "type": "object"
    },
    "ExpenseIn": {
@@ -2052,39 +2186,6 @@
     "title": "PayIn",
     "type": "object"
    },
-   "PickupIn": {
-    "properties": {
-     "name": {
-      "maxLength": 200,
-      "minLength": 1,
-      "title": "Name",
-      "type": "string"
-     },
-     "phone": {
-      "anyOf": [
-       {
-        "maxLength": 40,
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Phone"
-     },
-     "relationship": {
-      "default": "other",
-      "maxLength": 40,
-      "title": "Relationship",
-      "type": "string"
-     }
-    },
-    "required": [
-     "name"
-    ],
-    "title": "PickupIn",
-    "type": "object"
-   },
    "PinIn": {
     "properties": {
      "pin": {
@@ -2513,6 +2614,32 @@
      "ok"
     ],
     "title": "Result",
+    "type": "object"
+   },
+   "ReviewIn": {
+    "additionalProperties": false,
+    "properties": {
+     "accept": {
+      "title": "Accept",
+      "type": "boolean"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "accept"
+    ],
+    "title": "ReviewIn",
     "type": "object"
    },
    "RoomPatch": {
@@ -3713,6 +3840,84 @@
      "reason"
     ],
     "title": "VoidIn",
+    "type": "object"
+   },
+   "app__routers__families__PickupIn": {
+    "properties": {
+     "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "relationship": {
+      "default": "other",
+      "maxLength": 40,
+      "title": "Relationship",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "PickupIn",
+    "type": "object"
+   },
+   "app__routers__family_desk__PickupIn": {
+    "additionalProperties": false,
+    "properties": {
+     "day": {
+      "format": "date",
+      "title": "Day",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 200,
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "phone": {
+      "maxLength": 40,
+      "title": "Phone",
+      "type": "string"
+     },
+     "relationship": {
+      "default": "other",
+      "maxLength": 40,
+      "title": "Relationship",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "phone",
+     "day"
+    ],
+    "title": "PickupIn",
     "type": "object"
    },
    "app__routers__health__HealthIn": {
@@ -7562,6 +7767,416 @@
     ]
    }
   },
+  "/api/desk/absences": {
+   "get": {
+    "operationId": "reported_absences_api_desk_absences_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "day",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Day"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Reported Absences Api Desk Absences Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reported Absences",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/desk/documents": {
+   "get": {
+    "operationId": "documents_api_desk_documents_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": "received",
+       "title": "Status",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Documents Api Desk Documents Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Documents",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/desk/documents/{did}/file": {
+   "get": {
+    "operationId": "document_file_api_desk_documents__did__file_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "did",
+      "required": true,
+      "schema": {
+       "title": "Did",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Document File",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/desk/documents/{did}/review": {
+   "post": {
+    "operationId": "review_document_api_desk_documents__did__review_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "did",
+      "required": true,
+      "schema": {
+       "title": "Did",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Review Document Api Desk Documents  Did  Review Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Review Document",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/desk/events": {
+   "get": {
+    "operationId": "events_api_desk_events_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Events Api Desk Events Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Events",
+    "tags": [
+     "desk"
+    ]
+   },
+   "post": {
+    "operationId": "add_event_api_desk_events_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EventIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Add Event Api Desk Events Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Event",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/desk/events/{eid}/void": {
+   "post": {
+    "operationId": "void_event_api_desk_events__eid__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "eid",
+      "required": true,
+      "schema": {
+       "title": "Eid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Void Event Api Desk Events  Eid  Void Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Event",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/desk/pickup-requests": {
+   "get": {
+    "operationId": "pickup_requests_api_desk_pickup_requests_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": "pending",
+       "title": "Status",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Pickup Requests Api Desk Pickup Requests Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pickup Requests",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/desk/pickup-requests/{rid}/decide": {
+   "post": {
+    "operationId": "decide_pickup_api_desk_pickup_requests__rid__decide_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rid",
+      "required": true,
+      "schema": {
+       "title": "Rid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecideIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Decide Pickup Api Desk Pickup Requests  Rid  Decide Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decide Pickup",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
   "/api/extras/calendar/sync": {
    "post": {
     "operationId": "calendar_sync_now_api_extras_calendar_sync_post",
@@ -7740,7 +8355,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/PickupIn"
+        "$ref": "#/components/schemas/app__routers__families__PickupIn"
        }
       }
      },
@@ -10846,6 +11461,51 @@
     ]
    }
   },
+  "/api/parent/calendar": {
+   "get": {
+    "operationId": "calendar_api_parent_calendar_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "days",
+      "required": false,
+      "schema": {
+       "default": 90,
+       "title": "Days",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Calendar Api Parent Calendar Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Calendar",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
   "/api/parent/checkout/{session_id}/sync": {
    "post": {
     "operationId": "sync_checkout_api_parent_checkout__session_id__sync_post",
@@ -10885,6 +11545,158 @@
      }
     },
     "summary": "Sync Checkout",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/absences": {
+   "get": {
+    "operationId": "my_absences_api_parent_children__child_id__absences_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response My Absences Api Parent Children  Child Id  Absences Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "My Absences",
+    "tags": [
+     "parent"
+    ]
+   },
+   "post": {
+    "operationId": "report_absence_api_parent_children__child_id__absences_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AbsenceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Report Absence Api Parent Children  Child Id  Absences Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Report Absence",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/absences/{rid}/cancel": {
+   "post": {
+    "operationId": "cancel_absence_api_parent_children__child_id__absences__rid__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "rid",
+      "required": true,
+      "schema": {
+       "title": "Rid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Cancel Absence Api Parent Children  Child Id  Absences  Rid  Cancel Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Absence",
     "tags": [
      "parent"
     ]
@@ -11310,6 +12122,105 @@
     ]
    }
   },
+  "/api/parent/children/{child_id}/documents": {
+   "get": {
+    "operationId": "my_documents_api_parent_children__child_id__documents_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response My Documents Api Parent Children  Child Id  Documents Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "My Documents",
+    "tags": [
+     "parent"
+    ]
+   },
+   "post": {
+    "operationId": "upload_document_api_parent_children__child_id__documents_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_document_api_parent_children__child_id__documents_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Upload Document Api Parent Children  Child Id  Documents Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload Document",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
   "/api/parent/children/{child_id}/health": {
    "get": {
     "operationId": "get_health_api_parent_children__child_id__health_get",
@@ -11704,6 +12615,158 @@
      }
     },
     "summary": "View Photo",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/pickup-requests": {
+   "get": {
+    "operationId": "my_pickup_requests_api_parent_children__child_id__pickup_requests_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response My Pickup Requests Api Parent Children  Child Id  Pickup Requests Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "My Pickup Requests",
+    "tags": [
+     "parent"
+    ]
+   },
+   "post": {
+    "operationId": "ask_pickup_api_parent_children__child_id__pickup_requests_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__routers__family_desk__PickupIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Ask Pickup Api Parent Children  Child Id  Pickup Requests Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ask Pickup",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/children/{child_id}/pickup-requests/{rid}/cancel": {
+   "post": {
+    "operationId": "cancel_pickup_api_parent_children__child_id__pickup_requests__rid__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "child_id",
+      "required": true,
+      "schema": {
+       "title": "Child Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "rid",
+      "required": true,
+      "schema": {
+       "title": "Rid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Cancel Pickup Api Parent Children  Child Id  Pickup Requests  Rid  Cancel Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Pickup",
     "tags": [
      "parent"
     ]

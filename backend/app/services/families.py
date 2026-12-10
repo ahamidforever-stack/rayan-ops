@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from ..config import get_config
 from ..models import AuthorizedPickup, Child, ChildGuardian, Guardian, Role, User, utcnow
 from ..security import hash_password
+from . import timeclock as tc
 from .settings_service import get_setting
 
 SALT = "portal-invite"
@@ -130,11 +131,14 @@ def pickup_options(db: Session, child_id: int) -> list[dict]:
         out.append(
             {"kind": "guardian", "id": g.id, "name": g.name, "relationship": cg.relationship_label}
         )
+    today = tc.local_date(db, utcnow())
     for a in (
         db.query(AuthorizedPickup)
         .filter_by(child_id=child_id, active=True)
         .order_by(AuthorizedPickup.name)
     ):
+        if a.valid_on is not None and a.valid_on != today:
+            continue  # a one-time person only counts on their day
         out.append(
             {"kind": "authorized", "id": a.id, "name": a.name, "relationship": a.relationship_label}
         )

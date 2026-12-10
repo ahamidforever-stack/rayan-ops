@@ -29,6 +29,7 @@ KINDS: dict[str, tuple[str, str, str]] = {
     "update": ("Daily updates and photos", "There is a new update for your family.", "today"),
     "announcement": ("News from the center", "There is news from the center.", "today"),
     "invoice": ("Invoices and payments", "There is an invoice or payment update.", "pay"),
+    "pickup": ("Answers to pickup requests and documents", "Your request has an answer.", "today"),
     "closure": ("Urgent closures and safety notices", "Urgent notice from the center.", "today"),
     "test": ("Test", "This is a test notification.", "more"),
 }

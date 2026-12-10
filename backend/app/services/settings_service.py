@@ -541,6 +541,24 @@ DEFAULTS.update(
             "Most photos on one announcement (everyone or one room)",
             False,
         ),
+        "absence_max_days_ahead": (
+            30,
+            "operations",
+            "How many days ahead a family may report an absence",
+            False,
+        ),
+        "pickup_request_max_days_ahead": (
+            14,
+            "operations",
+            "How many days ahead a family may ask for a one-time pickup person",
+            False,
+        ),
+        "family_document_max_mb": (
+            6,
+            "operations",
+            "Largest file a family may upload (immunization record, physical form), in MB",
+            False,
+        ),
         "push_enabled": (
             False,
             "operations",

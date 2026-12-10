@@ -761,6 +761,86 @@ class AuthorizedPickup(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    valid_on: Mapped[dt.date | None] = mapped_column(
+        Date, nullable=True
+    )  # one-time pickup: only that day
+
+
+class AbsenceReport(Base):
+    """A family tells the center the child will not come on a day."""
+
+    __tablename__ = "absence_reports"
+    __table_args__ = (UniqueConstraint("child_id", "day", name="uq_absence_child_day"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    day: Mapped[dt.date] = mapped_column(Date, index=True)
+    reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    reported_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    cancelled: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class PickupRequest(Base):
+    """A family asks that someone not on the list may collect the child on one day. The director or admin decides."""
+
+    __tablename__ = "pickup_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    relationship_label: Mapped[str] = mapped_column(String(40), default="other")
+    day: Mapped[dt.date] = mapped_column(Date, index=True)
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(10), default="pending", index=True
+    )  # pending | approved | denied | cancelled
+    requested_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    decided_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    decided_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    decision_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    pickup_id: Mapped[int | None] = mapped_column(
+        ForeignKey("authorized_pickups.id"), nullable=True
+    )
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class ChildDocument(Base):
+    """A record a family uploads for the center (immunization record, physical form). Staff review it."""
+
+    __tablename__ = "child_documents"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("children.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))  # immunization | physical | other
+    filename: Mapped[str] = mapped_column(String(200))
+    content_type: Mapped[str] = mapped_column(String(40))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    size: Mapped[int] = mapped_column(Integer)
+    uploaded_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    status: Mapped[str] = mapped_column(
+        String(10), default="received"
+    )  # received | accepted | rejected
+    reviewed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    reviewed_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    review_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class CenterEvent(Base):
+    """An event families can see on the calendar (open house, picture day, parent night)."""
+
+    __tablename__ = "center_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(120))
+    day: Mapped[dt.date] = mapped_column(Date, index=True)
+    start_time: Mapped[dt.time | None] = mapped_column(Time, nullable=True)
+    end_time: Mapped[dt.time | None] = mapped_column(Time, nullable=True)
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    voided: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class Attendance(Base):

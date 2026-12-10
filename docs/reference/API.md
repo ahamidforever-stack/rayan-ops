@@ -166,6 +166,20 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/contracts/{cid}/verify` | admin, director, office_assistant |  |  |
 | POST | `/api/contracts/{cid}/void` | admin, director, office_assistant |  | app__routers__contracts__VoidIn |
 
+## desk
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/desk/absences` | admin, director, office_assistant, teacher, substitute | day |  |
+| GET | `/api/desk/documents` | admin, director, office_assistant | status |  |
+| GET | `/api/desk/documents/{did}/file` | admin, director, office_assistant |  |  |
+| POST | `/api/desk/documents/{did}/review` | admin, director, office_assistant |  | ReviewIn |
+| GET | `/api/desk/events` | admin, director, office_assistant |  |  |
+| POST | `/api/desk/events` | admin, director, office_assistant |  | EventIn |
+| POST | `/api/desk/events/{eid}/void` | admin, director, office_assistant |  |  |
+| GET | `/api/desk/pickup-requests` | admin, director, office_assistant | status |  |
+| POST | `/api/desk/pickup-requests/{rid}/decide` | admin, director |  | DecideIn |
+
 ## extras
 
 | Method | Path | Who | Query | Body |
@@ -181,7 +195,7 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
 | GET | `/api/families/children/{child_id}/pickups` | admin, director, office_assistant |  |  |
-| POST | `/api/families/children/{child_id}/pickups` | admin, director, office_assistant |  | PickupIn |
+| POST | `/api/families/children/{child_id}/pickups` | admin, director, office_assistant |  | app__routers__families__PickupIn |
 | DELETE | `/api/families/children/{child_id}/pickups/{pickup_id}` | admin, director, office_assistant |  |  |
 | GET | `/api/families/guardians` | admin, director, office_assistant | child_id |  |
 | POST | `/api/families/guardians` | admin, director, office_assistant |  | GuardianIn |
@@ -311,7 +325,11 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/parent/autopay` | parent_user |  |  |
 | POST | `/api/parent/autopay/off` | parent_user |  |  |
 | POST | `/api/parent/autopay/setup` | parent_user |  | AutoPayIn |
+| GET | `/api/parent/calendar` | parent_user | days |  |
 | POST | `/api/parent/checkout/{session_id}/sync` | parent_user |  |  |
+| GET | `/api/parent/children/{child_id}/absences` | parent_user |  |  |
+| POST | `/api/parent/children/{child_id}/absences` | parent_user |  | AbsenceIn |
+| POST | `/api/parent/children/{child_id}/absences/{rid}/cancel` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/attendance` | parent_user | days |  |
 | POST | `/api/parent/children/{child_id}/check-in` | parent_user |  |  |
 | POST | `/api/parent/children/{child_id}/check-out` | parent_user |  |  |
@@ -320,6 +338,8 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/parent/children/{child_id}/contracts/{contract_id}/decline` | parent_user |  | DeclineIn |
 | GET | `/api/parent/children/{child_id}/contracts/{contract_id}/pdf` | parent_user |  |  |
 | POST | `/api/parent/children/{child_id}/contracts/{contract_id}/sign` | parent_user |  | SignIn |
+| GET | `/api/parent/children/{child_id}/documents` | parent_user |  |  |
+| POST | `/api/parent/children/{child_id}/documents` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/health` | parent_user |  |  |
 | PUT | `/api/parent/children/{child_id}/health` | parent_user |  | app__routers__parent__HealthIn |
 | GET | `/api/parent/children/{child_id}/incidents` | parent_user |  |  |
@@ -328,6 +348,9 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/parent/children/{child_id}/messages` | parent_user |  | MessageIn |
 | PUT | `/api/parent/children/{child_id}/photo-consent` | parent_user |  | app__routers__parent__ConsentIn |
 | GET | `/api/parent/children/{child_id}/photos/{photo_id}` | parent_user |  |  |
+| GET | `/api/parent/children/{child_id}/pickup-requests` | parent_user |  |  |
+| POST | `/api/parent/children/{child_id}/pickup-requests` | parent_user |  | app__routers__family_desk__PickupIn |
+| POST | `/api/parent/children/{child_id}/pickup-requests/{rid}/cancel` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/pickups` | parent_user |  |  |
 | GET | `/api/parent/children/{child_id}/updates` | parent_user | days |  |
 | POST | `/api/parent/dev/fake-complete` | parent_user |  | FakeIn |

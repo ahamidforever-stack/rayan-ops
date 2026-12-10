@@ -14,7 +14,7 @@ from ..models import (
     Room,
     User,
 )
-from . import push
+from . import family_desk, push
 from . import requirements as req
 from . import timeclock as tc
 
@@ -113,6 +113,8 @@ def check_out(
         a = db.get(AuthorizedPickup, pickup_id or 0)
         if a is None or a.child_id != child.id or not a.active:
             raise AttendanceError("that person is not on this child's pickup list")
+        if a.valid_on is not None and a.valid_on != tc.local_date(db, now):
+            raise AttendanceError("that person was approved for a different day only")
         name, kind = a.name, "authorized"
     elif pickup_kind == "override":
         if not manager:
@@ -184,6 +186,7 @@ def board(db: Session, now: dt.datetime) -> dict:
         )
     }  # fmt: skip
     rows = []
+    reported = family_desk.reported_on(db, day)
     for c in db.query(Child).filter_by(active=True).order_by(Child.name):
         pl = req.placement(rooms, c, day, cfg)
         slot = next((s for s in c.slots if s.weekday == day.weekday()), None)
@@ -193,7 +196,11 @@ def board(db: Session, now: dt.datetime) -> dict:
         if slot is None and not vs and c.id not in stale:
             continue
         last = vs[-1] if vs else None
-        if last is None:
+        family_note = None
+        if last is None and c.id in reported:
+            status = "absent"
+            family_note = "Reported by family" + (f": {reported[c.id]}" if reported[c.id] else "")
+        elif last is None:
             status = "expected"
         elif last.status == "absent":
             status = "absent"
@@ -220,7 +227,7 @@ def board(db: Session, now: dt.datetime) -> dict:
             "checked_out_at": last.checked_out_at if last else None,
             "dropped_off_by": last.dropped_off_by if last else None,
             "picked_up_by": last.picked_up_by if last else None,
-            "note": last.note if last else None,
+            "note": last.note if last else family_note,
             "unscheduled": bool(last.unscheduled) if last else False,
             "left_over_from": stale[c.id].day if c.id in stale else None,
             "safety_alert": alert,
@@ -254,7 +261,9 @@ def parent_status(db: Session, child: Child, now: dt.datetime) -> dict:
     day = tc.local_date(db, now)
     vs = _live(db, child.id, day).order_by(Attendance.id).all()
     last = vs[-1] if vs else None
-    if last is None:
+    if last is None and child.id in family_desk.reported_on(db, day):
+        status = "absent"
+    elif last is None:
         status = "not_here_yet"
     elif last.status == "absent":
         status = "absent"

@@ -111,3 +111,10 @@ The parent screen is an installable web app. Serve it over HTTPS (phones refuse 
 
 ## App notifications (Phase 12d)
 Off until you turn them on. Steps for a staging copy first: (1) `python -m app.services.push_keys` and put the two lines in `.env`, with `PUSH_PROVIDER=webpush` and `VAPID_SUBJECT=mailto:` your office address; keep the private key secret. (2) Run the app over HTTPS. (3) In Settings turn on `push_enabled`; notifications stay held while `test_mode` is on, so turn that off only when you are ready for real alerts. (4) A parent opens the app, More, Turn on notifications, then Send me a test. On iPhone the app must be added to the Home Screen first. The worker sends queued alerts every minute (the "app notifications" step); `PUSH_PROVIDER=off` sends nothing, and is what production uses if the variable is not set. The practice provider `fake` is refused at start-up in production. Alerts never contain names, amounts or message words.
+
+## Family desk (Phase 12e)
+
+- Families can report an absence (any hour, up to `absence_max_days_ahead` days), ask for a one-time pickup person, upload records (PDF or photo), and see a calendar.
+- One-time pickup requests are answered by the director or admin only. Approval adds the person to the pickup list for that day only; on other days they do not appear and cannot check the child out.
+- Records land in "Family desk" for the office to review. Accepting a record does not change the child's health record; update it by hand. Files are kept in the database, shown to managers only, and downloaded as attachments. Size limit: setting `family_document_max_mb`.
+- Events for the calendar are added in "Family desk". Closed days come from the existing closed-days list.
