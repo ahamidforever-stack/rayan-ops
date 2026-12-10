@@ -99,6 +99,39 @@ export function Documents({ childId, name }: { childId: number; name: string }) 
   );
 }
 
+type Del = { id: number; status: string; note: string | null; decision_note: string | null } | null;
+
+/** Ask the center to close the parent's own login. The center answers; records the law requires stay. */
+export function CloseAccount() {
+  const [req, setReq] = useState<Del>(null); const [note, setNote] = useState("");
+  const m = useMsg();
+  const load = () => api<{ request: Del }>("/api/parent/account-deletion").then((r) => setReq(r.request)).catch(m.fail);
+  useEffect(() => { load(); }, []);
+  async function ask(e: FormEvent) {
+    e.preventDefault();
+    try { await api("/api/parent/account-deletion", "POST", { note: note || null }); m.ok("Your request was sent. The director will answer."); setNote(""); load(); } catch (x) { m.fail(x); }
+  }
+  async function cancel() { try { await api("/api/parent/account-deletion/cancel", "POST"); m.ok("Request cancelled."); load(); } catch (x) { m.fail(x); } }
+  return (
+    <section aria-label="Close my account">
+      <h2>Close my account</h2>
+      <p>You can ask the center to close your login. Your sign-in and notification devices are removed. The center must keep your child's records, signed agreements and billing history as required by licensing and tax rules, so those are not deleted by this request.</p>
+      {req?.status === "requested" ? (
+        <p>Your request is waiting for the center. <button onClick={cancel}>Cancel my request</button></p>
+      ) : (
+        <>
+          {req && req.status === "declined" && <p>Your last request could not be completed{req.decision_note ? `: ${req.decision_note}` : ""}.</p>}
+          <form onSubmit={ask}>
+            <label>Anything you want us to know (optional) <input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} /></label>{" "}
+            <button type="submit">Ask the center to close my account</button>
+          </form>
+        </>
+      )}
+      {m.show}
+    </section>
+  );
+}
+
 type Cal = { closed: { day: string; reason: string | null }[]; events: { id: number; title: string; day: string; start: string | null; end: string | null; note: string | null }[]; my_absences: { day: string; child: string; reason: string | null }[]; my_pickups: { day: string; child: string; name: string }[] };
 
 /** Closures, events, and the family's own reported days in date order. */

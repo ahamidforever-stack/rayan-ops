@@ -14,6 +14,8 @@ from ..models import (
     CenterEvent,
     Child,
     ChildDocument,
+    DeletionRequest,
+    Guardian,
     PickupRequest,
     Role,
     User,
@@ -121,6 +123,41 @@ async def upload_document(
     audit.log(db, user, "upload", "child_document", d.id, after={"child_id": c.id, "kind": kind})
     db.commit()
     return fd.doc_meta(d)
+
+
+class DeletionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    note: str | None = Field(default=None, max_length=300)
+
+
+@parent.get("/account-deletion")
+def my_deletion(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:
+    r = (
+        db.query(DeletionRequest)
+        .filter_by(user_id=user.id)
+        .order_by(DeletionRequest.id.desc())
+        .first()
+    )
+    return {"request": fd.deletion_row(r) if r else None}
+
+
+@parent.post("/account-deletion", status_code=201)
+def ask_deletion(
+    body: DeletionIn, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> dict:
+    g = _guardian(db, user)
+    r = _run(fd.request_deletion, db, user, g, utcnow(), body.note)
+    audit.log(db, user, "create", "deletion_request", r.id)
+    db.commit()
+    return {"request": fd.deletion_row(r)}
+
+
+@parent.post("/account-deletion/cancel")
+def cancel_deletion(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:
+    r = _run(fd.cancel_deletion, db, user)
+    audit.log(db, user, "cancel", "deletion_request", r.id)
+    db.commit()
+    return {"request": fd.deletion_row(r)}
 
 
 @parent.get("/calendar")
@@ -233,6 +270,35 @@ def void_event(eid: int, db: Session = Depends(get_db), user: User = Depends(MAN
     audit.log(db, user, "void", "center_event", e.id)
     db.commit()
     return {"ok": True}
+
+
+class DeletionDecideIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    complete: bool
+    note: str | None = Field(default=None, max_length=300)
+
+
+@staff.get("/deletion-requests")
+def deletion_requests(status: str = "requested", db: Session = Depends(get_db), _: User = Depends(DECIDERS)) -> list[dict]:  # fmt: skip
+    q = db.query(DeletionRequest)
+    if status != "all":
+        q = q.filter(DeletionRequest.status == status)
+    names = {g.id: g.name for g in db.query(Guardian)}
+    return [
+        fd.deletion_row(r, names.get(r.guardian_id))
+        for r in q.order_by(DeletionRequest.id).limit(200)
+    ]
+
+
+@staff.post("/deletion-requests/{rid}/decide")
+def decide_deletion(rid: int, body: DeletionDecideIn, db: Session = Depends(get_db), user: User = Depends(DECIDERS)) -> dict:  # fmt: skip
+    r = db.get(DeletionRequest, rid)
+    if r is None:
+        raise HTTPException(404, "request not found")
+    _run(fd.decide_deletion, db, r, user, utcnow(), body.complete, body.note)
+    audit.log(db, user, "complete" if body.complete else "decline", "deletion_request", r.id)
+    db.commit()
+    return fd.deletion_row(r)
 
 
 @staff.get("/absences")

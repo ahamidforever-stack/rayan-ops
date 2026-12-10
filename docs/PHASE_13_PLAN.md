@@ -23,9 +23,13 @@ Why: the pilot may show families want an app-store app. The web app (Phase 12) s
 - The worker sends web and phone notifications in the same minute step. Counts on the director's screen include both.
 - **Not proven against the real service.** Tests use a stand-in for Firebase. The first real check is a test notification to a real iPhone and Android phone with a test family account.
 
-## 13c: links, account deletion request, store forms (not started)
+## 13b approved 10 Dec.
 
-Universal Links and App Links files (invite, payment return, open on the right tab); an in-app "request account deletion" that creates an office task; privacy policy text and data-safety answers for the attorney.
+## 13c: links, account closing, store forms (built)
+
+- Universal Links and App Links files are published only when `IOS_APP_ID`, `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` are set; otherwise "not found". Covered links: invite, payment return, notification tab.
+- Account closing: `POST /api/parent/account-deletion` (also in the web app: More, Close my account); one open request at a time; the parent can cancel it. The director or admin answers in Family desk. Completing it removes the login, signs out phones, forgets notification devices and unlinks the family entry from the login. Child records, agreements, billing history and the family contact entry are kept on purpose (licensing and tax rules). Declining needs a reason the parent can read.
+- `docs/STORE_PRIVACY_DRAFT.md`: data inventory, Apple privacy answers, Google data-safety answers, a plain-language privacy policy and the questions for the attorney. Draft only.
 
 ## Rules
 

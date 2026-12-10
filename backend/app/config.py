@@ -40,6 +40,12 @@ class Config(BaseSettings):
     native_push_provider: str = ""  # empty = "fake" in development and tests, "off" in production
     fcm_project_id: str = ""
     fcm_service_account_file: str = ""  # path to the service account JSON file, never in the repo
+    # store app links (Universal Links and App Links). Empty = the files answer "not found".
+    ios_app_id: str = ""  # team id + "." + bundle id, for example ABCDE12345.org.example.rayan
+    android_package: str = ""
+    android_cert_sha256: str = (
+        ""  # comma-separated SHA-256 fingerprints of the signing certificates
+    )
     session_hours: int = 12
     upload_dir: str = "uploads"
 

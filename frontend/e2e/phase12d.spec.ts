@@ -22,5 +22,5 @@ test("the service worker answers pushes with generic text and never caches priva
   const sw = await (await request.get("/sw.js")).text();
   expect(sw).toContain('addEventListener("push"');
   expect(sw).toContain("notificationclick");
-  expect(sw).toMatch(/PRIVATE = \/\^\\\/\(api\|u\|calendar\|healthz\)/);
+  expect(sw).toMatch(/PRIVATE = \/\^\\\/\(api\|u\|calendar\|healthz[|)]/);
 });

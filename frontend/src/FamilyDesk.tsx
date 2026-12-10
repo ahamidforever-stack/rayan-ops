@@ -3,17 +3,19 @@ import { api } from "./api";
 
 type PR = { id: number; child: string; name: string; phone: string; relationship: string; day: string; note: string | null; status: string };
 type D = { id: number; child: string; kind: string; filename: string; size: number; status: string };
+type Del = { id: number; who: string; note: string | null; created_at: string };
 type Ev = { id: number; title: string; day: string; start: string | null; end: string | null };
 
 /** Director/admin answer one-time pickup requests; office reviews records and posts events. */
 export default function FamilyDesk({ canDecide }: { canDecide: boolean }) {
-  const [pr, setPr] = useState<PR[]>([]); const [docs, setDocs] = useState<D[]>([]); const [evs, setEvs] = useState<Ev[]>([]);
+  const [pr, setPr] = useState<PR[]>([]); const [docs, setDocs] = useState<D[]>([]); const [evs, setEvs] = useState<Ev[]>([]); const [dels, setDels] = useState<Del[]>([]);
   const [note, setNote] = useState(""); const [error, setError] = useState(""); const [why, setWhy] = useState<Record<string, string>>({});
   const [f, setF] = useState({ title: "", day: "", start: "", end: "", note: "" });
   const load = () => {
     api<PR[]>("/api/desk/pickup-requests").then(setPr).catch((e) => setError((e as Error).message));
     api<D[]>("/api/desk/documents").then(setDocs).catch(() => undefined);
     api<Ev[]>("/api/desk/events").then(setEvs).catch(() => undefined);
+    if (canDecide) api<Del[]>("/api/desk/deletion-requests").then(setDels).catch(() => undefined);
   };
   useEffect(load, []);
   const run = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setNote(ok); setError(""); load(); } catch (e) { setError((e as Error).message); setNote(""); } };
@@ -48,6 +50,21 @@ export default function FamilyDesk({ canDecide }: { canDecide: boolean }) {
                 <button onClick={() => run(() => api(`/api/desk/documents/${d.id}/review`, "POST", { accept: false, note: why[`d${d.id}`] ?? "" }), "Family will be told it needs another look.")}>Send back {d.kind} for {d.child}</button></td></tr>
           ))}
         </tbody></table>
+      )}
+      {canDecide && (
+        <>
+          <h3>Requests to close a parent account</h3>
+          {dels.length === 0 ? <p>No requests are waiting.</p> : (
+            <table aria-label="Account closing requests"><thead><tr><th>Parent</th><th>Note</th><th>Answer</th></tr></thead><tbody>
+              {dels.map((d) => (
+                <tr key={d.id}><td>{d.who}</td><td>{d.note ?? ""}</td>
+                  <td><button onClick={() => run(() => api(`/api/desk/deletion-requests/${d.id}/decide`, "POST", { complete: true }), "Account closed. The child's records and the family contact entry were kept.")}>Close account for {d.who}</button>{" "}
+                    <input aria-label={`Reason for ${d.who}`} placeholder="Reason if not closed" value={why[`x${d.id}`] ?? ""} onChange={(e) => setWhy({ ...why, [`x${d.id}`]: e.target.value })} />{" "}
+                    <button onClick={() => run(() => api(`/api/desk/deletion-requests/${d.id}/decide`, "POST", { complete: false, note: why[`x${d.id}`] ?? "" }), "Request declined.")}>Decline for {d.who}</button></td></tr>
+              ))}
+            </tbody></table>
+          )}
+        </>
       )}
       <h3>Family calendar events</h3>
       <form onSubmit={addEvent}>

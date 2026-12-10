@@ -836,6 +836,51 @@
     "title": "DeclineIn",
     "type": "object"
    },
+   "DeletionDecideIn": {
+    "additionalProperties": false,
+    "properties": {
+     "complete": {
+      "title": "Complete",
+      "type": "boolean"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "complete"
+    ],
+    "title": "DeletionDecideIn",
+    "type": "object"
+   },
+   "DeletionIn": {
+    "additionalProperties": false,
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "title": "DeletionIn",
+    "type": "object"
+   },
    "DeviceIn": {
     "additionalProperties": false,
     "properties": {
@@ -7923,6 +7968,108 @@
     ]
    }
   },
+  "/api/desk/deletion-requests": {
+   "get": {
+    "operationId": "deletion_requests_api_desk_deletion_requests_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": "requested",
+       "title": "Status",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Deletion Requests Api Desk Deletion Requests Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Deletion Requests",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
+  "/api/desk/deletion-requests/{rid}/decide": {
+   "post": {
+    "operationId": "decide_deletion_api_desk_deletion_requests__rid__decide_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "rid",
+      "required": true,
+      "schema": {
+       "title": "Rid",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeletionDecideIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Decide Deletion Api Desk Deletion Requests  Rid  Decide Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decide Deletion",
+    "tags": [
+     "desk"
+    ]
+   }
+  },
   "/api/desk/documents": {
    "get": {
     "operationId": "documents_api_desk_documents_get",
@@ -11602,6 +11749,93 @@
     "summary": "Refresh",
     "tags": [
      "mobile"
+    ]
+   }
+  },
+  "/api/parent/account-deletion": {
+   "get": {
+    "operationId": "my_deletion_api_parent_account_deletion_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response My Deletion Api Parent Account Deletion Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "My Deletion",
+    "tags": [
+     "parent"
+    ]
+   },
+   "post": {
+    "operationId": "ask_deletion_api_parent_account_deletion_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeletionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Ask Deletion Api Parent Account Deletion Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ask Deletion",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/account-deletion/cancel": {
+   "post": {
+    "operationId": "cancel_deletion_api_parent_account_deletion_cancel_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Cancel Deletion Api Parent Account Deletion Cancel Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Cancel Deletion",
+    "tags": [
+     "parent"
     ]
    }
   },

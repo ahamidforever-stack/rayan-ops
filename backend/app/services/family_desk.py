@@ -16,11 +16,15 @@ from ..models import (
     Child,
     ChildDocument,
     ClosedDay,
+    DeletionRequest,
+    DeviceToken,
     Guardian,
     PickupRequest,
+    PushPref,
+    PushSubscription,
     User,
 )  # fmt: skip
-from . import families, photos, push
+from . import families, mobile_auth, photos, push
 from . import timeclock as tc
 from .settings_service import get_setting
 
@@ -243,3 +247,63 @@ def calendar_for(db: Session, g: Guardian, now: dt.datetime, days: int = 90) -> 
         "my_absences": [{"day": a.day, "child": names.get(a.child_id, ""), "reason": a.reason} for a in absences],
         "my_pickups": [{"day": p.day, "child": names.get(p.child_id, ""), "name": p.name} for p in pickups],
     }  # fmt: skip
+
+
+# ---------------------------------------------------------------- account deletion
+def request_deletion(
+    db: Session, user: User, g: Guardian, now: dt.datetime, note: str | None
+) -> DeletionRequest:
+    open_one = db.query(DeletionRequest).filter_by(user_id=user.id, status="requested").first()
+    if open_one is not None:
+        raise DeskError("you already asked to close your account; the center will answer soon")
+    row = DeletionRequest(
+        user_id=user.id, guardian_id=g.id, note=(note or "").strip()[:300] or None, created_at=now
+    )
+    db.add(row)
+    db.flush()
+    return row
+
+
+def cancel_deletion(db: Session, user: User) -> DeletionRequest:
+    row = db.query(DeletionRequest).filter_by(user_id=user.id, status="requested").first()
+    if row is None:
+        raise DeskError("there is no open request to cancel")
+    row.status = "cancelled"
+    return row
+
+
+def decide_deletion(db: Session, row: DeletionRequest, by: User, now: dt.datetime, complete: bool, note: str | None) -> DeletionRequest:  # fmt: skip
+    """Completing closes the parent's login and forgets their notification devices.
+
+    What stays, on purpose: the child's records and the family's contact entry (emergency contact,
+    billing history, signed agreements), because licensing and tax rules require keeping them. The
+    office handles anything beyond that by hand, with the attorney."""
+    if row.status != "requested":
+        raise DeskError("this request already has an answer")
+    if not complete and len((note or "").strip()) < 3:
+        raise DeskError("say why it cannot be completed")
+    row.status, row.handled_by_id, row.handled_at = (
+        ("completed" if complete else "declined"),
+        by.id,
+        now,
+    )
+    row.decision_note = (note or "").strip()[:300] or None
+    if complete:
+        user = db.get(User, row.user_id)
+        g = db.get(Guardian, row.guardian_id)
+        if user is not None:
+            user.active = False
+            user.sessions_valid_after = now
+            mobile_auth.revoke_all(db, user.id, reason="account_closed")
+            db.query(PushSubscription).filter_by(user_id=user.id).delete()
+            db.query(DeviceToken).filter_by(user_id=user.id).delete()
+            db.query(PushPref).filter_by(user_id=user.id).delete()
+        if g is not None:
+            g.user_id = None
+            g.daily_report_email = False
+    db.flush()
+    return row
+
+
+def deletion_row(r: DeletionRequest, name: str | None = None) -> dict:
+    return {"id": r.id, "who": name, "note": r.note, "status": r.status, "created_at": r.created_at, "decision_note": r.decision_note}  # fmt: skip

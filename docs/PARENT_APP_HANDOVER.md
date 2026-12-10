@@ -38,9 +38,9 @@ These are **not built yet**. They are the work for the backend side of Phase 13.
 
 1. **Token sign-in for native clients. BUILT in Phase 13a** (see `docs/PHASE_13_PLAN.md` and section 5 below). For reference, web sign-in sets two cookies: `session` (HttpOnly, signed, 12 hours) and `csrf_token`; every unsafe request must send header `X-CSRF-Token` equal to the cookie. A wrapped app in a web view can keep using cookies. A true native client should get a bearer token flow (short access token plus refresh token stored in Keychain/Keystore) so it does not depend on cookies. Needs: new endpoints, revocation on sign-out and password change, and a tested rule that bearer calls skip CSRF but nothing else.
 2. **Native push. BUILT in Phase 13b** through Firebase Cloud Messaging (covers iPhone and Android): register with `POST /api/parent/push/device`, remove with `.../device/remove`, same rules as below. Not yet proven against the real Firebase service. For reference, web push is with VAPID (`services/push.py`, tables `push_subscriptions`, `push_prefs`, `push_messages`). Add a device-token table and an APNs/FCM provider behind the existing provider interface. Keep the existing rules: generic text only, quiet hours, per-kind preferences, closure and test always on, expire old messages, test mode holds everything.
-3. **Universal Links and App Links.** Needed for the invite link (`/?invite=<token>`), the return from Stripe (`/?pay=done&session_id=...`) and opening a notification on the right tab (`?tab=`).
-4. **Account deletion in the app.** Apple requires it. Needs a director-approved process because child records have legal retention; at minimum "request deletion" that creates a task for the office.
-5. **Privacy policy and data safety forms.** Children's data and photos. Needs the attorney. Do not add analytics or ad SDKs.
+3. **Universal Links and App Links. BUILT in Phase 13c** (files published once the app identifiers are set in `.env`; see the runbook). Needed for the invite link (`/?invite=<token>`), the return from Stripe (`/?pay=done&session_id=...`) and opening a notification on the right tab (`?tab=`).
+4. **Account deletion in the app. BUILT in Phase 13c** (`GET/POST /api/parent/account-deletion`, `POST .../cancel`; the center completes it). Apple requires it. Needs a director-approved process because child records have legal retention; at minimum "request deletion" that creates a task for the office.
+5. **Privacy policy and data safety forms. DRAFTED** in `docs/STORE_PRIVACY_DRAFT.md`; the attorney must review. Children's data and photos. Do not add analytics or ad SDKs.
 6. **Two-step sign-in for parents** is not required today (`Role.MFA_REQUIRED` covers staff). Consider optional passkeys or device biometrics rather than codes.
 
 ## 5. API summary
@@ -129,6 +129,7 @@ Demo parent: `demoparent01@demo.example` (password from the seed settings in `.e
 | `docs/PHASE_12_PLAN.md` | What was built for parents and why, with the director's decisions |
 | `docs/PILOT_CHECKLIST.md` | How the pilot will decide whether a store app is needed |
 | `docs/PHOTO_CONSENT_DRAFT.md` | Draft photo consent wording (attorney review pending) |
+| `docs/PHASE_13_PLAN.md`, `docs/STORE_PRIVACY_DRAFT.md` | Backend work for the store app and the draft store privacy answers |
 | `docs/reference/API.md`, `openapi.json` | Every endpoint and schema |
 | `docs/reference/DATA_MODEL.md` | Every table and column |
 | `docs/reference/SETTINGS.md` | Every business setting |

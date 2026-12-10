@@ -829,6 +829,24 @@ class ChildDocument(Base):
     review_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
 
 
+class DeletionRequest(Base):
+    """A parent asks to close their own portal account. Only the director or admin completes it."""
+
+    __tablename__ = "deletion_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    guardian_id: Mapped[int] = mapped_column(ForeignKey("guardians.id"), index=True)
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(10), default="requested", index=True
+    )  # requested | completed | declined | cancelled
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    handled_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    handled_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    decision_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
 class CenterEvent(Base):
     """An event families can see on the calendar (open house, picture day, parent night)."""
 

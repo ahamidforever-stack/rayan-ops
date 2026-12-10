@@ -3,7 +3,7 @@
 // a friendly message with no signal. It never stores /api, /u or /calendar
 // answers: children's data, messages and invoices are never kept on the phone by this file.
 const SHELL = "rayan-shell-v2";
-const PRIVATE = /^\/(api|u|calendar|healthz)(\/|$)/;
+const PRIVATE = /^\/(api|u|calendar|healthz|\.well-known)(\/|$)/;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.add("/")).then(() => self.skipWaiting()));

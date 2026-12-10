@@ -43,3 +43,15 @@ test("parent app layout: children list, child page, inbox, payments summary, set
   await expect(page.getByText(/Daily report emails are on/)).toBeVisible();
   await clean(page, "more");
 });
+
+test("parent can ask to close the account and take the request back", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await signIn(page, "demoparent01@demo.example");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "More" }).click();
+  await expect(page.getByRole("heading", { name: "Close my account" })).toBeVisible();
+  await page.getByRole("button", { name: "Ask the center to close my account" }).click();
+  await expect(page.getByText(/Your request was sent/)).toBeVisible();
+  await clean(page, "close account");
+  await page.getByRole("button", { name: "Cancel my request" }).click();
+  await expect(page.getByRole("button", { name: "Ask the center to close my account" })).toBeVisible();
+});

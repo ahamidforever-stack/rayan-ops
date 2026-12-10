@@ -171,6 +171,8 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
 | GET | `/api/desk/absences` | admin, director, office_assistant, teacher, substitute | day |  |
+| GET | `/api/desk/deletion-requests` | admin, director | status |  |
+| POST | `/api/desk/deletion-requests/{rid}/decide` | admin, director |  | DeletionDecideIn |
 | GET | `/api/desk/documents` | admin, director, office_assistant | status |  |
 | GET | `/api/desk/documents/{did}/file` | admin, director, office_assistant |  |  |
 | POST | `/api/desk/documents/{did}/review` | admin, director, office_assistant |  | ReviewIn |
@@ -330,6 +332,9 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
+| GET | `/api/parent/account-deletion` | parent_user |  |  |
+| POST | `/api/parent/account-deletion` | parent_user |  | DeletionIn |
+| POST | `/api/parent/account-deletion/cancel` | parent_user |  |  |
 | GET | `/api/parent/announcements` | parent_user |  |  |
 | GET | `/api/parent/announcements/photos/{photo_id}` | parent_user |  |  |
 | GET | `/api/parent/autopay` | parent_user |  |  |

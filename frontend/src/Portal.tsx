@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import InstallHelp from "./Install";
 import Notifications from "./Notifications";
-import { AbsenceForm, Calendar, Documents, PickupRequests } from "./FamilyTools";
+import { AbsenceForm, Calendar, CloseAccount, Documents, PickupRequests } from "./FamilyTools";
 import { api, User } from "./api";
 
 type Today = { status: "not_here_yet" | "here" | "picked_up" | "absent"; checked_in_at: string | null; checked_out_at: string | null; picked_up_by: string | null };
@@ -414,6 +414,7 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
             <ParentSettings />
             <Notifications />
             <InstallHelp />
+            <CloseAccount />
             <section aria-label="Account"><h2>Your account</h2><p>Signed in as {user.name}.</p><button onClick={onLogout}>Sign out</button></section>
           </>
         )}

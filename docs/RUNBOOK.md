@@ -130,3 +130,9 @@ Only needed if a store app is built. Off until you turn them on, and nothing is 
 4. `push_enabled` (Settings) controls web and phone notifications together, and the same per-type switches, quiet hours and generic wording apply.
 5. The app registers its phone token with `POST /api/parent/push/device` after sign-in and removes it with `POST /api/parent/push/device/remove` on sign-out. The server also forgets a phone's token when that phone is signed out, when its password is changed elsewhere, and when Firebase says the token is dead.
 6. Test on a real phone with a test family account first: parent signs in on the app, "Send me a test" (More tab) arrives within a minute.
+
+
+## Store app links and account closing (Phase 13c)
+
+- **App links.** Set `IOS_APP_ID` (team id, a dot, then the bundle id), `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` (the signing certificate fingerprints, comma separated) in `.env` and restart. The server then publishes `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` over HTTPS with no redirect, as phones require. Until set, both answer "not found". nginx must send `/.well-known` to the app (the example config does). Check with `curl -i https://your-site/.well-known/assetlinks.json`. Links covered: invitation (`/?invite=`), return from payment (`/?pay=`), notification tab (`/?tab=`). The web app keeps working for anyone without the store app.
+- **Closing a parent account.** A parent asks in the app (More, Close my account). The director or admin sees it in Family desk and either closes it or declines with a reason. Closing removes the login, signs out every phone, and forgets notification devices. It does **not** delete the child's records, signed agreements, billing history or the family contact entry. Anything beyond that is decided with the attorney. The audit log records who closed it and when.
