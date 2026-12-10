@@ -140,3 +140,8 @@ button.secondary { background: #fff; color: #1f4e5f; border: 1px solid #1f4e5f; 
 .thread li p { margin: 4px 0 0; white-space: pre-wrap; }
 .thread .from-parent { background: #eaf2f5; }
 .thread .from-staff { background: #f1f8e9; margin-left: auto; }
+
+/* Teacher phone app: schedule and tasks on a small screen (Phase 14d) */
+.staffapp table { display: block; overflow-x: auto; max-width: 100%; }
+.staffapp td button, .staffapp th button { min-height: 44px; }
+.staffapp td input:not([type=checkbox]), .staffapp td select { min-height: 40px; font-size: 16px; }

@@ -10,6 +10,7 @@ from ..db import get_db
 from ..deps import current_user, require_roles
 from ..models import Role, Schedule, Setting, Shift, ShiftSwap, StaffProfile, User, utcnow
 from ..services import audit, daily
+from ..services import push as push_svc
 from ..services import requirements as req
 from ..services import scheduling as sch
 from ..services.followups import EmailRun
@@ -262,6 +263,7 @@ def publish(
             "shift_list": "\n".join(_shift_text(x) for x in shifts), **_ctx(db),
         }  # fmt: skip
         run.staff([user], "schedule_published", f"sched-{s.id}-{stamp}", ctx, attachments=daily.ics_attachment(db, shifts))  # fmt: skip
+        push_svc.notify_user(db, uid, "staff_shift", now, f"sched-{s.id}-{stamp}-{uid}")
     audit.log(db, actor, "publish", "schedule", s.id, after={"errors_acknowledged": len(errors)})
     db.commit()
     return _detail(db, s)
@@ -354,6 +356,7 @@ def call_out(
             break_end=shift.break_end, room_id=shift.room_id, label=shift.label,
             paid_hours=shift.paid_hours, source="manual", locked=True,
         ))  # fmt: skip
+        push_svc.notify_user(db, body.replacement_user_id, "staff_callout", utcnow(), f"callout-{shift.id}-{body.replacement_user_id}")  # fmt: skip
     audit.log(
         db, actor, "call_out", "shift", shift.id, after={"replacement": body.replacement_user_id}
     )
@@ -533,6 +536,7 @@ def request_swap(
             "shift_description": _shift_text(shift),
         }
         EmailRun(db, utcnow()).staff([col], "swap_request", f"swap-{sw.id}-request", ctx)
+        push_svc.notify_user(db, col.id, "staff_swap", utcnow(), f"swap-{sw.id}-request")
     audit.log(db, user, "create", "shift_swap", sw.id, after={"shift": shift.id, "colleague": body.colleague_id})  # fmt: skip
     db.commit()
     return _swap_row(sw, db)
@@ -570,6 +574,8 @@ def respond_swap(
         EmailRun(db, utcnow()).staff(
             _managers(db), "swap_needs_approval", f"swap-{sw.id}-approval", ctx
         )
+        for m in _managers(db):
+            push_svc.notify_user(db, m.id, "staff_swap", utcnow(), f"swap-{sw.id}-approval-{m.id}")
     else:
         sw.status = "declined"
         if requester:
@@ -577,6 +583,7 @@ def respond_swap(
             EmailRun(db, utcnow()).staff(
                 [requester], "swap_decision", f"swap-{sw.id}-decision", ctx
             )
+            push_svc.notify_user(db, requester.id, "staff_swap", utcnow(), f"swap-{sw.id}-declined")
     audit.log(db, user, "respond", "shift_swap", sw.id, after={"accept": body.accept})
     db.commit()
     return _swap_row(sw, db)
@@ -607,6 +614,7 @@ def decide_swap(
     for u in people:
         ctx = {"staff_name": u.name, "shift_description": description, "decision": word, "decision_note": body.note or "Thank you.", **_ctx(db)}  # fmt: skip
         EmailRun(db, utcnow()).staff([u], "swap_decision", f"swap-{sw.id}-decision", ctx)
+        push_svc.notify_user(db, u.id, "staff_swap", utcnow(), f"swap-{sw.id}-decided-{u.id}")
     audit.log(db, actor, word, "shift_swap", sw.id)
     db.commit()
     return _swap_row(sw, db)

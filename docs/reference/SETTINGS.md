@@ -109,6 +109,7 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `solver_deterministic_seconds` | `10` | system |  | Search budget for the schedule solver (deterministic time) |
 | `solver_weights` | `{"ratio_gap": 10000, "adult_gap": 10000, "lead_gap": 3000, "substitute_hour": 40, "full_time_hour": 8, "part_time_hour": 10, "off_home_room": 6, "part_time_target_deviation": 2}` | operations | yes | How the schedule solver trades things off: gaps in ratio, two-adult and lead cover are penalised heavily; then cost per paid half-hour by staff type, moving someone out of their home room, and distance from a part-timer's target hours |
 | `staff_idle_lock_minutes` | `10` | operations | yes | Minutes without use before the staff phone app signs the person out (0 turns it off) |
+| `staff_push_enabled` | `false` | operations | yes | Send app notifications to staff phones (needs push keys; held while test mode is on) |
 | `task_eligible_titles` | `["lead_teacher", "assistant_teacher"]` | operations | yes | Job titles that receive classroom tasks (the room's own teachers) |
 | `task_overdue_minutes` | `30` | operations |  | Minutes after a task's time before it counts as overdue |
 | `task_rotation_days` | `28` | operations |  | Look-back days used to share each task fairly between teachers |

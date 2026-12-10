@@ -11,6 +11,7 @@ import MySchedule from "./MySchedule";
 import { MyDay } from "./ClassroomTasks";
 import { MyProfile } from "./Requests";
 import InstallHelp from "./Install";
+import Notifications from "./Notifications";
 
 type Ratio = { room: string; children: number; here: number; required: number; teachers_in: number; status: string; ratio_limit: number };
 type Today = { day: string; my_shifts: { shift_id: number; start: string; end: string; room_id: number | null; room: string | null }[]; my_rooms: string[]; ratio: { open: boolean; rooms: Ratio[] }; idle_lock_minutes: number };
@@ -105,7 +106,7 @@ function Roster({ today }: { today: Today | null }) {
   );
 }
 
-type MoreKey = "menu" | "incidents" | "announce" | "safety" | "meals" | "me" | "install";
+type MoreKey = "menu" | "alerts" | "incidents" | "announce" | "safety" | "meals" | "me" | "install";
 
 function More({ user, onLogout, fullSite }: { user: User; onLogout: () => void; fullSite: () => void }) {
   const [page, setPage] = useState<MoreKey>("menu");
@@ -119,6 +120,7 @@ function More({ user, onLogout, fullSite }: { user: User; onLogout: () => void; 
           <li><button onClick={() => setPage("safety")}>Safety checks</button></li>
           <li><button onClick={() => setPage("meals")}>Meals</button></li>
           <li><button onClick={() => setPage("me")}>My training and requests</button></li>
+          <li><button onClick={() => setPage("alerts")}>Notifications</button></li>
           <li><button onClick={() => setPage("install")}>Add to Home Screen</button></li>
           <li><button className="secondary" onClick={fullSite}>Open the full site</button></li>
           <li><button className="secondary" onClick={onLogout}>Sign out</button></li>
@@ -135,6 +137,7 @@ function More({ user, onLogout, fullSite }: { user: User; onLogout: () => void; 
       {page === "safety" && <Safety user={user} />}
       {page === "meals" && <Meals user={user} />}
       {page === "me" && <MyProfile />}
+      {page === "alerts" && <Notifications staff />}
       {page === "install" && <InstallHelp />}
     </>
   );
@@ -143,6 +146,14 @@ function More({ user, onLogout, fullSite }: { user: User; onLogout: () => void; 
 export default function StaffApp({ user, onLogout, fullSite }: { user: User; onLogout: () => void; fullSite: () => void }) {
   const [tab, setTab] = useState<"today" | "care" | "messages" | "day" | "more">("today");
   const [waiting, setWaiting] = useState(0);
+  useEffect(() => {
+    const go = (t: string) => { const k = ({ today: "today", messages: "messages", day: "day", more: "more", care: "care" } as Record<string, typeof tab>)[t]; if (k) setTab(k); };
+    const q = new URLSearchParams(window.location.search).get("tab");
+    if (q) go(q);
+    const onMsg = (e: MessageEvent) => { if (e.data && typeof e.data.openTab === "string") go(e.data.openTab); };
+    navigator.serviceWorker?.addEventListener("message", onMsg);
+    return () => navigator.serviceWorker?.removeEventListener("message", onMsg);
+  }, []);
   const refreshWaiting = useCallback(() => { api<unknown[]>("/api/care/messages/waiting").then((r) => setWaiting(r.length)).catch(() => undefined); }, []);
   useEffect(() => { refreshWaiting(); const t = setInterval(refreshWaiting, 60000); return () => clearInterval(t); }, [refreshWaiting]);
   const [today, setToday] = useState<Today | null>(null);

@@ -577,6 +577,12 @@ DEFAULTS.update(
             "Most phones a parent may be signed in on at once; the oldest is signed out",
             False,
         ),
+        "staff_push_enabled": (
+            False,
+            "operations",
+            "Send app notifications to staff phones (needs push keys; held while test mode is on)",
+            True,
+        ),
         "staff_idle_lock_minutes": (
             10,
             "operations",

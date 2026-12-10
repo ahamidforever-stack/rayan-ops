@@ -472,6 +472,11 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
+| GET | `/api/staff-app/push` | admin, director, office_assistant, teacher, substitute |  |  |
+| PUT | `/api/staff-app/push/preferences` | admin, director, office_assistant, teacher, substitute |  | PrefsIn |
+| POST | `/api/staff-app/push/subscribe` | admin, director, office_assistant, teacher, substitute |  | SubIn |
+| POST | `/api/staff-app/push/test` | admin, director, office_assistant, teacher, substitute |  |  |
+| POST | `/api/staff-app/push/unsubscribe` | admin, director, office_assistant, teacher, substitute |  | EndpointIn |
 | GET | `/api/staff-app/today` | admin, director, office_assistant, teacher, substitute |  |  |
 
 ## timeclock

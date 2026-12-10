@@ -89,7 +89,7 @@ def tick(provider, last_forecast: float) -> float:
         from .config import get_config
         from .services import push
 
-        if not get_setting(db, "push_enabled"):
+        if not (get_setting(db, "push_enabled") or get_setting(db, "staff_push_enabled")):
             return
         cfg = get_config()
         push.run_pending(db, push.get_push_provider(cfg), utcnow(), push.get_native_provider(cfg))

@@ -373,8 +373,8 @@ def push_state(db: Session = Depends(get_db), user: User = Depends(parent_user))
         "public_key": cfg.vapid_public_key if cfg.push_provider == "webpush" else "",
         "devices": push_svc.device_count(db, user.id),
         "prefs": push_svc.prefs_for(db, user.id),
-        "kinds": {k: v[0] for k, v in push_svc.KINDS.items() if k != "test"},
-        "locked": sorted(push_svc.ALWAYS_ON - {"test"}),
+        "kinds": {k: push_svc.KINDS[k][0] for k in push_svc.PARENT_KINDS},
+        "locked": sorted(push_svc.ALWAYS_ON - push_svc.TEST_KINDS),
         "test_mode": bool(get_setting(db, "test_mode")),
     }
 

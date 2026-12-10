@@ -45,7 +45,9 @@ def send(
     m = ParentMessage(child_id=child.id, sender_user_id=user.id, from_parent=from_parent, body=body, created_at=now)  # fmt: skip
     db.add(m)
     db.flush()
-    if not from_parent:
+    if from_parent:
+        push.notify_staff_on_shift(db, "staff_message", now, f"smsg-{m.id}")
+    else:
         push.notify_child(db, child, "message", now, f"msg-{m.id}")
         for g in families.guardians_of(db, child):
             if not g.email:

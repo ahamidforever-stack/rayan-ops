@@ -13,11 +13,12 @@ function keyBytes(b64: string): Uint8Array<ArrayBuffer> {
 const supported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
 /** Parents choose which notifications they get on this phone. */
-export default function Notifications() {
+export default function Notifications({ staff = false }: { staff?: boolean }) {
+  const base = staff ? "/api/staff-app" : "/api/parent";
   const [st, setSt] = useState<State | null>(null);
   const [here, setHere] = useState(false);
   const [note, setNote] = useState(""); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
-  const load = () => api<State>("/api/parent/push").then(setSt).catch((e) => setError((e as Error).message));
+  const load = () => api<State>(`${base}/push`).then(setSt).catch((e) => setError((e as Error).message));
   useEffect(() => {
     load();
     if (supported()) navigator.serviceWorker.getRegistration().then((r) => r?.pushManager.getSubscription()).then((s) => setHere(!!s)).catch(() => undefined);
@@ -34,7 +35,7 @@ export default function Notifications() {
       await navigator.serviceWorker.ready;
       const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(st.public_key) }));
       const j = sub.toJSON();
-      await api("/api/parent/push/subscribe", "POST", { endpoint: j.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth });
+      await api(`${base}/push/subscribe`, "POST", { endpoint: j.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth });
       setHere(true); setNote("Notifications are on for this phone."); load();
     } catch (e) { setError((e as Error).message); }
     setBusy(false);
@@ -43,25 +44,25 @@ export default function Notifications() {
     setError(""); setNote(""); setBusy(true);
     try {
       const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
-      if (sub) { await api("/api/parent/push/unsubscribe", "POST", { endpoint: sub.endpoint }); await sub.unsubscribe(); }
+      if (sub) { await api(`${base}/push/unsubscribe`, "POST", { endpoint: sub.endpoint }); await sub.unsubscribe(); }
       setHere(false); setNote("Notifications are off for this phone."); load();
     } catch (e) { setError((e as Error).message); }
     setBusy(false);
   }
   async function pref(kind: string, on: boolean) {
     setError("");
-    try { await api("/api/parent/push/preferences", "PUT", { prefs: { [kind]: on } }); load(); } catch (e) { setError((e as Error).message); }
+    try { await api(`${base}/push/preferences`, "PUT", { prefs: { [kind]: on } }); load(); } catch (e) { setError((e as Error).message); }
   }
   async function test() {
     setError(""); setNote("");
-    try { const r = await api<{ note: string }>("/api/parent/push/test", "POST"); setNote(r.note); } catch (e) { setError((e as Error).message); }
+    try { const r = await api<{ note: string }>(`${base}/push/test`, "POST"); setNote(r.note); } catch (e) { setError((e as Error).message); }
   }
   return (
     <section aria-label="Notifications">
       <h2>Notifications</h2>
       {!st.available ? <p>Notifications are not turned on at the center yet.</p> : (
         <>
-          <p>Get a short alert on this phone. Alerts never show your child's name, amounts or message words. Open the app to read the details.</p>
+          <p>{staff ? "Get a short alert on this phone. Alerts never show names, rooms, times or message words. Open the app to read the details." : "Get a short alert on this phone. Alerts never show your child's name, amounts or message words. Open the app to read the details."}</p>
           <p className="ok" role="status">{note}</p><p className="error" role="alert">{error}</p>
           {here ? <button onClick={turnOff} disabled={busy}>Turn off notifications on this phone</button> : <button onClick={turnOn} disabled={busy}>Turn on notifications</button>}
           {here && <button onClick={test}>Send me a test</button>}

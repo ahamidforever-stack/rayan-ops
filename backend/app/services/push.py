@@ -32,8 +32,18 @@ KINDS: dict[str, tuple[str, str, str]] = {
     "pickup": ("Answers to pickup requests and documents", "Your request has an answer.", "today"),
     "closure": ("Urgent closures and safety notices", "Urgent notice from the center.", "today"),
     "test": ("Test", "This is a test notification.", "more"),
-}
-ALWAYS_ON = {"closure", "test"}
+    # staff phone app (Phase 14d): wording is generic, never a name, room, time or message word
+    "staff_shift": ("New or changed schedule", "Your schedule has been updated.", "day"),
+    "staff_swap": ("Shift swap updates", "A shift swap needs your attention.", "day"),
+    "staff_message": ("Family messages waiting", "A family message is waiting for a reply.", "messages"),
+    "staff_callout": ("Cover and call-out changes", "A shift change needs your attention.", "day"),
+    "staff_test": ("Test", "This is a test notification.", "more"),
+}  # fmt: skip
+STAFF_KINDS = {"staff_shift", "staff_swap", "staff_message", "staff_callout", "staff_test"}
+TEST_KINDS = {"test", "staff_test"}
+PARENT_KINDS = [k for k in KINDS if k not in STAFF_KINDS and k not in TEST_KINDS]
+STAFF_PREF_KINDS = [k for k in KINDS if k in STAFF_KINDS and k not in TEST_KINDS]
+ALWAYS_ON = {"closure", "test", "staff_test"}
 TITLE = "Rayan Academy"
 MAX_DEVICES = 5
 
@@ -228,14 +238,16 @@ def get_push_provider(cfg: Config) -> PushProvider | None:
     return FakePushProvider()
 
 
-def prefs_for(db: Session, user_id: int) -> dict[str, bool]:
+def prefs_for(db: Session, user_id: int, staff: bool = False) -> dict[str, bool]:
     row = db.get(PushPref, user_id)
     saved = row.prefs if row else {}
-    return {k: bool(saved.get(k, True)) or k in ALWAYS_ON for k in KINDS if k != "test"}
+    kinds = STAFF_PREF_KINDS if staff else PARENT_KINDS
+    return {k: bool(saved.get(k, True)) or k in ALWAYS_ON for k in kinds}
 
 
-def set_prefs(db: Session, user_id: int, prefs: dict[str, bool]) -> dict[str, bool]:
-    bad = [k for k in prefs if k not in KINDS or k == "test"]
+def set_prefs(db: Session, user_id: int, prefs: dict[str, bool], staff: bool = False) -> dict[str, bool]:  # fmt: skip
+    allowed = STAFF_PREF_KINDS if staff else PARENT_KINDS
+    bad = [k for k in prefs if k not in allowed]
     if bad:
         raise PushError("unknown notification type: " + ", ".join(sorted(bad)))
     row = db.get(PushPref, user_id)
@@ -244,7 +256,7 @@ def set_prefs(db: Session, user_id: int, prefs: dict[str, bool]) -> dict[str, bo
         db.add(row)
     row.prefs = {**row.prefs, **{k: bool(v) for k, v in prefs.items() if k not in ALWAYS_ON}}
     db.flush()
-    return prefs_for(db, user_id)
+    return prefs_for(db, user_id, staff)
 
 
 def subscribe(db: Session, user_id: int, endpoint: str, p256dh: str, auth: str) -> PushSubscription:
@@ -290,11 +302,12 @@ def notify_user(
     db: Session, user_id: int, kind: str, now: dt.datetime, key: str, *, urgent: bool = False
 ) -> PushMessage | None:
     """Queue one notification. Returns None when nothing is queued (off, no device, turned off by the parent)."""
-    if kind not in KINDS or not get_setting(db, "push_enabled"):
+    staff = kind in STAFF_KINDS
+    if kind not in KINDS or not get_setting(db, "staff_push_enabled" if staff else "push_enabled"):
         return None
     if device_count(db, user_id) == 0:
         return None
-    if kind not in ALWAYS_ON and not prefs_for(db, user_id).get(kind, True):
+    if kind not in ALWAYS_ON and not prefs_for(db, user_id, staff).get(kind, True):
         return None
     if db.query(PushMessage).filter_by(user_id=user_id, key=key).first():
         return None  # already queued for this event
@@ -322,6 +335,21 @@ def notify_child(db: Session, child: Child, kind: str, now: dt.datetime, key: st
     return notify_guardians(db, families.guardians_of(db, child), kind, now, key, urgent=urgent)
 
 
+def notify_staff_on_shift(db: Session, kind: str, now: dt.datetime, key: str) -> int:
+    """Notify the staff who have a published shift today (for example, a family message is waiting)."""
+    from ..models import Schedule, Shift
+    from . import timeclock as tc
+
+    day = tc.local_date(db, now)
+    ids = {
+        uid
+        for (uid,) in db.query(Shift.user_id)
+        .join(Schedule)
+        .filter(Schedule.status == "published", Shift.date == day, Shift.status == "scheduled")
+    }
+    return sum(1 for uid in sorted(ids) if notify_user(db, uid, kind, now, f"{key}-{uid}"))
+
+
 def payload_for(kind: str) -> dict:
     _, text, tab = KINDS[kind]
     return {"title": TITLE, "body": text, "tab": tab, "kind": kind}
@@ -332,7 +360,7 @@ def run_pending(db: Session, provider: PushProvider | None, now: dt.datetime, na
     out = {"sent": 0, "failed": 0, "expired": 0, "waiting": 0}
     if (
         (provider is None and native is None)
-        or not get_setting(db, "push_enabled")
+        or not (get_setting(db, "push_enabled") or get_setting(db, "staff_push_enabled"))
         or get_setting(db, "test_mode")
     ):
         return out

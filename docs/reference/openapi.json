@@ -15711,6 +15711,181 @@
     ]
    }
   },
+  "/api/staff-app/push": {
+   "get": {
+    "operationId": "push_state_api_staff_app_push_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push State Api Staff App Push Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Push State",
+    "tags": [
+     "staff-app"
+    ]
+   }
+  },
+  "/api/staff-app/push/preferences": {
+   "put": {
+    "operationId": "push_preferences_api_staff_app_push_preferences_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrefsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Preferences Api Staff App Push Preferences Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Push Preferences",
+    "tags": [
+     "staff-app"
+    ]
+   }
+  },
+  "/api/staff-app/push/subscribe": {
+   "post": {
+    "operationId": "push_subscribe_api_staff_app_push_subscribe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Subscribe Api Staff App Push Subscribe Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Push Subscribe",
+    "tags": [
+     "staff-app"
+    ]
+   }
+  },
+  "/api/staff-app/push/test": {
+   "post": {
+    "operationId": "push_test_api_staff_app_push_test_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Test Api Staff App Push Test Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Push Test",
+    "tags": [
+     "staff-app"
+    ]
+   }
+  },
+  "/api/staff-app/push/unsubscribe": {
+   "post": {
+    "operationId": "push_unsubscribe_api_staff_app_push_unsubscribe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EndpointIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Unsubscribe Api Staff App Push Unsubscribe Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Push Unsubscribe",
+    "tags": [
+     "staff-app"
+    ]
+   }
+  },
   "/api/staff-app/today": {
    "get": {
     "description": "My shifts today (published schedule only), room counts and the idle-lock setting.\n\nRoom status carries counts only: no child or staff names.",
