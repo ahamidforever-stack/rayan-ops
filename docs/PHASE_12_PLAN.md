@@ -1,6 +1,6 @@
 # Phase 12 plan: parent mobile app (installable app, Brightwheel-style)
 
-Status: **12a approved; 12d approved; 12e built and tested, waiting for the director's approval.** Nothing is built yet.
+Status: **12a approved; 12d approved; 12e approved. Phase 12 is complete.** Nothing is built yet.
 
 Roadmap: Phases 0 to 11 and the time clock are done. **Phase 12 (this)** makes the parent side feel like the app parents already use. Phase 13 (optional) puts the same app in the Apple and Google stores.
 
