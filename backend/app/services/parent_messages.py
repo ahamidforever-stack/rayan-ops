@@ -140,3 +140,17 @@ def oversight(db: Session, now: dt.datetime) -> list[dict]:
             "waiting_hours": waiting, "late": waiting is not None and waiting > target,
         })  # fmt: skip
     return sorted(out, key=lambda r: r["last_at"], reverse=True)
+
+
+def waiting(db: Session, now: dt.datetime) -> list[dict]:
+    """Conversations where the family had the last word, longest wait first (for the teacher phone app).
+    Reading this list never marks anything as read and carries no message text."""
+    rows = [
+        {
+            "child_id": r["child_id"], "child": r["child"], "unread": r["unread_by_staff"],
+            "waiting_hours": r["waiting_hours"], "late": r["late"], "last_at": r["last_at"],
+        }
+        for r in oversight(db, now)
+        if r["last_from_parent"]
+    ]  # fmt: skip
+    return sorted(rows, key=lambda r: -float(r["waiting_hours"] or 0))

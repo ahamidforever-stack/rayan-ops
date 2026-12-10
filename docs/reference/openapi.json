@@ -6713,6 +6713,33 @@
     ]
    }
   },
+  "/api/care/messages/waiting": {
+   "get": {
+    "description": "Family messages still waiting for a reply, longest wait first. No message text.",
+    "operationId": "waiting_api_care_messages_waiting_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Waiting Api Care Messages Waiting Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Waiting",
+    "tags": [
+     "care"
+    ]
+   }
+  },
   "/api/care/messages/{cid}": {
    "get": {
     "operationId": "read_thread_api_care_messages__cid__get",

@@ -123,7 +123,7 @@ FLOOR_ONLY = {
     ("POST", "/api/care/children/{cid}/entries"), ("POST", "/api/care/entries/{eid}/void"),
     ("POST", "/api/care/children/{cid}/publish"), ("POST", "/api/care/bulk"),
     ("POST", "/api/care/children/{cid}/photos"), ("GET", "/api/care/photos/{pid}"),
-    ("POST", "/api/care/photos/{pid}/void"), ("GET", "/api/care/messages/inbox"),
+    ("POST", "/api/care/photos/{pid}/void"), ("GET", "/api/care/messages/inbox"), ("GET", "/api/care/messages/waiting"),
     ("GET", "/api/care/messages/{cid}"), ("POST", "/api/care/messages/{cid}"),
     ("GET", "/api/announcements"), ("POST", "/api/announcements"),
     ("GET", "/api/announcements/photos/{pid}"), ("POST", "/api/announcements/{aid}/void"),

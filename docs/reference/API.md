@@ -112,6 +112,7 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/care/messages/inbox` | admin, director, office_assistant, teacher, substitute |  |  |
 | GET | `/api/care/messages/oversight` | admin, director |  |  |
 | GET | `/api/care/messages/oversight/{cid}` | admin, director |  |  |
+| GET | `/api/care/messages/waiting` | admin, director, office_assistant, teacher, substitute |  |  |
 | GET | `/api/care/messages/{cid}` | admin, director, office_assistant, teacher, substitute |  |  |
 | POST | `/api/care/messages/{cid}` | admin, director, office_assistant, teacher, substitute |  | MessageIn |
 | GET | `/api/care/photos/{pid}` | admin, director, office_assistant, teacher, substitute |  |  |

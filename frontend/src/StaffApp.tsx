@@ -3,7 +3,8 @@ import { api, User } from "./api";
 import { CheckOut, Row } from "./Attendance";
 import Announcements from "./Announcements";
 import StaffCare from "./StaffCare";
-import Incidents from "./Incidents";
+import StaffIncidents from "./StaffIncidents";
+import StaffMessages from "./StaffMessages";
 import Meals from "./Meals";
 import Safety from "./Safety";
 import MySchedule from "./MySchedule";
@@ -129,7 +130,7 @@ function More({ user, onLogout, fullSite }: { user: User; onLogout: () => void; 
   return (
     <>
       <p><button className="secondary" onClick={() => setPage("menu")}>Back to More</button></p>
-      {page === "incidents" && <Incidents user={user} />}
+      {page === "incidents" && <StaffIncidents />}
       {page === "announce" && <Announcements user={user} />}
       {page === "safety" && <Safety user={user} />}
       {page === "meals" && <Meals user={user} />}
@@ -140,22 +141,26 @@ function More({ user, onLogout, fullSite }: { user: User; onLogout: () => void; 
 }
 
 export default function StaffApp({ user, onLogout, fullSite }: { user: User; onLogout: () => void; fullSite: () => void }) {
-  const [tab, setTab] = useState<"today" | "care" | "day" | "more">("today");
+  const [tab, setTab] = useState<"today" | "care" | "messages" | "day" | "more">("today");
+  const [waiting, setWaiting] = useState(0);
+  const refreshWaiting = useCallback(() => { api<unknown[]>("/api/care/messages/waiting").then((r) => setWaiting(r.length)).catch(() => undefined); }, []);
+  useEffect(() => { refreshWaiting(); const t = setInterval(refreshWaiting, 60000); return () => clearInterval(t); }, [refreshWaiting]);
   const [today, setToday] = useState<Today | null>(null);
   useEffect(() => { api<Today>("/api/staff-app/today").then(setToday).catch(() => undefined); }, []);
   useIdleLock(today?.idle_lock_minutes ?? 0, onLogout);
-  const tabs: [typeof tab, string][] = [["today", "Today"], ["care", "Care"], ["day", "My day"], ["more", "More"]];
+  const tabs: [typeof tab, string][] = [["today", "Today"], ["care", "Care"], ["messages", "Messages"], ["day", "My day"], ["more", "More"]];
   return (
     <div className="staffapp">
       <header><strong>Rayan Academy</strong> <span>{user.name}</span></header>
       <main>
         {tab === "today" && <Roster today={today} />}
         {tab === "care" && <StaffCare mine={{ room_ids: (today?.my_shifts ?? []).map((s) => s.room_id).filter((x): x is number => x !== null), names: today?.my_rooms ?? [] }} />}
+        {tab === "messages" && <StaffMessages onChanged={refreshWaiting} />}
         {tab === "day" && <><MyDay /><MySchedule user={user} /></>}
         {tab === "more" && <More user={user} onLogout={onLogout} fullSite={fullSite} />}
       </main>
       <nav className="tabbar" aria-label="Main">
-        {tabs.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>{l}</button>)}
+        {tabs.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>{l}{k === "messages" && waiting > 0 ? ` (${waiting})` : ""}</button>)}
       </nav>
     </div>
   );

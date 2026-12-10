@@ -43,3 +43,11 @@ Not tested on real phones. A native store app for staff is a later decision afte
 - **Photos:** only for children whose family agreed to photos (shown plainly when not); one child per photo; the file picker offers the camera or the photo library on a phone. The server still re-encodes photos, removes location data and refuses a child without consent.
 - Uses the existing, already tested care endpoints (`/api/care/day`, `/bulk`, `/children/{id}/entries`, `/photos`, `/publish`). New browser test `e2e/phase14b.spec.ts` (taps, disabled until ticked, undo, child page, accessibility scans).
 - Not tested on a real phone camera. Messages stay on the desktop Daily care screen until 14c.
+
+## 14b approved 10 Dec.
+
+## 14c built (10 Dec 2026), awaiting approval
+- **Messages tab** (new fifth tab, with a count of families waiting): families whose last message has no reply yet, longest wait first, with New and Late badges (late uses `message_reply_target_hours`). Open one to read the thread and reply; or choose any child under "Write to a family". New endpoint `GET /api/care/messages/waiting` (teachers and substitutes only; no message text; reading the list marks nothing read). Directors and admin still supervise everything on the Family messages screen. Any teacher can answer any family, as before.
+- **Incidents on the phone** (More, Incidents; `StaffIncidents.tsx`): a short report form (child, type, how serious, where, what happened, what you did, medical attention) using the same rules and the same endpoints as the desktop screen, then cards for the last 14 days with the "Parent not told yet" warning and big buttons to record how the parent was told (in person, phone, in the app, email) and to share it in the app.
+- Tests: 3 backend (`tests/test_phase14c.py`, and the security sweep lists the new route), 2 phone browser tests (`e2e/phase14c.spec.ts`, with accessibility scans on the new screens).
+- Not done: staff notifications when a family message arrives (14d). Not tried on a real phone.

@@ -251,6 +251,12 @@ def inbox(db: Session = Depends(get_db), _: User = Depends(FLOOR)) -> list[dict]
     return parent_messages.inbox(db)
 
 
+@router.get("/messages/waiting")
+def waiting(db: Session = Depends(get_db), _: User = Depends(FLOOR)) -> list[dict]:
+    """Family messages still waiting for a reply, longest wait first. No message text."""
+    return parent_messages.waiting(db, utcnow())
+
+
 @router.get("/messages/{cid}")
 def read_thread(cid: int, db: Session = Depends(get_db), user: User = Depends(FLOOR)) -> list[dict]:
     c = _child(db, cid)

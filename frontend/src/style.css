@@ -132,3 +132,11 @@ button.secondary { background: #fff; color: #1f4e5f; border: 1px solid #1f4e5f; 
 .thumb img { height: 110px; border-radius: 8px; display: block; }
 .filebtn { display: inline-block; padding: 12px 14px; border: 1px dashed #1f4e5f; border-radius: 10px; }
 .staffapp textarea, .staffapp .panel input:not([type=checkbox]) { width: 100%; box-sizing: border-box; font-size: 16px; }
+
+/* Teacher phone app: messages and incidents (Phase 14c) */
+.kid.late { border-left: 6px solid #c62828; }
+.thread { list-style: none; padding: 0; }
+.thread li { border-radius: 10px; padding: 8px 12px; margin: 8px 0; max-width: 92%; }
+.thread li p { margin: 4px 0 0; white-space: pre-wrap; }
+.thread .from-parent { background: #eaf2f5; }
+.thread .from-staff { background: #f1f8e9; margin-left: auto; }
