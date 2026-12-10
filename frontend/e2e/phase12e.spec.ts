@@ -13,6 +13,7 @@ test("parent asks for a one-time pickup and sends a record; the director answers
   const day = new Date(); day.setDate(day.getDate() + 2);
   await page.setViewportSize({ width: 390, height: 780 });
   await signIn(page, "demoparent01@demo.example");
+  await page.getByRole("region", { name: "My children" }).getByRole("button").first().click();
   await page.getByRole("button", { name: /^Someone else picks up/ }).first().click();
   await page.getByLabel("Full name").fill(who);
   await page.getByLabel("Phone").fill("555-0199");
@@ -21,6 +22,7 @@ test("parent asks for a one-time pickup and sends a record; the director answers
   await expect(page.getByText(/Request sent/)).toBeVisible();
   await clean(page, "parent pickup request");
 
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Paperwork" }).click();
   await page.getByRole("button", { name: /^Send a record for/ }).first().click();
   await page.getByLabel(/File \(PDF or photo\)/).setInputFiles({ name: "shots.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 demo") });
   await page.getByRole("button", { name: "Send", exact: true }).click();

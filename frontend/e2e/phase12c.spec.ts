@@ -15,6 +15,7 @@ test("parent writes from the Messages tab, a teacher replies, the director super
   const nav = page.getByRole("navigation", { name: "Main" });
   await nav.getByRole("button", { name: /^Messages/ }).click();
   await expect(page.getByRole("heading", { name: "Messages", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /^About / }).first().click();
   await page.getByLabel("Your message").first().fill(text);
   await page.getByRole("button", { name: "Send message" }).first().click();
   await expect(page.getByText(text)).toBeVisible();

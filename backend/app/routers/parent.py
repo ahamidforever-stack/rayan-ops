@@ -106,6 +106,27 @@ def me(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict
             "checkin_enabled": bool(get_setting(db, "parent_checkin_enabled"))}  # fmt: skip
 
 
+class DailyEmailIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    daily_report_email: bool
+
+
+@router.get("/preferences")
+def my_preferences(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:
+    return {"daily_report_email": _guardian(db, user).daily_report_email}
+
+
+@router.put("/preferences")
+def set_preferences(
+    body: DailyEmailIn, db: Session = Depends(get_db), user: User = Depends(parent_user)
+) -> dict:
+    g = _guardian(db, user)
+    g.daily_report_email = body.daily_report_email
+    audit.log(db, user, "update", "guardian_preferences", g.id)
+    db.commit()
+    return {"daily_report_email": g.daily_report_email}
+
+
 @router.get("/children/{child_id}/attendance")
 def history(
     child_id: int, days: int = 14, db: Session = Depends(get_db), user: User = Depends(parent_user)

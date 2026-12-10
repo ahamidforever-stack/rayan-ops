@@ -38,6 +38,7 @@ test("director screens", async ({ page }) => {
 
 test("parent reads the daily update and an incident, and can message", async ({ page }) => {
   await signIn(page, "demoparent01@demo.example");
+  await page.getByRole("region", { name: "My children" }).getByRole("button").first().click();
   await page.getByRole("button", { name: /Daily updates for/ }).first().click();
   await expect(page.getByText("A happy, busy day (sample).")).toBeVisible();
   await clean(page, "parent updates");

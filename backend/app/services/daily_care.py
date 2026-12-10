@@ -122,7 +122,7 @@ def publish(
     rep.summary, rep.published_at, rep.published_by_id = summary, now, user.id
     db.flush()
     for g in families.guardians_of(db, child):
-        if not g.email:
+        if not g.email or not g.daily_report_email:
             continue
         try:
             notifications.enqueue(

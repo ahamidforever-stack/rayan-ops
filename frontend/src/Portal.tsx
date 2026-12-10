@@ -232,6 +232,17 @@ function Invoices({ onNote }: { onNote: (m: string) => void }) {
     <section aria-label="Invoices and payments">
       <h2>Invoices and payments</h2>
       <p className="error" role="alert">{error}</p>
+      {(() => {
+        const past = rows.filter((r) => r.status === "overdue"); const cur = rows.filter((r) => r.status === "open" || r.status === "partial");
+        const sum = (l: Inv[]) => l.reduce((n, r) => n + r.family_balance, 0);
+        return (
+          <dl className="paysummary" aria-label="Balance summary">
+            <div><dt>Total due</dt><dd><strong>{usd(sum(past) + sum(cur))}</strong></dd></div>
+            <div><dt>{past.length} past due {past.length === 1 ? "invoice" : "invoices"}</dt><dd>{usd(sum(past))}</dd></div>
+            <div><dt>{cur.length} current {cur.length === 1 ? "invoice" : "invoices"}</dt><dd>{usd(sum(cur))}</dd></div>
+          </dl>
+        );
+      })()}
       {rows.length === 0 && <p>You have no invoices right now.</p>}
       {rows.length > 0 && (
         <table aria-label="Your invoices">
@@ -285,14 +296,68 @@ function Invoices({ onNote }: { onNote: (m: string) => void }) {
   );
 }
 
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
+type Thread = { id: number; name: string; last: Msg | null };
+
+/** One list of conversations, newest first, with an unread dot. */
+function Inbox({ kids, onOpen }: { kids: Me["children"]; onOpen: (id: number) => void }) {
+  const [rows, setRows] = useState<Thread[] | null>(null);
+  useEffect(() => {
+    Promise.all(kids.map(async (c) => {
+      const m = await api<Msg[]>(`/api/parent/children/${c.id}/messages`).catch(() => [] as Msg[]);
+      return { id: c.id, name: c.name, last: m.length ? m[m.length - 1] : null };
+    })).then(setRows);
+  }, [kids.map((k) => `${k.id}:${k.unread_messages}`).join(",")]);
+  if (!rows) return <p>Loading...</p>;
+  const sorted = [...rows].sort((a, b) => (b.last?.created_at ?? "").localeCompare(a.last?.created_at ?? ""));
+  return (
+    <ul className="childlist" aria-label="Conversations">
+      {sorted.map((t) => {
+        const unread = kids.find((k) => k.id === t.id)?.unread_messages ?? 0;
+        return (
+          <li key={t.id}>
+            <button className="childrow" onClick={() => onOpen(t.id)}>
+              <span className="avatar" aria-hidden="true">{initials(t.name)}</span>
+              <span className="grow"><strong>About {t.name}</strong><br /><small>{t.last ? `${t.last.from_parent ? "You" : t.last.sender}: ${t.last.body}`.slice(0, 80) : "No messages yet. Tap to write to the teachers."}</small></span>
+              {unread > 0 && <span className="badge" aria-label={`${unread} unread`}>{unread}</span>}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ParentSettings() {
+  const [on, setOn] = useState<boolean | null>(null); const [note, setNote] = useState(""); const [error, setError] = useState("");
+  useEffect(() => { api<{ daily_report_email: boolean }>("/api/parent/preferences").then((r) => setOn(r.daily_report_email)).catch((e) => setError((e as Error).message)); }, []);
+  async function change(v: boolean) {
+    setError(""); setNote("");
+    try { const r = await api<{ daily_report_email: boolean }>("/api/parent/preferences", "PUT", { daily_report_email: v }); setOn(r.daily_report_email); setNote(v ? "Daily report emails are on." : "Daily report emails are off. You can still read reports in the app."); }
+    catch (e) { setError((e as Error).message); }
+  }
+  return (
+    <section aria-label="Settings">
+      <h2>Settings</h2>
+      {on !== null && <p><label><input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} /> Email me the daily report</label></p>}
+      <p className="ok" role="status">{note}</p><p className="error" role="alert">{error}</p>
+    </section>
+  );
+}
+
+type TabKey = "today" | "messages" | "pay" | "paperwork" | "more";
+const TABS: TabKey[] = ["today", "messages", "pay", "paperwork", "more"];
+
 export default function Portal({ user, onLogout }: { user: User; onLogout: () => void }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState(""); const [note, setNote] = useState("");
-  const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "messages" | "incidents" | "agreements" | "absence" | "pickup" | "docs" } | null>(null);
+  const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "incidents" | "agreements" | "absence" | "pickup" | "docs" } | null>(null);
+  const [kid, setKid] = useState<number | null>(null);
+  const [thread, setThread] = useState<number | null>(null);
   const [hist, setHist] = useState<Hist[]>([]);
-  const [tab, setTab] = useState<"today" | "messages" | "pay" | "more">(new URLSearchParams(window.location.search).has("pay") ? "pay" : "today");
+  const [tab, setTab] = useState<TabKey>(new URLSearchParams(window.location.search).has("pay") ? "pay" : "today");
   useEffect(() => {
-    const go = (t: string) => { if (t === "today" || t === "messages" || t === "pay" || t === "more") setTab(t); };
+    const go = (t: string) => { if ((TABS as string[]).includes(t)) setTab(t as TabKey); };
     const q = new URLSearchParams(window.location.search).get("tab"); if (q) go(q);
     const onMsg = (e: MessageEvent) => { if (e.data && typeof e.data.openTab === "string") go(e.data.openTab); };
     navigator.serviceWorker?.addEventListener("message", onMsg);
@@ -310,77 +375,113 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
     setOpen({ id, what: "history" });
     setHist(await api<Hist[]>(`/api/parent/children/${id}/attendance`));
   }
+  const goTab = (k: TabKey) => { setTab(k); setNote(""); setError(""); setOpen(null); setKid(null); setThread(null); window.scrollTo(0, 0); };
+  const child = me?.children.find((c) => c.id === kid) ?? null;
+  const threadKid = me?.children.find((c) => c.id === thread) ?? null;
+  const title = tab === "pay" ? "Payments" : tab === "messages" ? "Messages" : tab === "more" ? "More" : tab === "paperwork" ? "Paperwork" : child ? child.name : `Welcome${me ? `, ${me.guardian.name}` : ""}`;
+  const needsAction = me?.checkin_enabled ? me.children.filter((c) => (c.today.status === "here" && c.can_pickup) || c.today.status === "not_here_yet" || c.today.status === "picked_up" || c.today.status === "absent") : [];
   return (
     <>
       <header className="appbar"><strong>Rayan Academy</strong><span>{user.name}</span></header>
       <main className="portal">
-        <h1>{tab === "pay" ? "Pay" : tab === "messages" ? "Messages" : tab === "more" ? "More" : `Welcome${me ? `, ${me.guardian.name}` : ""}`}</h1>
+        <h1>{title}</h1>
         <p className="ok" role="status">{note}</p><p className="error" role="alert">{error}</p>
         {tab === "pay" && me && <Invoices onNote={setNote} />}
-        {tab === "messages" && me && (me.children.length === 0 ? <p>No children are linked to your account yet.</p> : me.children.map((c) => (
-          <section key={c.id} aria-label={`Messages for ${c.name}`}>
+        {tab === "messages" && me && (me.children.length === 0 ? <p>No children are linked to your account yet.</p> : threadKid ? (
+          <section aria-label={`Messages for ${threadKid.name}`}>
+            <p><button onClick={() => setThread(null)}>All conversations</button></p>
+            <h2>About {threadKid.name}</h2>
+            <p><small>Your message goes to {threadKid.name}'s teachers. The director can also see conversations. For anything urgent, please call the front desk.</small></p>
+            <Messages childId={threadKid.id} name={threadKid.name} onRead={load} />
+          </section>
+        ) : <Inbox kids={me.children} onOpen={setThread} />)}
+        {tab === "paperwork" && me && (me.children.length === 0 ? <p>No children are linked to your account yet.</p> : me.children.map((c) => (
+          <section key={c.id} aria-label={`Paperwork for ${c.name}`}>
             <h2>{c.name}</h2>
-            <p><small>Your message goes to {c.name}'s teachers. The director can also see conversations. For anything urgent, please call the front desk.</small></p>
-            <Messages childId={c.id} name={c.name} onRead={load} />
+            <p>
+              <button onClick={() => setOpen({ id: c.id, what: "agreements" })}>Agreements for {c.name}</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "health" })}>Health information for {c.name}</button>{" "}
+              <button onClick={() => setOpen({ id: c.id, what: "docs" })}>Send a record for {c.name}</button>
+            </p>
+            {open?.id === c.id && open.what === "agreements" && <Agreements childId={c.id} name={c.name} />}
+            {open?.id === c.id && open.what === "health" && <HealthForm childId={c.id} name={c.name} />}
+            {open?.id === c.id && open.what === "docs" && <Documents childId={c.id} name={c.name} />}
           </section>
         )))}
         {tab === "more" && (
           <>
             <Calendar />
+            <ParentSettings />
             <Notifications />
             <InstallHelp />
             <section aria-label="Account"><h2>Your account</h2><p>Signed in as {user.name}.</p><button onClick={onLogout}>Sign out</button></section>
           </>
         )}
-        {tab === "today" && me && <Announcements />}
+        {tab === "today" && me && !child && <Announcements />}
         {tab === "today" && me && me.children.length === 0 && <p>No children are linked to your account yet. Please ask the front desk.</p>}
-        {tab === "today" && me?.children.map((c) => (
-          <section key={c.id} aria-label={c.name}>
-            <h2>{c.name}</h2>
-            <p><strong>{LABEL[c.today.status]}</strong>
-              {c.today.checked_in_at && <> · in at {time(c.today.checked_in_at)}</>}
-              {c.today.checked_out_at && <> · out at {time(c.today.checked_out_at)}{c.today.picked_up_by ? ` with ${c.today.picked_up_by}` : ""}</>}</p>
-            {me.checkin_enabled && (c.today.status === "not_here_yet" || c.today.status === "picked_up" || c.today.status === "absent") && <button onClick={() => act(c.id, "check-in", c.name)}>Check {c.name} in</button>}
-            {me.checkin_enabled && c.today.status === "here" && c.can_pickup && <button onClick={() => act(c.id, "check-out", c.name)}>Check {c.name} out</button>}
+        {tab === "today" && me && !child && me.children.length > 0 && (
+          <section aria-label="My children">
+            <h2>My children</h2>
+            <ul className="childlist">
+              {me.children.map((c) => (
+                <li key={c.id}>
+                  <button className="childrow" onClick={() => { setKid(c.id); setOpen(null); window.scrollTo(0, 0); }}>
+                    <span className="avatar" aria-hidden="true">{initials(c.name)}</span>
+                    <span className="grow"><strong>{c.name}</strong><br /><small>{LABEL[c.today.status]}</small></span>
+                    {c.unread_messages > 0 && <span className="badge" aria-label={`${c.unread_messages} unread messages`}>{c.unread_messages}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {tab === "today" && me && child && (
+          <section aria-label={child.name}>
+            <p><button onClick={() => { setKid(null); setOpen(null); }}>All children</button></p>
+            <h2>{child.name}</h2>
+            <p><strong>{LABEL[child.today.status]}</strong>
+              {child.today.checked_in_at && <> · in at {time(child.today.checked_in_at)}</>}
+              {child.today.checked_out_at && <> · out at {time(child.today.checked_out_at)}{child.today.picked_up_by ? ` with ${child.today.picked_up_by}` : ""}</>}</p>
+            {me.checkin_enabled && (child.today.status === "not_here_yet" || child.today.status === "picked_up" || child.today.status === "absent") && <button onClick={() => act(child.id, "check-in", child.name)}>Check {child.name} in</button>}
+            {me.checkin_enabled && child.today.status === "here" && child.can_pickup && <button onClick={() => act(child.id, "check-out", child.name)}>Check {child.name} out</button>}
             {!me.checkin_enabled && <p><small>Please check in and out at the front desk.</small></p>}
             <p>
-              <button onClick={() => showHistory(c.id)}>Recent days for {c.name}</button>{" "}
-              <button onClick={() => setOpen({ id: c.id, what: "updates" })}>Daily updates for {c.name}</button>{" "}
-              <button onClick={() => setOpen({ id: c.id, what: "messages" })}>Messages about {c.name}{c.unread_messages ? ` (${c.unread_messages} new)` : ""}</button>{" "}
-              <button onClick={() => setOpen({ id: c.id, what: "incidents" })}>Incident reports for {c.name}</button>{" "}
-              <button onClick={() => setOpen({ id: c.id, what: "agreements" })}>Agreements for {c.name}</button>{" "}
-              <button onClick={() => setOpen({ id: c.id, what: "health" })}>Health information for {c.name}</button>{" "}
-              <button onClick={() => setOpen({ id: c.id, what: "absence" })}>{c.name} will be away</button>{" "}
-              <button onClick={() => setOpen({ id: c.id, what: "pickup" })}>Someone else picks up {c.name}</button>{" "}
-              <button onClick={() => setOpen({ id: c.id, what: "docs" })}>Send a record for {c.name}</button>
+              <button onClick={() => showHistory(child.id)}>Recent days for {child.name}</button>{" "}
+              <button onClick={() => setOpen({ id: child.id, what: "updates" })}>Daily updates for {child.name}</button>{" "}
+              <button onClick={() => { setThread(child.id); setTab("messages"); setKid(null); }}>Messages about {child.name}{child.unread_messages ? ` (${child.unread_messages} new)` : ""}</button>{" "}
+              <button onClick={() => setOpen({ id: child.id, what: "incidents" })}>Incident reports for {child.name}</button>{" "}
+              <button onClick={() => setOpen({ id: child.id, what: "absence" })}>{child.name} will be away</button>{" "}
+              <button onClick={() => setOpen({ id: child.id, what: "pickup" })}>Someone else picks up {child.name}</button>
             </p>
-            {open?.id === c.id && open.what === "history" && (
+            {open?.id === child.id && open.what === "history" && (
               hist.length === 0 ? <p>No visits in the last two weeks.</p> : (
-                <table aria-label={`Recent days for ${c.name}`}>
+                <table aria-label={`Recent days for ${child.name}`}>
                   <thead><tr><th>Day</th><th>Status</th><th>In</th><th>Out</th></tr></thead>
                   <tbody>{hist.map((h, i) => <tr key={i}><td>{h.day}</td><td>{h.status === "absent" ? "Absent" : "Present"}</td><td>{time(h.checked_in_at)} {h.dropped_off_by && <small>{h.dropped_off_by}</small>}</td><td>{time(h.checked_out_at)} {h.picked_up_by && <small>{h.picked_up_by}</small>}</td></tr>)}</tbody>
                 </table>
               )
             )}
-            {open?.id === c.id && open.what === "updates" && (
+            {open?.id === child.id && open.what === "updates" && (
               <>
-                <p><label><input type="checkbox" checked={c.photo_consent} onChange={async (e) => { try { await api(`/api/parent/children/${c.id}/photo-consent`, "PUT", { photo_consent: e.target.checked }); load(); } catch (err) { setError((err as Error).message); } }} /> Teachers may add photos of {c.name} to daily updates</label></p>
-                <Updates childId={c.id} name={c.name} />
+                <p><label><input type="checkbox" checked={child.photo_consent} onChange={async (e) => { try { await api(`/api/parent/children/${child.id}/photo-consent`, "PUT", { photo_consent: e.target.checked }); load(); } catch (err) { setError((err as Error).message); } }} /> Teachers may add photos of {child.name} to daily updates</label></p>
+                <Updates childId={child.id} name={child.name} />
               </>
             )}
-            {open?.id === c.id && open.what === "agreements" && <Agreements childId={c.id} name={c.name} />}
-            {open?.id === c.id && open.what === "incidents" && <Incidents childId={c.id} name={c.name} />}
-            {open?.id === c.id && open.what === "messages" && <Messages childId={c.id} name={c.name} onRead={load} />}
-            {open?.id === c.id && open.what === "health" && <HealthForm childId={c.id} name={c.name} />}
-            {open?.id === c.id && open.what === "absence" && <AbsenceForm childId={c.id} name={c.name} onChange={load} />}
-            {open?.id === c.id && open.what === "pickup" && <PickupRequests childId={c.id} name={c.name} />}
-            {open?.id === c.id && open.what === "docs" && <Documents childId={c.id} name={c.name} />}
+            {open?.id === child.id && open.what === "incidents" && <Incidents childId={child.id} name={child.name} />}
+            {open?.id === child.id && open.what === "absence" && <AbsenceForm childId={child.id} name={child.name} onChange={load} />}
+            {open?.id === child.id && open.what === "pickup" && <PickupRequests childId={child.id} name={child.name} />}
           </section>
-        ))}
+        )}
       </main>
+      {me?.checkin_enabled && needsAction.length > 0 && tab !== "messages" && (
+        <div className="checkinbar" role="region" aria-label="Check in or out">
+          <span>{needsAction.length === 1 ? `${needsAction[0].name}: ${LABEL[needsAction[0].today.status]}` : "Check your children in or out"}</span>
+          <button onClick={() => { if (needsAction.length === 1) { setTab("today"); setKid(needsAction[0].id); setOpen(null); } else goTab("today"); window.scrollTo(0, 0); }}>Check in/out</button>
+        </div>
+      )}
       <nav className="tabbar" aria-label="Main">
-        {([["today", "Today"], ["messages", unread ? `Messages (${unread})` : "Messages"], ["pay", "Pay"], ["more", "More"]] as const).map(([k, label]) => (
-          <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => { setTab(k); setNote(""); setError(""); window.scrollTo(0, 0); }}>{label}</button>
+        {([["today", "Home"], ["messages", unread ? `Messages (${unread})` : "Messages"], ["pay", "Payments"], ["paperwork", "Paperwork"], ["more", "More"]] as [TabKey, string][]).map(([k, label]) => (
+          <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => goTab(k)}>{label}</button>
         ))}
       </nav>
     </>

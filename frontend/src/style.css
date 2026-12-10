@@ -86,3 +86,18 @@ tfoot th { border-top: 2px solid #90a4ae; }
 .tabbar button.on { color: #1f4e5f; font-weight: 700; border-top-color: #1f4e5f; background: #eaf2f5; }
 .portal section button { margin-right: 4px; }
 @media (max-width: 600px) { .portal h1 { font-size: 22px; } .portal section { padding: 12px; } .portal section p button { display: block; width: 100%; margin: 6px 0; text-align: left; } }
+
+.childlist { list-style: none; margin: 0; padding: 0; border: 1px solid #c9d1d9; border-radius: 10px; overflow: hidden; background: #fff; }
+.childlist li + li { border-top: 1px solid #e3e8ec; }
+.portal button.childrow { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 10px 14px; border: 0; background: transparent; text-align: left; border-radius: 0; color: inherit; }
+.childrow .grow { flex: 1; min-width: 0; }
+.avatar { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #e8edf1; color: #37474f; font-weight: 700; flex: none; }
+.childrow .badge { background: #1f4e5f; color: #fff; border-radius: 999px; padding: 2px 9px; font-weight: 700; }
+.paysummary { margin: 0 0 12px; border: 1px solid #c9d1d9; border-radius: 10px; background: #fff; }
+.paysummary div { display: flex; justify-content: space-between; padding: 10px 14px; }
+.paysummary div + div { border-top: 1px solid #e3e8ec; }
+.paysummary dt, .paysummary dd { margin: 0; }
+.checkinbar { position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; background: #f3f6f8; border-top: 1px solid #c9d1d9; z-index: 19; }
+.checkinbar button { margin: 0; min-height: 44px; background: #1f4e5f; color: #fff; border: 0; border-radius: 8px; padding: 0 16px; font-size: 16px; }
+.portal { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+@media (max-width: 420px) { .tabbar button { font-size: 13px; padding: 0 2px; } }

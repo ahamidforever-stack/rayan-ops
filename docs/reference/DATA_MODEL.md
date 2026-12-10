@@ -558,6 +558,7 @@ Unique together: child_id, day
 | email | VARCHAR(255) | yes | index |
 | phone | VARCHAR(40) | yes |  |
 | language | VARCHAR(5) | no | default 'en' |
+| daily_report_email | BOOLEAN | no | default True |
 | user_id | INTEGER | yes | FK users.id, unique |
 | active | BOOLEAN | no | default True |
 | created_at | DATETIME | no |  |

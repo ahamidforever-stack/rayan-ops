@@ -10,6 +10,7 @@ async function clean(page: Page, where: string) {
 
 test("parent signs the agreement, the director signs for the center", async ({ page, browser }) => {
   await signIn(page, "demoparent01@demo.example");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Paperwork" }).click();
   await page.getByRole("button", { name: /^Agreements for/ }).first().click();
   await page.getByRole("button", { name: /^Open Enrollment agreement/ }).click();
   await expect(page.getByText(/ENROLLMENT AGREEMENT/)).toBeVisible();

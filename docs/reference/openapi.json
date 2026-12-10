@@ -726,6 +726,20 @@
     "title": "CreateIn",
     "type": "object"
    },
+   "DailyEmailIn": {
+    "additionalProperties": false,
+    "properties": {
+     "daily_report_email": {
+      "title": "Daily Report Email",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "daily_report_email"
+    ],
+    "title": "DailyEmailIn",
+    "type": "object"
+   },
    "DayHoursIn": {
     "properties": {
      "date": {
@@ -13053,6 +13067,70 @@
      }
     },
     "summary": "Me",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/preferences": {
+   "get": {
+    "operationId": "my_preferences_api_parent_preferences_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response My Preferences Api Parent Preferences Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "My Preferences",
+    "tags": [
+     "parent"
+    ]
+   },
+   "put": {
+    "operationId": "set_preferences_api_parent_preferences_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DailyEmailIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Set Preferences Api Parent Preferences Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Preferences",
     "tags": [
      "parent"
     ]

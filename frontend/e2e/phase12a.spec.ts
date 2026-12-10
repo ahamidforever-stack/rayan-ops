@@ -25,11 +25,11 @@ test("the app can be installed: manifest, icons and a private-data-safe service 
 test("parent app on a phone: bottom menu, no sideways scrolling, install help, sign out", async ({ page }) => {
   await signIn(page, "demoparent01@demo.example");
   const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("button", { name: "Today" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: /Welcome/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await clean(page, "phone today");
-  await nav.getByRole("button", { name: "Pay" }).click();
+  await nav.getByRole("button", { name: "Payments" }).click();
   await expect(page.getByRole("table", { name: "Your invoices" })).toBeVisible();
   await clean(page, "phone pay");
   await nav.getByRole("button", { name: "More" }).click();

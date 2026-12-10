@@ -168,3 +168,14 @@ def test_calendar_shows_closures_events_and_own_items_only(world):
     assert len(cal["my_absences"]) == 1
     world["office"].post(f"/api/desk/events/{e.json()['id']}/void")
     assert world["pa"].get("/api/parent/calendar").json()["events"] == []
+
+
+def test_daily_report_email_switch(world):
+    pa = world["pa"]
+    assert pa.get("/api/parent/preferences").json() == {"daily_report_email": True}
+    assert pa.put("/api/parent/preferences", json={"daily_report_email": False}).json() == {"daily_report_email": False}  # fmt: skip
+    assert pa.get("/api/parent/preferences").json()["daily_report_email"] is False
+    assert (
+        pa.put("/api/parent/preferences", json={"daily_report_email": "x", "extra": 1}).status_code
+        == 422
+    )

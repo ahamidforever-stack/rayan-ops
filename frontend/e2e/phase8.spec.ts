@@ -31,6 +31,7 @@ test("a parent sees only the family portal and can open health info", async ({ p
   await signIn(page, "demoparent01@demo.example");
   await expect(page.getByRole("heading", { name: /Welcome/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Operations", exact: true })).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: "Paperwork" }).click();
   await page.getByRole("button", { name: /Health information for/ }).first().click();
   await expect(page.getByRole("button", { name: "Save health information" })).toBeVisible();
   await clean(page, "parent portal");

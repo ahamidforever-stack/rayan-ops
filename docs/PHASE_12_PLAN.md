@@ -70,3 +70,8 @@ Store listing, live video, real-time chat, in-app billing for anything but invoi
 
 ## Proposed order inside the phase
 12a app shell, install and phone layout; 12b Today, daily notes and photos; 12c messages and announcements; 12d notifications; 12e absence, pickup people, forms, calendar. I would stop for your approval after each part.
+
+
+## 12f: layout polish (after reviewing Brightwheel screens)
+
+Home is a list of children (avatar, status, unread badge) with a page per child; Messages is one inbox; Payments has a balance summary; Paperwork gathers agreements, health information and records; More has the calendar, settings (daily report email switch), notifications and install help; a check-in bar appears when parent check-in is on. Skipped on purpose: parent directory (privacy), message translation (English only for now), required autopay (needs attorney review).

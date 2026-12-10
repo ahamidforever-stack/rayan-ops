@@ -163,7 +163,7 @@ def notify_user(
     send_after = quiet_hours.next_allowed(db, now, urgent)
     held = bool(get_setting(db, "test_mode"))
     m = PushMessage(
-        user_id=user_id, kind=kind, key=key, urgent=urgent, send_after=send_after,
+        user_id=user_id, kind=kind, key=key, urgent=urgent, send_after=send_after, created_at=now,
         status="held" if held else "pending", error="test mode is on" if held else None,
     )  # fmt: skip
     db.add(m)
