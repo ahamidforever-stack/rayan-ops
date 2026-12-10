@@ -1,5 +1,15 @@
 # Status and remaining work (updated 9 December 2026)
 
+## Update, 10 December 2026: Phases 12 and 13 added and approved
+Built, tested and approved since 9 December: Phase 12 (parent app as an installable web app, invitations, announcements and photos, web push, absence reports, one-time pickup people, family documents, family calendar, Brightwheel-style layout, friendlier Settings screen) and Phase 13 backend (bearer-token phone sign-in, native push through FCM, app links, in-app account closing request, store privacy draft). Migrations now run to 0024.
+
+Measured on 10 December 2026: **401 backend tests pass; 38 browser tests pass**; ruff, format, mypy and `alembic check` clean; generated references current. Coverage was not re-measured; the 9 December figure was 89%.
+
+**Still only tried against a fake:** Stripe, real email and text delivery, Google Calendar, Firebase push, and anything on a real iPhone or Android (push on iPhone needs HTTPS and a Home Screen install).
+**Not done:** real-phone and cross-browser tests, the pilot, a restore drill on the production host, attorney review (agreement, auto-pay, photo consent, privacy draft), native Spanish and Arabic review, director approval of the email templates, Odoo-menu comparison.
+**Not built, by choice:** the store apps themselves (decision after the pilot; `docs/PARENT_APP_HANDOVER.md`), Stripe live mode, late fees, payment plans, invoice PDFs, state-payment import.
+**Developer's first steps:** `docs/RUNBOOK.md` (upgrade sections through Phase 13), then `docs/PILOT_CHECKLIST.md`.
+
 ## Update, 9 December 2026: Phases 7 to 11 added and approved
 Since the 1 December review the following were built, tested, documented and approved by the president (see each `docs/PHASE_n_PLAN.md` and `DEMO_PHASE_n.md`): Phase 7 finance; Phase 8 parent portal, check-in board, health records, primary caregivers; Phase 9 incidents, daily care and CACFP meals, parent updates and messages, photos with consent, room-wide entries, safety audits; Phase 10 enrollment agreements with built-in e-sign; Phase 11 invoices (weekly or monthly per child), payments received, Stripe hosted pages (test mode only), auto-pay and refunds. Migrations now run to 0017.
 

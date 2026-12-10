@@ -34,13 +34,15 @@ backend/app/
                      children, timeclock, insights (dashboard, forecast, reports), calendar, sms, extras
   services/          business logic (no HTTP): leads, followups, notifications, quiet_hours,
                      requirements (ratios), scheduling (CP-SAT solver), forecast, metrics, reports,
-                     timeclock, training, waitlist, sms, calendar_feed, calendar_sync, extras, settings_service
+                     timeclock, training, waitlist, sms, calendar_feed, calendar_sync, extras, settings_service,
+                     plus Phases 7 to 13: finance, billing, payments, contracts, incidents, daily_care, families,
+                     family_desk, push, mobile_auth, photos, announcements, attendance
   worker.py          loop: follow-ups, email queue, training and staffing alerts, waitlist offers, calendar sync
   backup.py          create / verify / restore / prune
   loadtest.py        load test harness
   seed*.py           starting data; demo data (fake) only outside production
-backend/alembic/     migrations 0001 to 0009 (named unique indexes; SQLite uses batch mode)
-backend/tests/       163 test functions (183 cases), SQLite in memory, fake clock via `now` arguments
+backend/alembic/     migrations 0001 to 0024 (named unique indexes; SQLite uses batch mode)
+backend/tests/       401 tests (10 Dec 2026), SQLite in memory, fake clock via `now` arguments
 frontend/src/        one file per screen; api.ts handles CSRF
 frontend/e2e/        Playwright smoke tests and axe accessibility scans
 deploy/              nginx examples, production docker compose
@@ -78,14 +80,23 @@ Development: `make dev` (Docker) or run `uvicorn app.main:app --reload`, `python
 - Run exactly one worker. On PostgreSQL a second worker exits at start-up (advisory lock); each worker job is isolated so one failure never stops email sending.
 - Settings and email wording marked "needs confirmation" in `docs/ASSUMPTIONS.md` are the director's decisions.
 
-## Phase 8 (pending approval)
+## Phase 8 (approved)
 Parent portal, attendance board, health records, primary caregivers. See `docs/PHASE_8_PLAN.md`, `docs/ASSUMPTIONS.md`. Migration 0012. New roles: parent. Dependencies: `any_user`, `current_user` (staff only), `parent_user` in `app/deps.py`.
 
-## Phase 9 (pending approval)
+## Phase 9 (approved)
 Incidents, daily care and CACFP, parent updates and messages, safety audits. Migration 0013. Services: `incidents.py`, `daily_care.py`, `parent_messages.py`, `safety.py`. Routers: `incidents`, `care`, `safety`, plus new `/api/parent/children/{id}/updates|incidents|messages`. See `docs/PHASE_9_PLAN.md`.
 
-## Phase 10 (pending approval)
+## Phase 10 (approved)
 Enrollment agreements with e-sign. Migration 0015. Service `contracts.py`, router `contracts`, parent routes under `/api/parent/children/{id}/contracts`. See `docs/PHASE_10_PLAN.md`.
 
-## Phase 11 (pending approval)
+## Phase 11 (approved)
 Invoices, payments, Stripe hosted pages (test mode) and auto-pay. Migration 0016. Services: `billing.py` (invoices, balances, desk payments), `payments.py` (checkout, webhook events, auto-pay run, refunds), `payment_providers.py` (fake and Stripe). Routers: `billing` (director and admin) and the public `/api/webhooks/stripe`, plus `/api/parent/invoices`, `/autopay`, `/checkout`. Worker step "auto-pay". See `docs/PHASE_11_PLAN.md`.
+
+## Phase 12 (approved)
+Parent app as an installable web app (PWA) and family tools. 12a install and layout, 12b invitations and password reset, 12c announcements and photo handling, 12d web push (VAPID) and notification choices, 12e absence reports, one-time pickup people, family document uploads and the family calendar, 12f Brightwheel-style layout (Home, Messages, Payments, Paperwork, More tabs; daily email switch). Migrations 0017 to 0021. Services: `families.py`, `family_desk.py`, `push.py`, `photos.py`, `announcements.py`. Frontend: `Portal.tsx`, `FamilyTools.tsx`, `FamilyDesk.tsx` (staff "Family desk" tab), `Notifications.tsx`, `Install.tsx`, a friendlier `Settings.tsx` (topic groups, search). See `docs/PHASE_12_PLAN.md`; the parent screens are described for a mobile developer in `docs/PARENT_APP_HANDOVER.md`.
+
+## Phase 13 (approved 10 Dec 2026): backend for a store app
+13a bearer-token phone sign-in with refresh rotation and reuse detection (`services/mobile_auth.py`, `routers/mobile.py`, migration 0022, settings `mobile_access_minutes`, `mobile_refresh_days`, `mobile_max_devices`). 13b native push through FCM HTTP v1 (`services/push.py`: `FcmProvider`, `FakeNativeProvider`; migration 0023; production needs `FCM_PROJECT_ID` and `FCM_SERVICE_ACCOUNT_FILE`, the key kept outside the repo). 13c app links (`routers/wellknown.py`, needs `IOS_APP_ID`, `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256`), in-app account closing requests (`DeletionRequest`, migration 0024, director/admin decide in Family desk). None of this has been run on a real phone or against real Firebase. See `docs/PHASE_13_PLAN.md`.
+
+## Where things stand (10 Dec 2026)
+Backend 401 tests pass, 38 browser tests pass, ruff, format, mypy and `alembic check` clean, generated references current. Still untested against real services: Stripe, Postmark, Twilio, Google Calendar, Firebase, and real phones. Public use waits on the director and attorney items in `docs/PILOT_CHECKLIST.md` and `docs/DIRECTOR_GO_LIVE_PACK.md`.
