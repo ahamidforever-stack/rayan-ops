@@ -1002,6 +1002,51 @@ class Announcement(Base):
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
     voided: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     voided_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    urgent: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false()
+    )  # a closure or safety notice
+
+
+class PushSubscription(Base):
+    """One phone or browser that agreed to notifications. Holds the push address only."""
+
+    __tablename__ = "push_subscriptions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    endpoint: Mapped[str] = mapped_column(String(600), unique=True)
+    p256dh: Mapped[str] = mapped_column(String(200))
+    auth: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class PushPref(Base):
+    """Which kinds of notification a parent wants. Missing = everything on."""
+
+    __tablename__ = "push_prefs"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    prefs: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class PushMessage(Base):
+    """A notification waiting to go out, or the record of one. Never holds names, amounts or message text."""
+
+    __tablename__ = "push_messages"
+    __table_args__ = (UniqueConstraint("user_id", "key", name="uq_push_user_key"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    key: Mapped[str] = mapped_column(String(80))
+    status: Mapped[str] = mapped_column(
+        String(10), default="pending", index=True
+    )  # pending | sent | held | failed | expired
+    urgent: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    send_after: Mapped[dt.datetime] = mapped_column(UTCDateTime)
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    sent_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    error: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
 
 class AnnouncementPhoto(Base):

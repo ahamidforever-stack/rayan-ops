@@ -335,6 +335,11 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | GET | `/api/parent/invoices/{invoice_id}` | parent_user |  |  |
 | POST | `/api/parent/invoices/{invoice_id}/pay` | parent_user |  |  |
 | GET | `/api/parent/me` | parent_user |  |  |
+| GET | `/api/parent/push` | parent_user |  |  |
+| PUT | `/api/parent/push/preferences` | parent_user |  | PrefsIn |
+| POST | `/api/parent/push/subscribe` | parent_user |  | SubIn |
+| POST | `/api/parent/push/test` | parent_user |  |  |
+| POST | `/api/parent/push/unsubscribe` | parent_user |  | EndpointIn |
 
 ## public
 

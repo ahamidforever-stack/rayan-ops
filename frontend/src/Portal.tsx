@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import InstallHelp from "./Install";
+import Notifications from "./Notifications";
 import { api, User } from "./api";
 
 type Today = { status: "not_here_yet" | "here" | "picked_up" | "absent"; checked_in_at: string | null; checked_out_at: string | null; picked_up_by: string | null };
@@ -289,6 +290,13 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
   const [open, setOpen] = useState<{ id: number; what: "history" | "health" | "updates" | "messages" | "incidents" | "agreements" } | null>(null);
   const [hist, setHist] = useState<Hist[]>([]);
   const [tab, setTab] = useState<"today" | "messages" | "pay" | "more">(new URLSearchParams(window.location.search).has("pay") ? "pay" : "today");
+  useEffect(() => {
+    const go = (t: string) => { if (t === "today" || t === "messages" || t === "pay" || t === "more") setTab(t); };
+    const q = new URLSearchParams(window.location.search).get("tab"); if (q) go(q);
+    const onMsg = (e: MessageEvent) => { if (e.data && typeof e.data.openTab === "string") go(e.data.openTab); };
+    navigator.serviceWorker?.addEventListener("message", onMsg);
+    return () => navigator.serviceWorker?.removeEventListener("message", onMsg);
+  }, []);
   const unread = me ? me.children.reduce((n, c) => n + c.unread_messages, 0) : 0;
   const load = () => api<Me>("/api/parent/me").then(setMe).catch((e) => setError((e as Error).message));
   useEffect(() => { load(); }, []);
@@ -317,6 +325,7 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
         )))}
         {tab === "more" && (
           <>
+            <Notifications />
             <InstallHelp />
             <section aria-label="Account"><h2>Your account</h2><p>Signed in as {user.name}.</p><button onClick={onLogout}>Sign out</button></section>
           </>

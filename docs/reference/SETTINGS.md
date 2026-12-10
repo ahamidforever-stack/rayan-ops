@@ -84,6 +84,8 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | `primary_caregiver_room` | `"Infant"` | operations | yes | Children in this room should each have one primary caregiver. |
 | `public_base_url` | `"http://localhost:8000"` | system |  | Base URL for unsubscribe links |
 | `punch_rounding_minutes` | `0` | operations | yes | Round clock times to the nearest N minutes when adding up hours (0 = exact). Confirm with your accountant |
+| `push_enabled` | `false` | operations | yes | Send app notifications to families (needs push keys; held while test mode is on) |
+| `push_expire_hours` | `24` | operations |  | Hours after which a notification that could not be sent is dropped |
 | `quiet_hours_end` | `"08:00"` | operations | yes | No messages before this local time |
 | `quiet_hours_start` | `"18:00"` | operations | yes | No messages after this local time |
 | `rate_sheet_reminder_days` | `14` | operations |  | Remind the team N days before rates end |

@@ -219,6 +219,11 @@
       "maxLength": 120,
       "title": "Title",
       "type": "string"
+     },
+     "urgent": {
+      "default": false,
+      "title": "Urgent",
+      "type": "boolean"
      }
     },
     "required": [
@@ -806,6 +811,21 @@
      }
     },
     "title": "EndIn",
+    "type": "object"
+   },
+   "EndpointIn": {
+    "additionalProperties": false,
+    "properties": {
+     "endpoint": {
+      "maxLength": 600,
+      "title": "Endpoint",
+      "type": "string"
+     }
+    },
+    "required": [
+     "endpoint"
+    ],
+    "title": "EndpointIn",
     "type": "object"
    },
    "ExpenseIn": {
@@ -2082,6 +2102,23 @@
     "title": "PinIn",
     "type": "object"
    },
+   "PrefsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "prefs": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "title": "Prefs",
+      "type": "object"
+     }
+    },
+    "required": [
+     "prefs"
+    ],
+    "title": "PrefsIn",
+    "type": "object"
+   },
    "PreviewIn": {
     "properties": {
      "context": {
@@ -3087,6 +3124,33 @@
      "status"
     ],
     "title": "StatusIn",
+    "type": "object"
+   },
+   "SubIn": {
+    "additionalProperties": false,
+    "properties": {
+     "auth": {
+      "maxLength": 100,
+      "title": "Auth",
+      "type": "string"
+     },
+     "endpoint": {
+      "maxLength": 600,
+      "title": "Endpoint",
+      "type": "string"
+     },
+     "p256dh": {
+      "maxLength": 200,
+      "title": "P256Dh",
+      "type": "string"
+     }
+    },
+    "required": [
+     "endpoint",
+     "p256dh",
+     "auth"
+    ],
+    "title": "SubIn",
     "type": "object"
    },
    "SwapDecide": {
@@ -11926,6 +11990,182 @@
      }
     },
     "summary": "Me",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/push": {
+   "get": {
+    "operationId": "push_state_api_parent_push_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push State Api Parent Push Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Push State",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/push/preferences": {
+   "put": {
+    "operationId": "push_preferences_api_parent_push_preferences_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrefsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Preferences Api Parent Push Preferences Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Push Preferences",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/push/subscribe": {
+   "post": {
+    "operationId": "push_subscribe_api_parent_push_subscribe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Subscribe Api Parent Push Subscribe Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Push Subscribe",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/push/test": {
+   "post": {
+    "description": "Queue a test notification for this family's own devices.",
+    "operationId": "push_test_api_parent_push_test_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Test Api Parent Push Test Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Push Test",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/push/unsubscribe": {
+   "post": {
+    "operationId": "push_unsubscribe_api_parent_push_unsubscribe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EndpointIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Push Unsubscribe Api Parent Push Unsubscribe Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Push Unsubscribe",
     "tags": [
      "parent"
     ]

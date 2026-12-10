@@ -34,6 +34,7 @@ from ..services import contracts as cs
 from ..services import health as hs
 from ..services import incidents as inc_svc
 from ..services import parent_messages as pm
+from ..services import push as push_svc
 from ..services import timeclock as tc
 from ..services.billing import BillingError
 from ..services.payment_providers import FakeProvider, PaymentProviderError, get_payment_provider
@@ -314,6 +315,81 @@ def view_photo(
     if p is None or p.child_id != c.id or p.voided or rep is None or rep.published_at is None:
         raise HTTPException(404, "photo not found")
     return Response(p.data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+class SubIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    endpoint: str = Field(max_length=600)
+    p256dh: str = Field(max_length=200)
+    auth: str = Field(max_length=100)
+
+
+class EndpointIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    endpoint: str = Field(max_length=600)
+
+
+class PrefsIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    prefs: dict[str, bool]
+
+
+def _push(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except push_svc.PushError as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@router.get("/push")
+def push_state(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:
+    cfg = get_config()
+    return {
+        "available": cfg.push_provider != "off" and bool(get_setting(db, "push_enabled")),
+        "public_key": cfg.vapid_public_key if cfg.push_provider == "webpush" else "",
+        "devices": push_svc.device_count(db, user.id),
+        "prefs": push_svc.prefs_for(db, user.id),
+        "kinds": {k: v[0] for k, v in push_svc.KINDS.items() if k != "test"},
+        "locked": sorted(push_svc.ALWAYS_ON - {"test"}),
+        "test_mode": bool(get_setting(db, "test_mode")),
+    }
+
+
+@router.post("/push/subscribe", status_code=201)
+def push_subscribe(body: SubIn, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    _guardian(db, user)
+    _push(push_svc.subscribe, db, user.id, body.endpoint, body.p256dh, body.auth)
+    audit.log(db, user, "create", "push_subscription", user.id)
+    db.commit()
+    return {"devices": push_svc.device_count(db, user.id)}
+
+
+@router.post("/push/unsubscribe")
+def push_unsubscribe(body: EndpointIn, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    push_svc.unsubscribe(db, user.id, body.endpoint)
+    audit.log(db, user, "delete", "push_subscription", user.id)
+    db.commit()
+    return {"devices": push_svc.device_count(db, user.id)}
+
+
+@router.put("/push/preferences")
+def push_preferences(body: PrefsIn, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:  # fmt: skip
+    prefs = _push(push_svc.set_prefs, db, user.id, body.prefs)
+    db.commit()
+    return {"prefs": prefs}
+
+
+@router.post("/push/test")
+def push_test(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> dict:
+    """Queue a test notification for this family's own devices."""
+    if not get_setting(db, "push_enabled"):
+        raise HTTPException(409, "notifications are not turned on yet; please ask the front desk")
+    now = utcnow()
+    m = push_svc.notify_user(db, user.id, "test", now, f"test-{now:%Y%m%d%H%M%S%f}", urgent=True)
+    db.commit()
+    if m is None:
+        raise HTTPException(409, "turn on notifications on this phone first")
+    return {"status": m.status, "note": "Test mode is on, so nothing real is sent." if m.status == "held" else "It should arrive within a minute."}  # fmt: skip
 
 
 @router.get("/announcements")

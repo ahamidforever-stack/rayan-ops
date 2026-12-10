@@ -26,6 +26,7 @@ async def post_announcement(
     body: str = Form(max_length=2000),
     room_id: int | None = Form(default=None),
     children_shown: str = Form(default="", max_length=500),  # comma separated child ids
+    urgent: bool = Form(default=False),
     files: list[UploadFile] = File(default=[]),
     db: Session = Depends(get_db),
     user: User = Depends(FLOOR),
@@ -34,9 +35,11 @@ async def post_announcement(
         ids = [int(x) for x in children_shown.split(",") if x.strip()]
     except ValueError as e:
         raise HTTPException(422, "children shown must be a list of ids") from e
+    if urgent and user.role not in MANAGERS:
+        raise HTTPException(403, "only the director or office can send an urgent notice")
     raws = [await f.read(photos.MAX_BYTES + 1) for f in files if f.filename]
     try:
-        a = svc.create(db, user, title, body, room_id, ids, raws)
+        a = svc.create(db, user, title, body, room_id, ids, raws, urgent)
     except svc.AnnouncementError as e:
         raise HTTPException(422, str(e)) from e
     audit.log(db, user, "create", "announcement", a.id, after={"room_id": a.room_id, "photos": len(raws)})  # fmt: skip

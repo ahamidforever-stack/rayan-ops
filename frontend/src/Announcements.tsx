@@ -10,6 +10,7 @@ export default function Announcements({ user }: { user: User }) {
   const [kids, setKids] = useState<Kid[]>([]);
   const [title, setTitle] = useState(""); const [body, setBody] = useState(""); const [room, setRoom] = useState("");
   const [files, setFiles] = useState<File[]>([]); const [shown, setShown] = useState<number[]>([]);
+  const [urgent, setUrgent] = useState(false);
   const [error, setError] = useState(""); const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
   const manager = ["admin", "director", "office_assistant"].includes(user.role);
   const load = () => api<Row[]>("/api/announcements").then(setRows).catch((e) => setError((e as Error).message));
@@ -22,8 +23,8 @@ export default function Announcements({ user }: { user: User }) {
   async function send(e: FormEvent) {
     e.preventDefault(); setError(""); setNote(""); setBusy(true);
     try {
-      await uploadForm("/api/announcements", { title, body, ...(room ? { room_id: room } : {}), children_shown: shown.join(",") }, files);
-      setTitle(""); setBody(""); setFiles([]); setShown([]); setNote("Announcement sent to families."); load();
+      await uploadForm("/api/announcements", { title, body, ...(room ? { room_id: room } : {}), children_shown: shown.join(","), ...(urgent ? { urgent: "true" } : {}) }, files);
+      setTitle(""); setBody(""); setFiles([]); setShown([]); setUrgent(false); setNote("Announcement sent to families."); load();
     } catch (err) { setError((err as Error).message); }
     setBusy(false);
   }
@@ -56,6 +57,7 @@ export default function Announcements({ user }: { user: User }) {
             <p><small>Every child you choose must have photo consent on file, or the announcement will not send.</small></p>
           </fieldset>
         )}
+        {manager && <label><input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} /> Urgent closure or safety notice (alerts families at any hour)</label>}
         <button type="submit" disabled={busy}>Send announcement</button>
       </form>
       <h3>Recent announcements</h3>

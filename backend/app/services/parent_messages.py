@@ -6,7 +6,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..models import Child, ParentMessage, User
-from . import families, notifications
+from . import families, notifications, push
 from .settings_service import get_setting
 
 
@@ -46,6 +46,7 @@ def send(
     db.add(m)
     db.flush()
     if not from_parent:
+        push.notify_child(db, child, "message", now, f"msg-{m.id}")
         for g in families.guardians_of(db, child):
             if not g.email:
                 continue

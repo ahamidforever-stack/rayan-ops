@@ -20,7 +20,7 @@ from ..models import (
     Payment,
     User,
 )
-from . import notifications
+from . import notifications, push
 from . import timeclock as tc
 from .settings_service import get_setting
 
@@ -232,6 +232,8 @@ def remove_line(inv: Invoice, line_id: int) -> None:
 # ---------------------------------------------------------------- lifecycle
 def _email(db: Session, inv: Invoice, template: str, now: dt.datetime, key: str) -> bool:
     g, child = db.get(Guardian, inv.guardian_id), db.get(Child, inv.child_id)
+    if g is not None:
+        push.notify_guardians(db, [g], "invoice", now, f"inv-{template}-{key}")
     if g is None or child is None or not g.email:
         return False
     try:

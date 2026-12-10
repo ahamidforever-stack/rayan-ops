@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,8 +29,20 @@ class Config(BaseSettings):
     stripe_webhook_secret: str = ""
     stripe_allow_live: bool = False  # live keys are refused unless this is deliberately set
     public_base_url: str = "http://localhost:5173"  # where Stripe sends people back to
+    # push notifications for parents: "fake" records only (development and tests), "webpush" sends
+    # for real, "off" sends nothing. Keys: python -m app.services.push_keys (see the runbook).
+    push_provider: str = ""  # empty = "fake" in development and tests, "off" in production
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "mailto:office@example.org"
     session_hours: int = 12
     upload_dir: str = "uploads"
+
+    @model_validator(mode="after")
+    def _push_default(self) -> "Config":
+        if not self.push_provider:
+            self.push_provider = "off" if self.env == "production" else "fake"
+        return self
 
     @property
     def is_production(self) -> bool:
@@ -46,6 +59,12 @@ class Config(BaseSettings):
             problems.append("DATABASE_URL must be PostgreSQL in production")
         if self.email_provider not in ("postmark", "console"):
             problems.append("EMAIL_PROVIDER must be postmark (or console while testing)")
+        if self.push_provider not in ("off", "webpush"):
+            problems.append("PUSH_PROVIDER must be webpush or off in production")
+        if self.push_provider == "webpush" and not (
+            self.vapid_public_key and self.vapid_private_key
+        ):
+            problems.append("VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are needed when PUSH_PROVIDER=webpush")  # fmt: skip
         if self.payments_provider not in ("fake", "stripe"):
             problems.append("PAYMENTS_PROVIDER must be fake or stripe")
         if self.payments_provider == "stripe":

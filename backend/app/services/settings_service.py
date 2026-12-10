@@ -541,6 +541,18 @@ DEFAULTS.update(
             "Most photos on one announcement (everyone or one room)",
             False,
         ),
+        "push_enabled": (
+            False,
+            "operations",
+            "Send app notifications to families (needs push keys; held while test mode is on)",
+            True,
+        ),
+        "push_expire_hours": (
+            24,
+            "operations",
+            "Hours after which a notification that could not be sent is dropped",
+            False,
+        ),
         "message_reply_target_hours": (
             24,
             "operations",

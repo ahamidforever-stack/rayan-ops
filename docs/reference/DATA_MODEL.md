@@ -87,6 +87,9 @@ erDiagram
     children ||--o{ primary_caregivers : "child_id"
     users ||--o{ primary_caregivers : "user_id"
     users ||--o{ primary_caregivers : "created_by_id"
+    users ||--o{ push_messages : "user_id"
+    users ||--o{ push_prefs : "user_id"
+    users ||--o{ push_subscriptions : "user_id"
     rooms ||--o{ routine_tasks : "room_id"
     users ||--o{ schedules : "published_by_id"
     shifts ||--o{ shift_swaps : "shift_id"
@@ -141,6 +144,7 @@ erDiagram
 | created_at | DATETIME | no |  |
 | voided | BOOLEAN | no | default False |
 | voided_at | DATETIME | yes |  |
+| urgent | BOOLEAN | no | default False |
 
 ## attendance
 
@@ -757,6 +761,41 @@ Unique together: lead_id, item
 | end_date | DATE | yes |  |
 | voided | BOOLEAN | no | default False |
 | created_by_id | INTEGER | yes | FK users.id |
+
+## push_messages
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| user_id | INTEGER | no | FK users.id, index |
+| kind | VARCHAR(20) | no |  |
+| key | VARCHAR(80) | no |  |
+| status | VARCHAR(10) | no | index, default 'pending' |
+| urgent | BOOLEAN | no | default False |
+| send_after | DATETIME | no |  |
+| created_at | DATETIME | no |  |
+| sent_at | DATETIME | yes |  |
+| error | VARCHAR(200) | yes |  |
+
+Unique together: user_id, key
+
+## push_prefs
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| user_id | INTEGER | no | primary key, FK users.id |
+| prefs | JSON | no |  |
+
+## push_subscriptions
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| user_id | INTEGER | no | FK users.id, index |
+| endpoint | VARCHAR(600) | no | unique |
+| p256dh | VARCHAR(200) | no |  |
+| auth | VARCHAR(100) | no |  |
+| created_at | DATETIME | no |  |
 
 ## rate_sheets
 

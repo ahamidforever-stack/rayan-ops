@@ -84,6 +84,16 @@ def tick(provider, last_forecast: float) -> float:
         payments.run_autopay(db, get_payment_provider(get_config()), utcnow())
 
     _step("auto-pay", run(autopay))
+
+    def pushes(db):
+        from .config import get_config
+        from .services import push
+
+        if not get_setting(db, "push_enabled"):
+            return
+        push.run_pending(db, push.get_push_provider(get_config()), utcnow())
+
+    _step("app notifications", run(pushes))
     with SessionLocal() as db:
         minutes = float(get_setting(db, "forecast_alert_minutes"))
     if time.monotonic() - last_forecast >= minutes * 60:

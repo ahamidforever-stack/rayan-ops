@@ -15,7 +15,7 @@ from ..models import (
     User,
 )
 from . import attendance as att
-from . import families, notifications
+from . import families, notifications, push
 from . import requirements as req
 from . import timeclock as tc
 from .settings_service import get_setting
@@ -135,6 +135,7 @@ def publish(
             )  # fmt: skip
         except notifications.NotificationError:
             continue
+    push.notify_child(db, child, "update", now, f"daily-{rep.id}")
     return rep
 
 

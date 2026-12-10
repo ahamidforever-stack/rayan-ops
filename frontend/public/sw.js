@@ -2,7 +2,7 @@
 // Keeps ONLY the app page and its build files so the app opens fast and shows
 // a friendly message with no signal. It never stores /api, /u or /calendar
 // answers: children's data, messages and invoices are never kept on the phone by this file.
-const SHELL = "rayan-shell-v1";
+const SHELL = "rayan-shell-v2";
 const PRIVATE = /^\/(api|u|calendar|healthz)(\/|$)/;
 
 self.addEventListener("install", (e) => {
@@ -28,4 +28,22 @@ self.addEventListener("fetch", (e) => {
       return res;
     }));
   }
+});
+
+// Notifications. The text is generic by design (no names, amounts or message words);
+// details appear only after the parent opens the app and is signed in.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = {}; }
+  const title = typeof d.title === "string" ? d.title : "Rayan Academy";
+  const body = typeof d.body === "string" ? d.body : "You have an update.";
+  e.waitUntil(self.registration.showNotification(title, { body, icon: "/icon-192.png", badge: "/favicon-32.png", tag: typeof d.kind === "string" ? d.kind : "update", data: { tab: typeof d.tab === "string" ? d.tab : "today" } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const tab = (e.notification.data && e.notification.data.tab) || "today";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ("focus" in c) { c.postMessage({ openTab: tab }); return c.focus(); } }
+    return self.clients.openWindow("/?tab=" + encodeURIComponent(tab));
+  }));
 });

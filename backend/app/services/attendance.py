@@ -14,6 +14,7 @@ from ..models import (
     Room,
     User,
 )
+from . import push
 from . import requirements as req
 from . import timeclock as tc
 
@@ -66,6 +67,8 @@ def check_in(
     )  # fmt: skip
     db.add(row)
     db.flush()
+    if guardian is None:  # staff did it: tell the family (a parent's own tap needs no alert)
+        push.notify_child(db, child, "checkin", now, f"att-in-{row.id}")
     return row
 
 
@@ -128,6 +131,8 @@ def check_out(
     visit.out_by_user_id = user.id if user else None
     visit.picked_up_by = name
     visit.pickup_kind = kind
+    if guardian is None:
+        push.notify_child(db, child, "checkin", now, f"att-out-{visit.id}")
     return visit
 
 
