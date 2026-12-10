@@ -23,6 +23,15 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 | POST | `/api/users` | admin |  | UserIn |
 | PATCH | `/api/users/{user_id}` | admin |  | UserPatch |
 
+## announcements
+
+| Method | Path | Who | Query | Body |
+|---|---|---|---|---|
+| GET | `/api/announcements` | admin, director, office_assistant, teacher, substitute |  |  |
+| POST | `/api/announcements` | admin, director, office_assistant, teacher, substitute |  |  |
+| GET | `/api/announcements/photos/{pid}` | admin, director, office_assistant, teacher, substitute |  |  |
+| POST | `/api/announcements/{aid}/void` | admin, director, office_assistant, teacher, substitute |  |  |
+
 ## attendance
 
 | Method | Path | Who | Query | Body |
@@ -295,6 +304,8 @@ All state-changing calls need the `X-CSRF-Token` header (value of the `csrf_toke
 
 | Method | Path | Who | Query | Body |
 |---|---|---|---|---|
+| GET | `/api/parent/announcements` | parent_user |  |  |
+| GET | `/api/parent/announcements/photos/{photo_id}` | parent_user |  |  |
 | GET | `/api/parent/autopay` | parent_user |  |  |
 | POST | `/api/parent/autopay/off` | parent_user |  |  |
 | POST | `/api/parent/autopay/setup` | parent_user |  | AutoPayIn |

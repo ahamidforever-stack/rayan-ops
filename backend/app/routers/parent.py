@@ -11,6 +11,8 @@ from ..config import get_config
 from ..db import get_db
 from ..deps import parent_user
 from ..models import (
+    Announcement,
+    AnnouncementPhoto,
     Attendance,
     CarePhoto,
     Child,
@@ -25,6 +27,7 @@ from ..models import (
     User,
     utcnow,
 )
+from ..services import announcements as ann_svc
 from ..services import attendance as att
 from ..services import audit, billing, daily_care, families, payments
 from ..services import contracts as cs
@@ -309,6 +312,27 @@ def view_photo(
     p = db.get(CarePhoto, photo_id)
     rep = db.query(DailyReport).filter_by(child_id=c.id, day=p.day).one_or_none() if p else None
     if p is None or p.child_id != c.id or p.voided or rep is None or rep.published_at is None:
+        raise HTTPException(404, "photo not found")
+    return Response(p.data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+@router.get("/announcements")
+def announcements(db: Session = Depends(get_db), user: User = Depends(parent_user)) -> list[dict]:
+    return ann_svc.parent_list(db, _guardian(db, user))
+
+
+@router.get("/announcements/photos/{photo_id}")
+def announcement_photo(photo_id: int, db: Session = Depends(get_db), user: User = Depends(parent_user)) -> Response:  # fmt: skip
+    """Only for announcements this family may see, and only while every child shown still has consent."""
+    g = _guardian(db, user)
+    p = db.get(AnnouncementPhoto, photo_id)
+    a = db.get(Announcement, p.announcement_id) if p else None
+    if (
+        p is None
+        or a is None
+        or not ann_svc.visible_to_parent(db, g, a)
+        or not ann_svc.consent_ok(db, a)
+    ):
         raise HTTPException(404, "photo not found")
     return Response(p.data, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
 

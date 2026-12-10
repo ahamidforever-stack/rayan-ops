@@ -66,6 +66,27 @@ function Updates({ childId, name }: { childId: number; name: string }) {
   );
 }
 
+type News = { id: number; title: string; body: string; created_at: string; audience: string; photos: number[] };
+
+function Announcements() {
+  const [rows, setRows] = useState<News[] | null>(null);
+  useEffect(() => { api<News[]>("/api/parent/announcements").then(setRows).catch(() => setRows([])); }, []);
+  if (!rows || rows.length === 0) return null;
+  return (
+    <section aria-label="News from the center">
+      <h2>News from the center</h2>
+      {rows.slice(0, 5).map((n) => (
+        <article key={n.id}>
+          <h3>{n.title}</h3>
+          <p><small>{new Date(n.created_at).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}{n.audience !== "Everyone" ? ` · ${n.audience}` : ""}</small></p>
+          <p>{n.body}</p>
+          {n.photos.map((p) => <img key={p} src={`/api/parent/announcements/photos/${p}`} alt={`Photo for ${n.title}`} style={{ maxWidth: "100%", height: 180, margin: 4 }} />)}
+        </article>
+      ))}
+    </section>
+  );
+}
+
 const AGR_SAY: Record<string, string> = { sent: "Waiting for your signature", signed: "Signed by you, waiting for the center", executed: "Complete", declined: "Declined", void: "Cancelled", expired: "Expired" };
 
 function Agreements({ childId, name }: { childId: number; name: string }) {
@@ -292,6 +313,7 @@ export default function Portal({ user, onLogout }: { user: User; onLogout: () =>
             <section aria-label="Account"><h2>Your account</h2><p>Signed in as {user.name}.</p><button onClick={onLogout}>Sign out</button></section>
           </>
         )}
+        {tab === "today" && me && <Announcements />}
         {tab === "today" && me && me.children.length === 0 && <p>No children are linked to your account yet. Please ask the front desk.</p>}
         {tab === "today" && me?.children.map((c) => (
           <section key={c.id} aria-label={c.name}>

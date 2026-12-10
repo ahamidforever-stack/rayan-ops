@@ -182,6 +182,52 @@
     "title": "BillingIn",
     "type": "object"
    },
+   "Body_post_announcement_api_announcements_post": {
+    "properties": {
+     "body": {
+      "maxLength": 2000,
+      "title": "Body",
+      "type": "string"
+     },
+     "children_shown": {
+      "default": "",
+      "maxLength": 500,
+      "title": "Children Shown",
+      "type": "string"
+     },
+     "files": {
+      "default": [],
+      "items": {
+       "contentMediaType": "application/octet-stream",
+       "type": "string"
+      },
+      "title": "Files",
+      "type": "array"
+     },
+     "room_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Room Id"
+     },
+     "title": {
+      "maxLength": 120,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "body"
+    ],
+    "title": "Body_post_announcement_api_announcements_post",
+    "type": "object"
+   },
    "Body_upload_certificate_api_training_records__record_id__certificate_post": {
     "properties": {
      "file": {
@@ -4001,6 +4047,157 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/announcements": {
+   "get": {
+    "operationId": "list_announcements_api_announcements_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Announcements Api Announcements Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Announcements",
+    "tags": [
+     "announcements"
+    ]
+   },
+   "post": {
+    "operationId": "post_announcement_api_announcements_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_post_announcement_api_announcements_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Post Announcement Api Announcements Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Announcement",
+    "tags": [
+     "announcements"
+    ]
+   }
+  },
+  "/api/announcements/photos/{pid}": {
+   "get": {
+    "operationId": "view_photo_api_announcements_photos__pid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "pid",
+      "required": true,
+      "schema": {
+       "title": "Pid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "View Photo",
+    "tags": [
+     "announcements"
+    ]
+   }
+  },
+  "/api/announcements/{aid}/void": {
+   "post": {
+    "operationId": "void_announcement_api_announcements__aid__void_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "aid",
+      "required": true,
+      "schema": {
+       "title": "Aid",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Void Announcement Api Announcements  Aid  Void Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Void Announcement",
+    "tags": [
+     "announcements"
+    ]
+   }
+  },
   "/api/attendance/absent": {
    "post": {
     "operationId": "absent_api_attendance_absent_post",
@@ -10352,6 +10549,73 @@
     "summary": "Release Message",
     "tags": [
      "messaging"
+    ]
+   }
+  },
+  "/api/parent/announcements": {
+   "get": {
+    "operationId": "announcements_api_parent_announcements_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response Announcements Api Parent Announcements Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Announcements",
+    "tags": [
+     "parent"
+    ]
+   }
+  },
+  "/api/parent/announcements/photos/{photo_id}": {
+   "get": {
+    "description": "Only for announcements this family may see, and only while every child shown still has consent.",
+    "operationId": "announcement_photo_api_parent_announcements_photos__photo_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "photo_id",
+      "required": true,
+      "schema": {
+       "title": "Photo Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Announcement Photo",
+    "tags": [
+     "parent"
     ]
    }
   },

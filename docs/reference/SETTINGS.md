@@ -7,6 +7,8 @@ Every business number lives here, not in code. Scope `system`: admin only; `oper
 | Key | Default | Scope | Confirm | What it does |
 |---|---|---|---|---|
 | `alert_scenario` | `"expected"` | operations | yes | Scenario that triggers the urgent shortfall email: confirmed, expected or optimistic |
+| `announcement_photos_max` | `6` | operations |  | Most photos on one announcement (everyone or one room) |
+| `announcement_visible_days` | `30` | operations |  | Days an announcement stays visible to families |
 | `autopay_charge_hour` | `9` | operations | yes | Hour of day (center time, 0 to 23) when auto-pay charges are made. |
 | `autopay_max_attempts` | `3` | operations | yes | Times auto-pay will try one invoice (one try a day) before leaving it for the office. |
 | `autopay_notice_days` | `2` | operations | yes | Days between an invoice being issued and auto-pay charging it, so families get notice first. |

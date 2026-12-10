@@ -535,6 +535,23 @@ DEFAULTS.update(
 
 DEFAULTS.update(
     {
+        "announcement_photos_max": (
+            6,
+            "operations",
+            "Most photos on one announcement (everyone or one room)",
+            False,
+        ),
+        "announcement_visible_days": (
+            30,
+            "operations",
+            "Days an announcement stays visible to families",
+            False,
+        ),
+    }
+)
+
+DEFAULTS.update(
+    {
         "payroll_employer_cost_pct": (
             7.65,
             "operations",

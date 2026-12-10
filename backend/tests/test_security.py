@@ -121,6 +121,8 @@ FLOOR_ONLY = {
     ("POST", "/api/care/children/{cid}/photos"), ("GET", "/api/care/photos/{pid}"),
     ("POST", "/api/care/photos/{pid}/void"), ("GET", "/api/care/messages/inbox"),
     ("GET", "/api/care/messages/{cid}"), ("POST", "/api/care/messages/{cid}"),
+    ("GET", "/api/announcements"), ("POST", "/api/announcements"),
+    ("GET", "/api/announcements/photos/{pid}"), ("POST", "/api/announcements/{aid}/void"),
     ("GET", "/api/safety/status"), ("POST", "/api/safety/checklists/{cid}/run"),
     ("POST", "/api/safety/actions/{aid}/done"),
 }  # fmt: skip

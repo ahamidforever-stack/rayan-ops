@@ -30,6 +30,19 @@ export async function upload<T>(path: string, file: File, fields: Record<string,
   return res.json();
 }
 
+/** Send a form with several fields and files (multipart). */
+export async function uploadForm<T>(path: string, fields: Record<string, string>, files: File[]): Promise<T> {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(fields)) form.append(k, v);
+  for (const f of files) form.append("files", f);
+  const res = await fetch(path, { method: "POST", headers: { "X-CSRF-Token": csrf() }, body: form, credentials: "same-origin" });
+  if (!res.ok) {
+    const detail = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(typeof detail.detail === "string" ? detail.detail : res.statusText);
+  }
+  return res.json();
+}
+
 export type User = { id: number; name: string; role: string; email: string; must_change_password?: boolean };
 export type Room = { id: number; name: string; capacity: number; ratio: string; mixed_ratio_children: number | null };
 export type Template = {

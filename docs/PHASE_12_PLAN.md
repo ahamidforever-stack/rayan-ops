@@ -1,6 +1,6 @@
 # Phase 12 plan: parent mobile app (installable app, Brightwheel-style)
 
-Status: **12a built and tested, waiting for the director's approval before 12b.** Nothing is built yet.
+Status: **12a approved; 12b built and tested, waiting for the director's approval before 12c.** Nothing is built yet.
 
 Roadmap: Phases 0 to 11 and the time clock are done. **Phase 12 (this)** makes the parent side feel like the app parents already use. Phase 13 (optional) puts the same app in the Apple and Google stores.
 
@@ -60,7 +60,8 @@ Parents see only their own children and their own family's invoices (family part
 
 ## Progress
 - **12a done (9 Dec 2026):** installable app (manifest, icons, home-screen install help), a service worker that keeps only the app shell and never stores children's data, messages or invoices, and a phone-first parent screen with a bottom menu (Today, Pay, More). Existing parent features (check-in and out, daily updates with photos and per-child photo consent, messages, incident reports, agreements, health form, invoices and auto-pay) were already built in earlier phases and now sit inside this layout. Browser tests: 30 pass, including 2 new phone tests. Not yet tried on a real iPhone or Android phone.
-- 12b to 12e: not started.
+- **12b done (9 Dec 2026): announcements and photos.** Staff (teachers, substitutes, office, director, admin) open **Announcements**, write a title and message, send to every family or one room, and may add up to 6 photos (setting `announcement_photos_max`). For photos the teacher must tick which children are shown (children checked in today), and every one of them must have photo consent or nothing is sent; the error names the children without consent. If a family later withdraws consent, the photos disappear for all families at once (the post stays) and staff see a notice. Photos are re-encoded to remove location data and are served only to signed-in staff or to families who may see that announcement; no public links. Families see **News from the center** at the top of Today for 30 days (setting `announcement_visible_days`); room posts reach only families whose child is in that room. The author or the office can take a post down. Photos of one child for that family only stay in Daily care (already built). Every post and take-down is audited (ids and counts only). New migration 0018. Tests: 9 new backend tests, 1 new browser test.
+- 12c to 12e: not started.
 
 ## Not in this phase
 Store listing, live video, real-time chat, in-app billing for anything but invoices, learning-story portfolios, and automatic translation of messages.

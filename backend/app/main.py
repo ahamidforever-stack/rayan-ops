@@ -4,6 +4,7 @@ from .config import get_config
 from .deps import csrf_protect
 from .routers import (
     admin,
+    announcements,
     attendance,
     auth,
     billing,
@@ -84,6 +85,7 @@ app.include_router(health.router, dependencies=[Depends(csrf_protect)])
 app.include_router(parent.router, dependencies=[Depends(csrf_protect)])
 app.include_router(incidents.router, dependencies=[Depends(csrf_protect)])
 app.include_router(care.router, dependencies=[Depends(csrf_protect)])
+app.include_router(announcements.router, dependencies=[Depends(csrf_protect)])
 app.include_router(contracts.router, dependencies=[Depends(csrf_protect)])
 app.include_router(billing.router, dependencies=[Depends(csrf_protect)])
 app.include_router(billing.public)  # Stripe signs its own requests

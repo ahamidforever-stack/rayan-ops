@@ -8,6 +8,9 @@ One section per table. `FK` links to another table; `unique` and `index` as in t
 
 ```mermaid
 erDiagram
+    announcements ||--o{ announcement_photos : "announcement_id"
+    rooms ||--o{ announcements : "room_id"
+    users ||--o{ announcements : "created_by_id"
     children ||--o{ attendance : "child_id"
     users ||--o{ attendance : "in_by_user_id"
     guardians ||--o{ attendance : "in_by_guardian_id"
@@ -114,6 +117,30 @@ erDiagram
     leads ||--o{ waitlist_entries : "lead_id"
     rooms ||--o{ waitlist_entries : "room_id"
 ```
+
+## announcement_photos
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| announcement_id | INTEGER | no | FK announcements.id, index |
+| data | BLOB | no |  |
+| width | INTEGER | no |  |
+| height | INTEGER | no |  |
+
+## announcements
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | INTEGER | no | primary key |
+| title | VARCHAR(120) | no |  |
+| body | VARCHAR(2000) | no |  |
+| room_id | INTEGER | yes | FK rooms.id |
+| featured_child_ids | JSON | no |  |
+| created_by_id | INTEGER | no | FK users.id |
+| created_at | DATETIME | no |  |
+| voided | BOOLEAN | no | default False |
+| voided_at | DATETIME | yes |  |
 
 ## attendance
 

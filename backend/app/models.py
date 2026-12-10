@@ -985,6 +985,35 @@ class CarePhoto(Base):
     voided: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
+class Announcement(Base):
+    """A notice for every family or one room, optionally with photos. Photos are only allowed
+    when every child shown has photo consent; the children shown are recorded."""
+
+    __tablename__ = "announcements"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(String(2000))
+    room_id: Mapped[int | None] = mapped_column(
+        ForeignKey("rooms.id"), nullable=True
+    )  # none = everyone
+    featured_child_ids: Mapped[list] = mapped_column(JSON, default=list)
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
+    voided: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    voided_at: Mapped[dt.datetime | None] = mapped_column(UTCDateTime, nullable=True)
+
+
+class AnnouncementPhoto(Base):
+    __tablename__ = "announcement_photos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    announcement_id: Mapped[int] = mapped_column(ForeignKey("announcements.id"), index=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+
+
 CONTRACT_STATUSES = ("draft", "sent", "signed", "executed", "declined", "void")
 
 
