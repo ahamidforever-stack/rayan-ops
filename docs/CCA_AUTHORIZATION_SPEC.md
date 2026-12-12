@@ -93,8 +93,8 @@ Preschool child, Monday to Wednesday, 8:30 to 12:30 (4 hours a day):
 - Units: 1 per day, 3 per week.
 - Declared weekly rate for preschool $200.00 gives a half-day rate of $20.00; ceiling for the age group with no quality rating $19.50. State pays the lower, $19.50 per unit: $58.50 per week (see section 13 for the real numbers).
 - Per-unit fee $4.00 and this is the fee child: co-pay $12.00 per week.
-- Family's tuition on the rate sheet is $110.00 a week, so the family owes about $51.50 a week in total after the state's $58.50, of which the co-pay is one part (the rest is the over-ceiling difference).
-- Expected from the state: $75.00 minus the co-pay the family owes the center: confirm with HHS whether the state payment is reduced by the co-pay before building this line; the developer must follow the official provider billing guide, not this example.
+- State payment is the ceiling allowance minus the co-pay: $58.50 minus $12.00 = $46.50 a week. The HHS handout's example works this way (HHS payment plus co-pay equals the ceiling allowance; the rest of the cost of care is the "additional provider payment").
+- Family's tuition on the rate sheet is $110.00 a week. Family total = tuition minus net state = $110.00 - $46.50 = $63.50, which is the $12.00 co-pay plus $51.50 (tuition above the ceiling allowance). Edge case: if the co-pay exceeds the allowance, net state must not go below $0; warn.
 
 ## 9. Settings (never in code)
 
@@ -115,7 +115,7 @@ Preschool child, Monday to Wednesday, 8:30 to 12:30 (4 hours a day):
 
 ## 11. Open questions for the director and Iowa HHS
 
-1. How exactly does the state reduce its payment by the family's co-pay for your billing (provider billing guide)?
+1. Confirm with the provider billing guide that the state payment is the ceiling allowance minus the co-pay (the HHS example suggests so).
 2. Which ceiling rates and fee schedule date apply on the day of release, (the center has no quality rating today)?
 3. Do you want school and non-school day units both recorded, or only the units shown on the certificate you receive?
 4. Who may backdate a change?
