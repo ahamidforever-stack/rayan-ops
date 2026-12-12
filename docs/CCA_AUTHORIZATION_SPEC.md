@@ -15,7 +15,7 @@ Today the lead form has only the tick (`Lead.cca`, `Lead.cca_approved`) and the 
 - **Caps** (from the state's family guide, settings not code): school days 2 units/day and 7/week; non-school days 3 units/day and 15/week.
 - **Hours covered** are the parent's work, class or job-search hours plus travel; the state decides the units, the center only records them.
 - **Co-pay** is set by the state from a sliding fee schedule (income and family size). It is a **per-unit fee charged for one child only: the child with the most units**, however many children in the family get assistance. Exit-program families pay a **percentage of the cost of care** per child instead. Some families pay no co-pay. The schedule is dated (currently July 2026) and changes each July.
-- **Payment to the center** uses the provider's half-day rate (if none: full-day rate divided by 2; if none: hourly rate times 4.5), never above the state ceiling for provider type (licensed center), age group (infant and toddler: 2 weeks to 3 years; preschool: 3 years to school age; school age) and basic or special-needs. If the center charges more than the ceiling, the family owes the difference.
+- **Payment to the center** uses the provider's half-day rate, never above the state ceiling for provider type (licensed center), age group (infant and toddler: 2 weeks to 3 years; preschool: 3 years to school age; school age), basic or special-needs, and the center's **quality rating level** (see section 13). If the center charges more than the ceiling, the family owes the difference. The current rule text (IAC 441.170.4, Nov 2026) says the half-day rate is the **weekly rate on the CCA Provider Agreement divided by 5, then by 2**. Older rule text used a declared half-day rate, full-day divided by 2, or hourly times 4.5; confirm which applies on the release date.
 - **Redetermination** happens about once a year; the family must report changes. The authorization end date drives a reminder.
 
 ## 3. User flow
@@ -69,7 +69,7 @@ Today the lead form has only the tick (`Lead.cca`, `Lead.cca_approved`) and the 
 ## 6. Integration with what exists
 
 - **Billing and finance:** on save, write a `ChildBilling` record (`payer = cca`, `state_weekly_cents`, `parent_weekly_cents` from the computed weekly figures, `effective_from` as above). The finance and dashboard "State CCA" and "co-pays" cards then pick it up with no change. Keep one source of truth: the authorization record drives `ChildBilling`; direct edits to a CCA child's `ChildBilling` are blocked while an authorization exists.
-- **Rate sheet:** the center's declared rates for the child's age group give the provider half-day rate. Show the rule used (declared half-day, full-day divided by 2, or hourly times 4.5).
+- **Rate sheet:** see section 13. The provider half-day rate comes from the weekly rate declared on the CCA Provider Agreement (divided by 10), not from the family's own part-time price. Show the rule used.
 - **Ceiling table:** a settings table, effective-dated, by provider type, age group and basic or special-needs. HHS changes it; the developer must not hard-code the numbers (CLAUDE.md rule). The director confirms the loaded values.
 - **Lead status automation (unchanged):** a CCA lead moves to `waiting_for_cca` when all six paperwork items are done and stays until `cca_approved` is ticked; it then becomes `active`. Add one condition: an approved lead with no saved authorization is flagged, not blocked.
 - **Forecast:** no change. It counts children, not money. The `cca_approved` status only matters through the lead status weights.
@@ -91,9 +91,9 @@ Today the lead form has only the tick (`Lead.cca`, `Lead.cca_approved`) and the 
 
 Preschool child, Monday to Wednesday, 8:30 to 12:30 (4 hours a day):
 - Units: 1 per day, 3 per week.
-- Provider half-day rate $30.00; state ceiling for the age group $25.00 (made up). State pays the lower, $25.00 per unit: $75.00 per week.
+- Declared weekly rate for preschool $200.00 gives a half-day rate of $20.00; ceiling for the age group with no quality rating $19.50. State pays the lower, $19.50 per unit: $58.50 per week (see section 13 for the real numbers).
 - Per-unit fee $4.00 and this is the fee child: co-pay $12.00 per week.
-- Family also owes the over-ceiling difference $5.00 times 3 = $15.00.
+- Family's tuition on the rate sheet is $110.00 a week, so the family owes about $51.50 a week in total after the state's $58.50, of which the co-pay is one part (the rest is the over-ceiling difference).
 - Expected from the state: $75.00 minus the co-pay the family owes the center: confirm with HHS whether the state payment is reduced by the co-pay before building this line; the developer must follow the official provider billing guide, not this example.
 
 ## 9. Settings (never in code)
@@ -116,7 +116,7 @@ Preschool child, Monday to Wednesday, 8:30 to 12:30 (4 hours a day):
 ## 11. Open questions for the director and Iowa HHS
 
 1. How exactly does the state reduce its payment by the family's co-pay for your billing (provider billing guide)?
-2. Which ceiling rates and fee schedule date apply on the day of release?
+2. Which ceiling rates and fee schedule date apply on the day of release, and what is the center's quality rating level?
 3. Do you want school and non-school day units both recorded, or only the units shown on the certificate you receive?
 4. Who may backdate a change?
 5. Should an approved lead without units block activation, or only warn?
@@ -124,6 +124,28 @@ Preschool child, Monday to Wednesday, 8:30 to 12:30 (4 hours a day):
 ## 12. Platform note
 
 The forms in the photos are in the **Odoo** system. This spec is written so it can be built in either: as new fields and a child model in Odoo, or as a new table, service and screen in Rayan Ops (suggested: migration 0025, `services/cca.py`, `routers/cca.py`, a `CcaPanel` component). Decide which system is the live one before the developer starts.
+
+## 13. Tuition inputs (the center's rate sheet, "New Rates as of 10/1")
+
+The rate sheet is weekly, per child, by age group, schedule and days a week. Part-time means five half days. Load it as an effective-dated table (seed data, editable by the director), never in code.
+
+| Age group (center) | Full-time 5 / 4 / 3 / 2 days | Part-time 5 / 4 / 3 / 2 half days |
+|---|---|---|
+| Infants, 6 weeks to 11 months | $295 / $275 / $275 / $200 | $235 / $210 / $165 / $140 |
+| Toddlers, 12 to 15 months | $295 / $275 / $275 / $200 | $235 / $210 / $165 / $140 |
+| Transition, 16 to 35 months | $285 / $275 / $250 / $185 | $230 / $205 / $160 / $140 |
+| Preschool, 3 to 5 years | $200 / $180 / $180 / $135 | $160 / $145 / $110 / $95 |
+
+Other: summer school-age $190 a week, drop-in $95, registration $100 per child or $150 per family. The new-family offer needs a six-month commitment, replaces other discounts and can be applied by the director at enrollment. The lead form's $110 for a preschool child on 3 half days matches this table.
+
+**How it feeds the CCA panel**
+- **Provider half-day rate:** weekly rate on the CCA Provider Agreement divided by 5, then by 2. The developer needs to know which weekly rate the center declared per age group. If the declared rate is the full-time 5-day rate, the half-day rates are: infant and toddler $29.50 (infant and toddler: $295 / 10), transition $28.50, preschool $20.00. These are not the same as the part-time prices (preschool part-time $160 / 5 = $32.00 per half day), so the tuition a family is charged and the rate reported to HHS can differ. Confirm with the Provider Agreement.
+- **Age groups differ:** the center has four groups; HHS has two for ceilings (infant and toddler, up to age 3; preschool from age 3). Map by age on the first day of the month. Note a gap on the sheet: ages 15 to 16 months fall in neither Toddlers nor Transition. Ask the director to fix the sheet.
+- **State ceilings (licensed center, per half day, basic / special needs), as read on the IAC 441.170.4 page:** infant and toddler $25.66 / $51.94 (quality rating 5: $27.00 / $51.94); preschool $19.50 / $30.43 with no rating, $20.25 with rating 1 or 2, $21.50 with 3 or 4, $22.97 with 5; school age $16.50 / $30.34 with no rating, up to $18.50 with rating 5. The page also ends with "effective 1/1/27", so confirm whether these apply now or from 1 January 2027. Store the **center's quality rating level** and its valid dates as a setting.
+- **Family share:** tuition on the rate sheet for the child's schedule, minus the state payment, with the co-pay as part of what the family owes. Show the over-ceiling difference separately.
+- **Discounts:** the 5% sibling or referral discount and the new-family offer must not change the rate reported to HHS or the state payment. Whether they reduce the family's own balance is a director decision.
+- **Possible mistakes on the sheet to confirm:** infants and toddlers show 3 days at $275, the same as 4 days; preschool 3 days at $180 is the same as 4 days. Check whether these are intended.
+- **Rate validity:** keep a start and end date (the form shows rates through 19 July 2027) and warn 14 days before.
 
 ## Sources
 
