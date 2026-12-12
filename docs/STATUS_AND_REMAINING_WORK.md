@@ -1,4 +1,13 @@
-# Status and remaining work (updated 9 December 2026)
+# Status and remaining work (updated 11 December 2026)
+
+## Update, 11 December 2026: Phase 14 (teacher phone app) added and approved
+Built, tested and approved: a phone-first web app for teachers and substitutes with check-in/out and room roster, one-tap daily care and photos, family messages and incident reports, my day (shifts, room, tasks) and staff push notifications. No new migrations (still 0001 to 0024). The Phase 12 to 14 work also produced `docs/PARENT_APP_HANDOVER.md` and `docs/PHASE_14_PLAN.md`.
+
+Measured on 11 December 2026: **415 backend tests pass; 47 browser tests pass**; ruff, format (142 files), mypy (84 files), `alembic check` and `tsc` clean; generated references current.
+
+**Still only tried against a fake:** everything listed in the 10 December update, plus staff push (needs HTTPS, keys, `test_mode` off, `staff_push_enabled` on, and a Home Screen install on iPhone) and the phone camera upload.
+**Open director decisions for Phase 14:** teachers' own phones or center devices, how substitutes sign in, default room for a floater.
+**Correction:** the teacher phone app is not a store app. It is the same website laid out for phones.
 
 ## Update, 10 December 2026: Phases 12 and 13 added and approved
 Built, tested and approved since 9 December: Phase 12 (parent app as an installable web app, invitations, announcements and photos, web push, absence reports, one-time pickup people, family documents, family calendar, Brightwheel-style layout, friendlier Settings screen) and Phase 13 backend (bearer-token phone sign-in, native push through FCM, app links, in-app account closing request, store privacy draft). Migrations now run to 0024.
