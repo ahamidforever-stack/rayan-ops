@@ -2,41 +2,40 @@
 
 Status: proposed, not built. Written 12 December 2026 for the developer. Not legal or HHS advice: every Iowa rule and number below must be checked against the current Iowa HHS pages before release (sources at the end).
 
-> **Simplified model (12 Dec 2026, director's decision): read section 0 first.** Where sections 4 to 8 describe tuition, overrides or extra rate fields for CCA children, section 0 replaces them. Sections 2 (Iowa rules), 5 (versions), 7 (warnings) and 13 (rates and ceilings) still apply.
+> **FINAL SIMPLE MODEL (12 Dec 2026, director's decision): read section 0 first. It replaces every calculation, tuition, override and rate field in sections 4 to 8 and 13.** The system does not calculate units, rates, ceilings or co-pay. The director types what the state certificate says. Sections 2 (Iowa rules, for reference), 5 (versions) and 7 (warnings) still apply.
 
-## 0. Simplified model: three numbers per child per week
+## 0. Three typed fields per child
 
-| Field | What it is | Filled by |
+When "Iowa HHS CCA Approved" is ticked on the child or lead, a small panel opens with exactly three fields:
+
+| Field | Type | Meaning |
 |---|---|---|
-| Units per week | Approved units from the certificate (entered per weekday, shown as a weekly total) | Typed |
-| CCA amount per week | What the state pays the center, after the co-pay | Calculated, editable with a reason |
-| Parent amount per week | What the parent is invoiced each week | Calculated, editable with a reason |
+| Weekly Units | whole number | Units approved per week on the state certificate. For information and reporting only. |
+| Weekly CCA Amount | $ amount, typed | What the state pays the center per week, as shown on the state notice. |
+| Co-pay | $ amount per week, typed, editable | What the parent pays the center per week. |
 
-**Formulas**
-- Payable rate per unit = the lower of the provider half-day rate (weekly rate on the Provider Agreement / 10) and the state ceiling.
-- Gross allowance = units per week x payable rate.
-- Co-pay = per unit: fee x units (only for the child that carries the family fee); exit program: percent x cost of care; none: 0.
-- **CCA amount** = gross allowance minus co-pay (never below 0).
-- **Parent amount** = co-pay, plus the gap above the ceiling if setting `cca_charge_gap` is on (units x (provider half-day rate minus ceiling), never below 0).
-- Weekly revenue for the child = CCA amount + parent amount.
+Plus the small certificate record: case number, certificate begin and end dates, status (pending, approved, ended, denied), effective from, reason for change.
 
-**Example (preschool, full time, 10 units, $3 per unit fee, rate $20.00, ceiling $19.50):** gross $195.00, co-pay $30.00, CCA amount $165.00, parent amount $35.00 with the gap charged ($30.00 without), revenue $200.00 ($195.00 without).
+**No calculation.** The system never works out the CCA amount or the co-pay from units, rates, ceilings, fee schedules or percentages. No tuition, override, provider rate or ceiling fields for CCA children.
 
-**Reflection**
-- Dashboard and finance: "State CCA" = sum of CCA amounts; "co-pays" = sum of parent amounts. Save them as the child's weekly state and parent amounts (`ChildBilling.state_weekly_cents`, `parent_weekly_cents`, effective-dated). Only `units_weekly` is new, with the per-weekday units kept on the authorization record.
-- Invoice: the family is invoiced the parent amount for the period as one line, "Parent share of care", plus separate lines for registration, extra or unauthorized care and any other fees. The state is billed for the CCA amount.
-- Monthly invoice = weekly amounts for the open weeks, or units used in the month times the per-unit amounts when attendance is used (setting `cca_bill_on` = approved | used, default approved until the director confirms the absence rule in the Iowa provider billing guide).
-- Tuition, override tuition and the extra rate fields are hidden for CCA children. The rate-sheet price may be shown as a reference line only.
+**What the system does with the three fields**
+1. **Invoice:** the parent is billed the Co-pay amount, one line "Parent share of care" per period, plus separate lines for registration, extra care or other fees. Nothing else.
+2. **Dashboard and revenue:** Weekly CCA Amount is shown as State CCA revenue. Co-pay is shown as parent revenue. Total revenue for the child = Weekly CCA Amount + Co-pay.
+3. **Forecast and finance cards:** `cca_state` = sum of Weekly CCA Amounts, `cca_copay` = sum of Co-pays. Saved as the child's weekly state and parent amounts in `ChildBilling` (`state_weekly_cents`, `parent_weekly_cents`, effective-dated). Only `units_weekly` is a new column.
+4. **Monthly invoice:** weekly amounts for the weeks in the month (setting `cca_weeks_method`: weeks open x weekly amount, default). Absence rules are not applied by the system.
 
-**Rules**
-1. Both amounts are calculated from units, rate and fee; they may be overwritten when the state's notice shows a different figure, and an overwrite needs a reason.
-2. Missing units, fee type or fee: show a warning, never a silent $0.
-3. Any change creates a new version from a date; issued invoices keep their numbers.
-4. Roles and audit as in section 5.
+**Editing:** all three fields can be edited at any time. Each save creates a new version with an effective-from date and a reason; earlier versions are kept; invoices already issued do not change. Backdating is for director and admin only, with a reason. Every change goes in the audit log.
 
-**Settings:** `cca_charge_gap` (default off until the director decides whether to charge the small amount above the ceiling), `cca_bill_on` (approved or used), `cca_copay_base` (approved or used units, confirm), plus those in section 9.
+**Warnings only (never block):**
+- Approved but units, CCA amount or co-pay is empty (an empty co-pay must be confirmed as $0 with a tick "No co-pay").
+- Certificate end within 60, 30 or 7 days, or ended.
+- Co-pay or CCA amount changed by more than 50 percent in one edit.
 
-**Tests:** the example above; exit program percent; no co-pay; gap on and off; net state never below 0; overwrite needs a reason; invoice line equals the parent amount; dashboard cards equal the sums; changing units from a date leaves earlier invoices unchanged.
+**Example:** Layla, full time, 10 units, CCA amount $165.00, co-pay $35.00. Invoice line $35.00 per week. Dashboard shows $165.00 State CCA plus $35.00 parent revenue = $200.00.
+
+**Tests:** three fields save and reload; invoice equals co-pay; dashboard State CCA equals typed CCA amount; edit creates new version and old invoice unchanged; empty co-pay needs confirmation; reason required on edit; roles and audit; no calculation code path exists.
+
+**Settings:** `cca_weeks_method`, reminder days (60, 30, 7), `cca_change_warn_percent` (50).
 
 ## 1. Goal
 
